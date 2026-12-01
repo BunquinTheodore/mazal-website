@@ -207,11 +207,14 @@
   font-size: 20px;
 }
 
-.stepBody { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.stepBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; flex: 1; min-width: 0; }
 
 .stepTitle { font-weight: 800; font-size: 16px; line-height: 1.35; color: var(--ink); }
 
 .stepNote { font-size: 15px; color: var(--ink-2); }
+
+/* Long addresses wrap inside the card instead of widening the page. */
+.stepEmail { max-width: 100%; font-weight: 800; font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {
   .row { grid-template-columns: minmax(0, 1fr); }

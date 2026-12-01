@@ -11,6 +11,8 @@ type Benefit = {
   title: string;
   desc: ReactNode;
   perk?: boolean;
+  /** Needs a funded account (see the AccessLevels section). */
+  funded?: boolean;
 };
 
 const BENEFITS: Benefit[] = [
@@ -26,6 +28,7 @@ const BENEFITS: Benefit[] = [
     pos: 'pos-l',
     icon: <><circle cx="12" cy="12" r="9" /><path d="M10 8.5l6 3.5-6 3.5z" /></>,
     title: 'Live trading sessions',
+    funded: true,
     desc: 'Watch trades unfold in real time and ask questions as the market moves.',
   },
   {
@@ -33,6 +36,7 @@ const BENEFITS: Benefit[] = [
     pos: 'pos-r',
     icon: <path d="M4 20V10M10 20V4M16 20v-8M20 20H2" />,
     title: 'Trade setups',
+    funded: true,
     desc: 'Clear entries, invalidations, and the reasoning behind every setup shared.',
   },
   {
@@ -54,6 +58,7 @@ const BENEFITS: Benefit[] = [
     pos: 'pos-l',
     icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-5-6.3" /></>,
     title: 'Mentorship',
+    funded: true,
     desc: 'Learn directly from experienced traders who’ve been where you’re starting.',
   },
   {
@@ -94,6 +99,7 @@ function BenefitCard({ item, index, hidden }: { item: Benefit; index: number; hi
     >
       <div className="bimg-frame">
         <Image className={`bimg ${item.pos}`} src={item.img} alt="" fill sizes="(max-width: 900px) 210px, 250px" />
+        {item.funded && <span className="bfunded">Funded account</span>}
       </div>
       <div className="bbody">
         <svg viewBox="0 0 24 24">{item.icon}</svg>
@@ -139,7 +145,7 @@ export default function Benefits() {
     <section id="benefits">
       <Reveal as="div" className="wrap center rv">
         <span className="eyebrow">What you&rsquo;ll get</span>
-        <h2><Words>Everything inside, <span className="g">free</span></Words></h2>
+        <h2><Words>What&rsquo;s <span className="g">inside</span></Words></h2>
       </Reveal>
       <Reveal as="div" className="wrap bmarquee-wrap rv">
         {BENEFIT_ROWS.map((row, ri) => (

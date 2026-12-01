@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 
-// Homepage entry point to the /upskill sales page, placed right under the hero.
+// Homepage entry point to the /upskill sales page, placed after the testimonials.
 export default function UpskillBanner() {
   return (
     <section className="upbanner-sec">
@@ -10,7 +10,7 @@ export default function UpskillBanner() {
           <div>
             <span className="upbanner-kicker">Trading, airdrops, Web3 jobs</span>
             <p className="upbanner-title">
-              Join the top community of <span className="g">crypto traders</span>
+              Already trading? Learn it with a <span className="g">system</span>
             </p>
           </div>
           <div className="herobtns upbanner-btns">

@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { CHECK_HREF } from '@/components/funnel/links';
 
 const NAV_LINKS = [
   { href: '/#about', label: 'About' },
-  { href: '/#performance', label: 'Performance' },
   { href: '/#highlights', label: 'Highlights' },
   { href: '/#benefits', label: 'Benefits' },
+  { href: '/#access', label: 'How it works' },
+  { href: '/#performance', label: 'Performance' },
   { href: '/upskill', label: 'Upskill' },
   { href: '/gn-club', label: 'Events', gn: true },
   { href: '/#partners', label: 'Partners' },
@@ -55,10 +57,10 @@ export default function Nav() {
             </Link>
           ))}
         </div>
-        <Link className="navbtn" href="/join">
-          <span className="navbtn-full">Join the community</span>
-          <span className="navbtn-short">Join</span>
-        </Link>
+        <a className="navbtn" href={CHECK_HREF}>
+          <span className="navbtn-full">Money Check</span>
+          <span className="navbtn-short">Check</span>
+        </a>
         <button
           type="button"
           className={`navburger${isOpen ? ' open' : ''}`}
@@ -90,9 +92,9 @@ export default function Nav() {
               {l.label}
             </Link>
           ))}
-          <Link className="navbtn" href="/join" onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1}>
-            Join the community
-          </Link>
+          <a className="navbtn" href={CHECK_HREF} onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1}>
+            Money Check
+          </a>
         </div>
       </div>
     </>

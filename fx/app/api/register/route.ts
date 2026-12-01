@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
 import { clientIp, registerLimiter } from '@/lib/rateLimit';
 import { validateRegistration, type Registration } from '@/lib/validation';
+import { saveLocalRegistration } from '@/lib/registrationStore';
 import { EXPERIENCE_LEVELS } from '@/lib/content';
 
 export const runtime = 'nodejs';
@@ -114,6 +115,15 @@ async function sendNotification(r: Registration): Promise<void> {
   if (error) throw new Error(`Resend error: ${error.name ?? ''} ${error.message ?? ''}`.trim());
 }
 
+/** Production delivers by email only. Elsewhere the seat is saved locally first, and email is optional. */
+async function deliver(r: Registration): Promise<void> {
+  if (process.env.NODE_ENV !== 'production') {
+    await saveLocalRegistration(r);
+    if (!process.env.RESEND_API_KEY) return;
+  }
+  await sendNotification(r);
+}
+
 const UNAVAILABLE = 'We could not save your seat right now. Please try again in a moment, or message us on our socials.';
 
 export async function POST(req: Request) {
@@ -128,7 +138,7 @@ export async function POST(req: Request) {
   const result = validateRegistration(parsed.data);
   if (!result.ok) return json({ ok: false, error: 'Please check the highlighted fields.', errors: result.errors }, 400);
 
-  // Counted only for valid registrations: each one triggers an email, which is what we protect.
+  // Counted only for valid registrations: each one triggers an email or a local write, which is what we protect.
   const limit = registerLimiter.check(clientIp(req.headers));
   if (!limit.allowed) {
     return json(
@@ -139,11 +149,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    await sendNotification(result.data);
+    await deliver(result.data);
     return json({ ok: true });
   } catch (err) {
-    // The registration is not stored anywhere else, so log enough to recover it from the server logs.
-    console.error('[api/register] notification failed, registration not delivered', {
+    // In production the registration is not stored anywhere else, so log enough to recover it from the server logs.
+    console.error('[api/register] registration not delivered', {
       reason: err instanceof Error ? err.message : String(err),
       registration: result.data,
     });

@@ -24,7 +24,7 @@ export default function About() {
       </Reveal>
       <Reveal as="div" className="wrap aboutgrid rv">
         <div className="card"><h3>Who we are</h3><p>MAZAL, meaning good fortune, is a Philippine trading community powered by GN Club. We bring people together around crypto and gold trading, education, and real world events.</p></div>
-        <div className="card"><h3>Our mission</h3><p>To make trading education accessible to everyone. Every workshop, session, and resource inside MAZAL is free, because good fortune grows when it&rsquo;s shared.</p></div>
+        <div className="card"><h3>Our mission</h3><p>To make trading education accessible to everyone. Joining, lessons, workshops and events are free, because good fortune grows when it&rsquo;s shared. Analyst setups and mentorship need a funded account.</p></div>
         <div className="card"><h3>What makes us different</h3><p>We&rsquo;re not a signals group. We&rsquo;re a community where different communities and brands unite, learning together in person and online, with real events and real people.</p></div>
       </Reveal>
       <Reveal as="div" className="marquee rv" aria-hidden="true">

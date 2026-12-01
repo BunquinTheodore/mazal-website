@@ -1,0 +1,118 @@
+/* Homepage funnel sections (SystemMessage, AccessLevels). Builds on the global
+   .card, .aboutgrid and .eyebrow primitives and only uses existing tokens. */
+
+.fn-heading {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  text-wrap: balance;
+}
+
+/* The second sentence of the core message starts on its own line. */
+.fn-line { display: block; }
+
+/* ---------- Three paths ---------- */
+
+.fn-path {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.fn-link {
+  display: inline-flex;
+  align-items: flex-end;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 18px;
+  font-family: var(--f-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.fn-link:hover { color: var(--t1); }
+
+.fn-link:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+/* ---------- Access levels ---------- */
+
+.fn-levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  max-width: 920px;
+  margin: 44px auto 0;
+}
+
+.card.fn-level-funded {
+  border-color: var(--gstroke);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--green) 16%, transparent), color-mix(in srgb, var(--navy) 62%, transparent));
+}
+
+.fn-level ul {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.fn-level li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: var(--t2);
+  font-size: 15px;
+}
+
+.fn-level li::before {
+  content: "\2713";
+  color: var(--green);
+  font-weight: 600;
+}
+
+.fn-note {
+  max-width: 920px;
+  margin: 22px auto 0;
+  padding: 20px 26px;
+  border-radius: 18px;
+  border: 1px solid var(--stroke);
+  background: color-mix(in srgb, var(--navy) 66%, transparent);
+  backdrop-filter: blur(var(--blur-sm)) saturate(var(--sat-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm)) saturate(var(--sat-sm));
+  box-shadow: 0 1px 0 var(--glass-hi), 0 14px 28px rgba(0, 0, 0, 0.24);
+  color: var(--t2);
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* ---------- Responsive and preferences ---------- */
+
+@media (max-width: 700px) {
+  .fn-levels { grid-template-columns: 1fr; }
+  .fn-note { padding: 18px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.fn-card { transition: none; }
+  .card.fn-card:hover { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .card.fn-card,
+  .fn-note {
+    background: var(--navy);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .card.fn-level-funded { background: color-mix(in srgb, var(--green) 10%, var(--navy)); }
+  .card.fn-card::before { display: none; }
+}

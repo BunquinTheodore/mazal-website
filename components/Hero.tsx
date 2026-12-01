@@ -1,18 +1,18 @@
-import Link from 'next/link';
 import Image from 'next/image';
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
+import { CHECK_HREF, DISCORD_URL } from '@/components/funnel/links';
 
 export default function Hero() {
   return (
     <header className="hero" id="top">
       <div className="wrap herogrid">
         <Reveal as="div" className="rv">
-          <h1><Words>Where all<br />communities<br /><span className="g">unite</span> &amp; grow</Words></h1>
-          <p className="sub">MAZAL is a free trading community for traders, creators, students, and brands, learning the markets together through workshops, live sessions, and real community events.</p>
+          <h1><Words>Is your money <span className="g">working,</span> or just sitting?</Words></h1>
+          <p className="sub">Take the free Money Check. Fifteen questions, about three minutes, and you get your own numbers and one first step.</p>
           <div className="herobtns">
-            <Link className="btn" href="/join">Join Mazal</Link>
-            <a className="btn dark" href="https://discord.com/invite/joinmazal" target="_blank" rel="noopener">Discord Channel</a>
+            <a className="btn" href={CHECK_HREF}>Take the Money Check</a>
+            <a className="btn dark" href={DISCORD_URL} target="_blank" rel="noopener">Join the free Discord</a>
           </div>
         </Reveal>
         {/* Not wrapped in Reveal: this is the LCP element, so it must paint

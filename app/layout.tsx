@@ -8,24 +8,25 @@ const josefin = Josefin_Sans({ subsets: ['latin'], weight: '300', display: 'swap
 const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap', preload: false, variable: '--font-poppins' });
 
+const SITE_TITLE = 'MAZAL: Build a system for your money and trades';
+const SITE_DESCRIPTION =
+  'Signals give you trades. MAZAL helps you build a system. Take the free Money Check, then join the community. Powered by GN Club.';
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.joinmazal.org'),
-  title: 'MAZAL Community: Good Fortune. Free Trading Community.',
-  description:
-    'MAZAL is a free trading community where communities and brands unite: daily market analysis, live sessions, workshops, and mentorship. Powered by GN Club.',
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   openGraph: {
-    title: 'MAZAL Community: Good Fortune. Free Trading Community.',
-    description:
-      'MAZAL is a free trading community where communities and brands unite: daily market analysis, live sessions, workshops, and mentorship. Powered by GN Club.',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: 'https://www.joinmazal.org',
     siteName: 'MAZAL',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MAZAL Community: Good Fortune. Free Trading Community.',
-    description:
-      'MAZAL is a free trading community where communities and brands unite: daily market analysis, live sessions, workshops, and mentorship. Powered by GN Club.',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 

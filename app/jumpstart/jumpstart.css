@@ -276,24 +276,17 @@ a.jp-sticky-btn:active,
 }
 
 .jp-proof {
-  margin: 24px 22px 32px;
+  margin: 24px auto 32px;
   display: flex;
   border: 1px solid var(--jp-line);
   border-radius: 2px;
-  max-width: 560px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .jp-proof-item {
-  flex: 1;
-  text-align: center;
-  padding: 16px 8px;
-  border-right: 1px solid var(--jp-line);
-}
-
-.jp-proof-item:last-child {
-  border-right: none;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 28px;
 }
 
 .jp-proof-value {
@@ -302,15 +295,9 @@ a.jp-sticky-btn:active,
   color: var(--jp-white);
 }
 
-.jp-proof-value-long {
-  font-size: 15px;
-  line-height: 1.25;
-}
-
 .jp-proof-label {
   font-size: 12px;
   color: var(--jp-ink-2);
-  margin-top: 3px;
   line-height: 1.3;
 }
 
@@ -567,13 +554,6 @@ a.jp-sticky-btn:active,
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--jp-ink-2);
-}
-
-.jp-signup-proof {
-  margin: 10px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--jp-ink-3);
 }
 
 /* Scoped overrides for the real <SignupForm /> component so it matches the

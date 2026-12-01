@@ -36,7 +36,15 @@ because the project was created from the CLI and defaulted to "Other", which ser
 ## Registration flow
 Step 1: name, email, PH mobile, experience, heard from. POST `/api/register` (same-origin check, honeypot,
 in-memory rate limit, server validation via `lib/validation.ts`, Resend email to the team).
-Step 2 (in place): open free ATFX account under MAZAL FX + join the Telegram.
+- Production (`NODE_ENV=production`): email only. 503 without `RESEND_API_KEY`, 502 if the send fails.
+- Anywhere else (`npm run dev`, tests): every accepted sign-up is appended to `.data/registrations.jsonl`
+  (gitignored, holds personal details) via `lib/registrationStore.ts`. No key needed; with a key the email
+  is still sent. `npm start` runs in production mode, so it needs the key.
+
+Step 2 (in place, `components/StepTwo.tsx`, logic and copy in `lib/nextSteps.ts`):
+- Both links null (today): three plain steps. The team emails the ATFX account link and Telegram invite to the
+  typed address, Day 1 needs only the seat, and Day 2 onward uses the free ATFX account.
+- Either link set: that step shows its button, the other says the team will email it to the typed address.
 
 ## Owed by client (all null in `lib/site.ts`, UI degrades gracefully)
 - Telegram group link, ATFX referral link, socials URLs, next class date.

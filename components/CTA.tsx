@@ -1,5 +1,6 @@
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
+import { CHECK_HREF, DISCORD_URL } from '@/components/funnel/links';
 
 export default function CTA() {
   return (
@@ -8,13 +9,13 @@ export default function CTA() {
         <div className="cta">
           <span className="eyebrow">Start today</span>
           <h2><Words>Good fortune favors<br /><span className="g">the prepared</span></Words></h2>
-          <p className="sub" style={{ margin: '14px auto 0' }}>Join the community, take the free workshop, and start learning today.</p>
+          <p className="sub" style={{ margin: '14px auto 0' }}>Start with your own numbers, then join the community.</p>
           <div className="ctafree">
-            <span>Membership is free. Forever. No paid tiers, no locked channels for learning, the workshops, sessions, and community are open to everyone.</span>
+            <span>Joining, lessons, workshops and events are free. Analyst setups and mentorship need a funded account.</span>
           </div>
           <div className="ctabtns">
-            <a className="btn" href="https://discord.com/invite/joinmazal" target="_blank" rel="noopener">Join the Discord</a>
-            <a className="btn ghost" href="#benefits">Start learning today</a>
+            <a className="btn" href={CHECK_HREF}>Take the Money Check</a>
+            <a className="btn ghost" href={DISCORD_URL} target="_blank" rel="noopener">Join the Discord</a>
           </div>
         </div>
       </Reveal>

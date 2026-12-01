@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { EXPERIENCE_LEVELS, HEARD_FROM } from '@/lib/content';
-import { LINKS, externalProps, isExternal, telegramHref } from '@/lib/site';
 import { validateRegistration, type Registration } from '@/lib/validation';
+import StepTwo from './StepTwo';
 import styles from './RegisterForm.module.css';
 
 type Values = Record<keyof Registration | 'company', string>;
@@ -54,53 +54,14 @@ const a11y = (name: keyof Registration, errors: Errors) => ({
   'aria-describedby': errors[name] ? errId(name) : undefined,
 });
 
-function StepTwo() {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const tg = telegramHref();
-  const hasTelegram = isExternal(tg);
-  useEffect(() => headingRef.current?.focus(), []);
-
-  return (
-    <div className={styles.done}>
-      <h2 ref={headingRef} tabIndex={-1} className={styles.doneTitle}>You&apos;re in. One more step.</h2>
-      <ol className={styles.steps}>
-        <li className={styles.step}>
-          <span className={styles.num} aria-hidden="true">1</span>
-          <div className={styles.stepBody}>
-            <p className={styles.stepTitle}>Open your free ATFX account under MAZAL FX</p>
-            {LINKS.atfxSignup ? (
-              <a href={LINKS.atfxSignup} {...externalProps(LINKS.atfxSignup)} className="btn btn-secondary shine">
-                Open free account
-              </a>
-            ) : (
-              <p className={styles.stepNote}>Our team will send your account link by email and Telegram.</p>
-            )}
-          </div>
-        </li>
-        <li className={styles.step}>
-          <span className={styles.num} aria-hidden="true">2</span>
-          <div className={styles.stepBody}>
-            <p className={styles.stepTitle}>Join the MAZAL FX Telegram</p>
-            {hasTelegram ? (
-              <a href={tg} {...externalProps(tg)} className="btn btn-primary shine">
-                Join the Telegram now
-              </a>
-            ) : (
-              <p className={styles.stepNote}>We&apos;ll send the Telegram invite to your email.</p>
-            )}
-          </div>
-        </li>
-      </ol>
-    </div>
-  );
-}
-
 export default function RegisterForm() {
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [step, setStep] = useState<1 | 2>(1);
+  // The address that was submitted. Set only once the server has accepted the seat.
+  const [savedEmail, setSavedEmail] = useState<string | null>(null);
+  const step = savedEmail === null ? 1 : 2;
 
   const set = (name: keyof Values) => (e: { target: { value: string } }) => {
     const value = e.target.value;
@@ -123,7 +84,7 @@ export default function RegisterForm() {
     setSubmitting(true);
     const result = await submitRegistration(values);
     setSubmitting(false);
-    if (result.ok) return setStep(2);
+    if (result.ok) return setSavedEmail(values.email.trim());
     setErrors(result.errors ?? {});
     setServerError(result.error);
   };
@@ -138,8 +99,8 @@ export default function RegisterForm() {
         <span className={styles.bar} style={{ width: step === 1 ? '50%' : '100%' }} />
       </div>
 
-      {step === 2 ? (
-        <StepTwo />
+      {savedEmail !== null ? (
+        <StepTwo email={savedEmail} />
       ) : (
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           <div className={styles.row}>
@@ -176,8 +137,8 @@ export default function RegisterForm() {
           </fieldset>
 
           <div className={styles.honeypot} aria-hidden="true">
-            <label htmlFor="reg-company">Company</label>
-            <input id="reg-company" name="company" type="text" tabIndex={-1} autoComplete="off" value={values.company} onChange={set('company')} />
+            <label htmlFor="reg-trap">Leave this empty</label>
+            <input id="reg-trap" name="mz_trap" type="text" tabIndex={-1} autoComplete="off" value={values.company} onChange={set('company')} />
           </div>
 
           {serverError && <p className={styles.serverError} role="alert">{serverError}</p>}

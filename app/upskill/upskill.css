@@ -240,45 +240,9 @@
 .up-perks-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .up-perks-photo { aspect-ratio: 4 / 5; border-radius: 18px; }
 
-/* ---------- Imagine + story ---------- */
+/* ---------- Imagine ---------- */
 
 .up-imagine-card h3 { color: var(--green); }
-
-.up-page .cta.up-story {
-  margin-top: 30px;
-  padding: 44px 40px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 44px;
-  align-items: center;
-  text-align: left;
-}
-
-.up-story-figure {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-family: var(--f-ui);
-  font-weight: 600;
-  font-size: clamp(26px, 3.4vw, 42px);
-  white-space: nowrap;
-}
-
-.up-story-from { color: var(--t3); }
-.up-story-arrow { color: var(--green); display: flex; }
-.up-story-to { color: var(--green); text-shadow: 0 0 34px rgba(192, 240, 48, 0.4); }
-
-.up-story-copy p { color: var(--t2); font-size: 17px; }
-
-.up-story-punch {
-  margin-top: 12px;
-  color: var(--t1) !important;
-  font-family: var(--f-display);
-  font-size: clamp(20px, 2.4vw, 28px) !important;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  line-height: 1.2;
-}
 
 /* ---------- Options + final CTA ---------- */
 
@@ -333,8 +297,7 @@
   .up-hero-grid,
   .up-split,
   .up-split-media,
-  .up-page .card.up-perks,
-  .up-page .cta.up-story { grid-template-columns: 1fr; gap: 32px; }
+  .up-page .card.up-perks { grid-template-columns: 1fr; gap: 32px; }
   .up-ways,
   .up-pains,
   .up-imagine,
@@ -344,8 +307,6 @@
   .up-media { aspect-ratio: 4 / 3; }
   .up-band { flex-direction: column; text-align: center; padding: 28px 22px; }
   .up-band-cta { align-items: center; }
-  .up-page .cta.up-story { text-align: center; padding: 36px 24px; }
-  .up-story-figure { justify-content: center; }
 }
 
 @media (max-width: 560px) {
