@@ -4,7 +4,7 @@
  * or the result. The result is not emailed from here: a typed address only gets one short
  * confirmation email, and the result is mailed when the owner of the address confirms (/api/confirm).
  */
-import { countFunnelInBackground } from '@/lib/funnel';
+import { countFunnel } from '@/lib/funnel';
 import type { CheckResponse } from '@/lib/moneyCheck/api';
 import { toLead, type Lead } from '@/lib/moneyCheck/lead';
 import { checkLimits } from '@/lib/moneyCheck/limits';
@@ -77,10 +77,12 @@ export async function POST(req: Request) {
   const saved = await saveLead(toLead(parsed.data, result.kind, source));
   if (!saved.ok) return saved.response;
 
-  // Counted in the background, only for a new lead (a retake is not a new result), and never able to fail
-  // or delay the answer.
-  if (saved.reply.duplicate !== true) countFunnelInBackground('result', source);
-  return respond(email, result, saved.reply);
+  // Counted only for a new lead (a retake is not a new result). The lead lock is already released here, and the
+  // count is awaited (3 second cap inside countFunnel) because serverless cuts off work started without waiting.
+  // It never fails or changes the answer.
+  const response = await respond(email, result, saved.reply);
+  if (saved.reply.duplicate !== true) await countFunnel('result', source);
+  return response;
 }
 
 async function respond(email: string, result: MoneyResult, reply: SheetReply): Promise<Response> {

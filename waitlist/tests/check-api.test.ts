@@ -128,7 +128,7 @@ describe('POST /api/check saving', () => {
       source: 'direct',
       secret: 'sheet-secret',
     });
-    // The count starts in the background, so its place among the other calls is not fixed.
+    // The count is a separate call that comes last, so the lead calls are checked without it.
     const others = payloads.map((p) => JSON.parse(p)).filter((p) => p.action !== 'funnel');
     expect(others[1]).toMatchObject({ action: 'checkMark', email: 'ana@example.com', emailed: true });
     payloads.forEach(expectNoIncome);

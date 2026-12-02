@@ -5,7 +5,7 @@
  * may include the address, the token or the body.
  */
 import { verifyConfirmToken } from '@/lib/confirmToken';
-import { countFunnelInBackground } from '@/lib/funnel';
+import { countFunnel } from '@/lib/funnel';
 import type { ConfirmOutcome, ConfirmResponse } from '@/lib/moneyCheck/api';
 import { checkConfirmEmail, checkConfirmIp } from '@/lib/moneyCheck/limits';
 import { sanitizeSource } from '@/lib/moneyCheck/source';
@@ -98,7 +98,9 @@ export async function POST(req: Request) {
   if (reply.alreadyConfirmed === true) return done('already');
 
   if (await sendResult(email, reply)) {
-    countFunnelInBackground('confirmed', sanitizeSource(reply.source));
+    // Awaited, with the 3 second cap inside countFunnel: on serverless a count started without waiting is
+    // cut off when the response is sent. It never fails or changes the answer.
+    await countFunnel('confirmed', sanitizeSource(reply.source));
     return done('sent');
   }
   await undoConfirmed(email);
