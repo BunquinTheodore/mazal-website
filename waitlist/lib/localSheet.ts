@@ -57,10 +57,10 @@ const wasEmailedRecently = (row: CheckRow, now: number): boolean =>
 function upsertCheck(state: State, payload: Extract<SheetAction, { action: 'checkUpsert' }>, date: string): Change {
   const { checks } = state;
   const { firstName, email, currency, result, answers } = payload;
-  // A retake without a real tag keeps the tag the row already has.
-  const source = payload.source !== DIRECT ? payload.source : (checks[checks.map((r) => r.email).lastIndexOf(email)]?.source ?? DIRECT);
   const index = checks.map((row) => row.email).lastIndexOf(email);
   const existing = index >= 0 ? checks[index] : undefined;
+  // A retake without a real tag keeps the tag the row already has.
+  const source = payload.source !== DIRECT ? payload.source : (existing?.source ?? DIRECT);
   const recentlyEmailed = existing ? wasEmailedRecently(existing, Date.parse(date)) : false;
   const status = statusFor(state, email);
   const row: CheckRow = {

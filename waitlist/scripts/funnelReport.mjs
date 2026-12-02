@@ -53,7 +53,10 @@ function leadLines(checkRows) {
   return [...leads].sort(([a], [b]) => a.localeCompare(b)).map(([source, e]) => `  ${source}: ${e.saved} saved, ${e.confirmed} confirmed`);
 }
 
-/** Percentages are each step against the step before it. */
+/**
+ * Percentages are each step against the step before it. Result counts new leads only (a retake of the quiz
+ * by a known address is not counted again), so Confirmed over Result compares like with like.
+ */
 export function formatFunnelReport(funnelRows, checkRows) {
   const totals = totalsBySource(funnelRows);
   if (totals.size === 0) return 'No funnel data yet.';

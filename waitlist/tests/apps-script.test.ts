@@ -9,28 +9,47 @@ const SECRET = 's3cret';
 /** Like Sheets, a leading apostrophe marks a cell as text and is not part of its value. */
 const stored = (value: unknown) => (typeof value === 'string' ? value.replace(/^'/, '') : value);
 
+/** Text that Sheets would turn into a number (2024, 1e3) when its cell is not formatted as plain text. */
+const NUMBER_LOOKING = /^\d+(\.\d+)?(e\d+)?$/i;
+
 function fakeSheet(initial: unknown[][] = []) {
   const rows = initial.map((row) => [...row]);
   const raw: unknown[][] = [];
+  const textRanges: { row: number; col: number; numRows: number; numCols: number }[] = [];
+  const formatCalls: string[] = [];
+  const isText = (row: number, col: number) =>
+    textRanges.some((r) => row >= r.row && row < r.row + r.numRows && col >= r.col && col < r.col + r.numCols);
+  /** An apostrophe marks text. Otherwise number looking text becomes a number, unless the cell is plain text. */
+  const store = (value: unknown, row: number, col: number) => {
+    if (typeof value === 'string' && !value.startsWith("'") && !isText(row, col) && NUMBER_LOOKING.test(value)) return Number(value);
+    return stored(value);
+  };
   return {
     rows,
     raw,
+    formatCalls,
+    isText,
     getLastRow: () => rows.length,
+    getMaxRows: () => rows.length + 1000,
     setFrozenRows: () => undefined,
     appendRow: (row: unknown[]) => {
       raw.push([...row]);
-      rows.push(row.map(stored));
+      rows.push(row.map((value, j) => store(value, rows.length + 1, j + 1)));
     },
     getRange: (row: number, col: number, numRows = 1, numCols = 1) => ({
       getValues: () => rows.slice(row - 1, row - 1 + numRows).map((r) => r.slice(col - 1, col - 1 + numCols)),
+      setNumberFormat: (format: string) => {
+        formatCalls.push(`${format}@${row},${col}`);
+        if (format === '@') textRanges.push({ row, col, numRows, numCols });
+      },
       setValue: (value: unknown) => {
-        rows[row - 1][col - 1] = stored(value);
+        rows[row - 1][col - 1] = store(value, row, col);
       },
       setValues: (values: unknown[][]) => {
         values.forEach((line, i) => {
           raw.push([...line]);
           line.forEach((value, j) => {
-            rows[row - 1 + i][col - 1 + j] = stored(value);
+            rows[row - 1 + i][col - 1 + j] = store(value, row + i, col + j);
           });
         });
       },
@@ -44,19 +63,32 @@ let sheets: Record<string, Sheet>;
 let call: (data: Record<string, unknown>) => Record<string, unknown>;
 let callRaw: (contents: string) => Record<string, unknown>;
 let lockWaits: number;
+let funnelLockWaits: number;
+/** A lock held by someone else: its waitLock then fails like a timeout does. */
+let heldLocks: { script: boolean; document: boolean };
 let errors: unknown[];
 let context: Record<string, unknown>;
 
 beforeEach(() => {
   sheets = { Waitlist: fakeSheet([['Signed up', 'Email', 'Source', 'Welcome sent', 'Status']]) };
   lockWaits = 0;
+  funnelLockWaits = 0;
+  heldLocks = { script: false, document: false };
   errors = [];
   context = {
     console: { error: (...args: unknown[]) => errors.push(args) },
     LockService: {
       getScriptLock: () => ({
         waitLock: () => {
+          if (heldLocks.script) throw new Error('Could not obtain lock');
           lockWaits += 1;
+        },
+        releaseLock: () => undefined,
+      }),
+      getDocumentLock: () => ({
+        waitLock: () => {
+          if (heldLocks.document) throw new Error('Could not obtain lock');
+          funnelLockWaits += 1;
         },
         releaseLock: () => undefined,
       }),
@@ -297,10 +329,76 @@ describe('funnel action', () => {
   });
 
   it('needs no email, but needs the secret, checked before the lock', () => {
-    const before = lockWaits;
     expect(call({ action: 'funnel', event: 'start', source: 'nav', secret: 'x' })).toEqual({ ok: false, error: 'forbidden' });
-    expect(lockWaits).toBe(before);
+    expect(lockWaits).toBe(0);
+    expect(funnelLockWaits).toBe(0);
     expect(sheets.Funnel).toBeUndefined();
+  });
+
+  it('takes its own lock, not the script lock', () => {
+    call({ action: 'funnel', event: 'start', source: 'nav' });
+    expect(funnelLockWaits).toBe(1);
+    expect(lockWaits).toBe(0);
+  });
+
+  it('is not blocked by a held script lock', () => {
+    heldLocks.script = true;
+    expect(call({ action: 'funnel', event: 'start', source: 'nav' })).toEqual({ ok: true });
+  });
+
+  it('does not block a lead write when its own lock is held', () => {
+    heldLocks.document = true;
+    expect(call(lead)).toMatchObject({ ok: true, duplicate: false });
+    expect(sheets['Money Check'].rows).toHaveLength(2);
+  });
+
+  it('answers busy at once when it cannot get its lock, and writes nothing', () => {
+    heldLocks.document = true;
+    expect(call({ action: 'funnel', event: 'start', source: 'nav' })).toEqual({ ok: false, error: 'busy' });
+    expect(sheets.Funnel).toBeUndefined();
+  });
+
+  it('a lead write that cannot get the script lock still answers the generic error', () => {
+    heldLocks.script = true;
+    expect(call(lead)).toEqual({ ok: false, error: 'error' });
+  });
+
+  it.each(['2024', '1e3'])('keeps the source %s as text in the Funnel sheet', (source) => {
+    call({ action: 'funnel', event: 'start', source });
+    call({ action: 'funnel', event: 'start', source });
+    expect(sheets.Funnel.formatCalls.some((c) => c.startsWith('@@'))).toBe(true);
+    expect(sheets.Funnel.isText(2, 2)).toBe(true);
+    expect(sheets.Funnel.rows[1]).toEqual([today(), source, 'start', 2]);
+  });
+
+  it('keeps a number source of an older Funnel sheet as text, and still finds its row', () => {
+    sheets.Funnel = fakeSheet([['Date (UTC)', 'Source', 'Event', 'Count'], [today(), 2024, 'start', 1]]);
+    call({ action: 'funnel', event: 'start', source: '2024' });
+    expect(sheets.Funnel.rows).toHaveLength(2);
+    expect(sheets.Funnel.rows[1][3]).toBe(2);
+    call({ action: 'funnel', event: 'gate', source: '2024' });
+    expect(sheets.Funnel.rows[2]).toEqual([today(), '2024', 'gate', 1]);
+    expect(sheets.Funnel.isText(3, 2)).toBe(true);
+  });
+
+  it('only searches the newest 500 rows, so an older row is not found and a new one is appended', () => {
+    const header = ['Date (UTC)', 'Source', 'Event', 'Count'];
+    const filler = Array.from({ length: 600 }, (_, i) => ['2020-01-01', `old${i}`, 'start', 1]);
+    const oldToday = [today(), 'nav', 'start', 7];
+    sheets.Funnel = fakeSheet([header, oldToday, ...filler]);
+    call({ action: 'funnel', event: 'start', source: 'nav' });
+    expect(sheets.Funnel.rows[1][3]).toBe(7);
+    expect(sheets.Funnel.rows).toHaveLength(603);
+    expect(sheets.Funnel.rows[602]).toEqual([today(), 'nav', 'start', 1]);
+  });
+
+  it('updates a row inside the newest 500 rows in place', () => {
+    const header = ['Date (UTC)', 'Source', 'Event', 'Count'];
+    const filler = Array.from({ length: 600 }, (_, i) => ['2020-01-01', `old${i}`, 'start', 1]);
+    sheets.Funnel = fakeSheet([header, ...filler, [today(), 'nav', 'start', 4]]);
+    call({ action: 'funnel', event: 'start', source: 'nav' });
+    expect(sheets.Funnel.rows).toHaveLength(602);
+    expect(sheets.Funnel.rows[601]).toEqual([today(), 'nav', 'start', 5]);
   });
 
   it('rejects an unknown event without touching the sheet', () => {
@@ -312,6 +410,32 @@ describe('funnel action', () => {
     call({ action: 'funnel', event: 'result', source: '=HYPERLINK("x")' });
     expect(sheets.Funnel.raw.map((r) => String(r[0]))).toContain("'" + today());
     expect(sheets.Funnel.raw.flat().filter((v) => typeof v === 'string' && /^[=+\-@]/.test(v))).toEqual([]);
+  });
+});
+
+describe('source stays text on the Money Check sheet', () => {
+  const SOURCE_COL = 24;
+  it.each(['2024', '1e3'])('stores %s as a string and applies the plain text format', (source) => {
+    call({ ...lead, source });
+    const sheet = sheets['Money Check'];
+    expect(sheet.formatCalls.some((c) => c.startsWith('@@'))).toBe(true);
+    expect(sheet.isText(2, SOURCE_COL)).toBe(true);
+    expect(sheet.rows[1][SOURCE_COL - 1]).toBe(source);
+  });
+
+  it('keeps the tag of an older sheet on a retake without one, and formats the cell before writing', () => {
+    call({ ...lead, source: '2024' });
+    const sheet = sheets['Money Check'];
+    // An older sheet holds the tag as a number.
+    sheet.rows[1][SOURCE_COL - 1] = 2024;
+    call({ ...lead, source: 'direct' });
+    expect(sheet.rows[1][SOURCE_COL - 1]).toBe('2024');
+    expect(sheet.isText(2, SOURCE_COL)).toBe(true);
+  });
+
+  it('still protects formula looking tags', () => {
+    call({ ...lead, source: '=1+1' });
+    expect(sheets['Money Check'].rows[1][SOURCE_COL - 1]).toBe('direct');
   });
 });
 

@@ -13,6 +13,15 @@ export const BROWSER_EVENTS: readonly FunnelEvent[] = ['start', 'gate'];
 /** A slow sheet must not hold up an answer: after this long the count is left to finish on its own. */
 const WAIT_MS = 3000;
 
+/**
+ * Starts a count without making the caller wait for it. The catch means it can never become an unhandled
+ * rejection, and it never changes the answer. Next 14.2 has no after() to keep the function alive, so on
+ * serverless the count may be cut off when the response is sent. That is accepted: counts are best effort.
+ */
+export function countFunnelInBackground(event: FunnelEvent, source: string): void {
+  void countFunnel(event, source).catch(() => undefined);
+}
+
 export async function countFunnel(event: FunnelEvent, source: string): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {

@@ -128,7 +128,9 @@ describe('POST /api/check saving', () => {
       source: 'direct',
       secret: 'sheet-secret',
     });
-    expect(JSON.parse(payloads[1])).toMatchObject({ action: 'checkMark', email: 'ana@example.com', emailed: true });
+    // The count starts in the background, so its place among the other calls is not fixed.
+    const others = payloads.map((p) => JSON.parse(p)).filter((p) => p.action !== 'funnel');
+    expect(others[1]).toMatchObject({ action: 'checkMark', email: 'ana@example.com', emailed: true });
     payloads.forEach(expectNoIncome);
     // No local records with a real sheet. The unsent email still lands in the outbox.
     const files = await dataFiles(env.dir);

@@ -5,7 +5,7 @@
  * may include the address, the token or the body.
  */
 import { verifyConfirmToken } from '@/lib/confirmToken';
-import { countFunnel } from '@/lib/funnel';
+import { countFunnelInBackground } from '@/lib/funnel';
 import type { ConfirmOutcome, ConfirmResponse } from '@/lib/moneyCheck/api';
 import { checkConfirmEmail, checkConfirmIp } from '@/lib/moneyCheck/limits';
 import { sanitizeSource } from '@/lib/moneyCheck/source';
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
   if (reply.alreadyConfirmed === true) return done('already');
 
   if (await sendResult(email, reply)) {
-    await countFunnel('confirmed', sanitizeSource(reply.source));
+    countFunnelInBackground('confirmed', sanitizeSource(reply.source));
     return done('sent');
   }
   await undoConfirmed(email);

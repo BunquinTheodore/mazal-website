@@ -110,15 +110,26 @@ describe('funnel counters in the local store', () => {
   it('counts result in /api/check and confirmed in /api/confirm with the stored source', async () => {
     await postCheck({ ...good, src: 'home-hero' });
     await postCheck({ ...good, email: 'b@example.com', src: 'nav' });
-    expect(await counts()).toEqual({ 'home-hero/result': 1, 'nav/result': 1 });
+    await vi.waitFor(async () => expect(await counts()).toEqual({ 'home-hero/result': 1, 'nav/result': 1 }));
     const res = await confirmPost(req('/api/confirm', { email: EMAIL, token: confirmToken(EMAIL) }));
     expect(await res.json()).toEqual({ ok: true, outcome: 'sent' });
-    expect((await counts())['home-hero/confirmed']).toBe(1);
+    await vi.waitFor(async () => expect((await counts())['home-hero/confirmed']).toBe(1));
+  });
+
+  it('counts result only for a new lead, not for a retake', async () => {
+    await postCheck({ ...good, src: 'nav' });
+    await vi.waitFor(async () => expect(await counts()).toEqual({ 'nav/result': 1 }));
+    await postCheck({ ...good, src: 'nav' });
+    await postCheck({ ...good, src: 'nav' });
+    // A different address is new, so it proves the retakes had time to be counted if they were going to be.
+    await postCheck({ ...good, email: 'c@example.com', src: 'nav' });
+    await vi.waitFor(async () => expect(await counts()).toEqual({ 'nav/result': 2 }));
   });
 
   it('holds no income and no email', async () => {
     await postCheck({ ...good, src: 'nav' });
     await postEvent({ event: 'start', src: 'nav' });
+    await vi.waitFor(async () => expect(await counts()).toHaveProperty(['nav/result']));
     const text = (await dataFiles(env.dir)).filter(([n]) => n === 'funnel.json').map(([, c]) => c).join('');
     expect(text).not.toContain('987');
     expect(text).not.toContain('example.com');
@@ -131,6 +142,7 @@ describe('funnel counters in the local store', () => {
     await writeFile(`${env.dir}/.data/funnel.json`, '{ broken');
     const res = await postCheck({ ...good, src: 'secret-tag' });
     expect(res.status).toBe(200);
+    await vi.waitFor(() => expect(env.logged()).toContain('result'));
     const log = env.logged();
     expect(log).toContain('result');
     expect(log).not.toContain('secret-tag');
@@ -140,6 +152,60 @@ describe('funnel counters in the local store', () => {
   it('countFunnel never throws', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     await expect(countFunnel('start', 'nav')).resolves.toBeUndefined();
+  });
+});
+
+describe('counting never delays or changes the answer', () => {
+  const neverCounts = () => new Promise<never>(() => undefined);
+  const sheetFetch = (onFunnel: () => Promise<unknown>) =>
+    vi.fn(async (_url: unknown, init: { body: string }) => {
+      const payload = JSON.parse(init.body);
+      if (payload.action === 'funnel') return onFunnel();
+      return Response.json({ ok: true, duplicate: false, status: 'subscribed', recentlyEmailed: true });
+    });
+
+  beforeEach(() => {
+    vi.stubEnv('SHEETS_WEBHOOK_URL', 'https://script.google.com/macros/s/x/exec');
+    vi.stubEnv('SHEETS_WEBHOOK_SECRET', 's3cret');
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('/api/check answers while a slow count is still pending', async () => {
+    const fetchMock = sheetFetch(neverCounts);
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await postCheck({ ...good, src: 'nav' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, confirmationSent: true });
+    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).action);
+    expect(bodies).toContain('funnel');
+  });
+
+  it('a rejecting count gives no unhandled rejection and the same answer', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    try {
+      vi.stubGlobal('fetch', sheetFetch(async () => Promise.reject(new Error('sheet down'))));
+      const res = await postCheck({ ...good, src: 'nav' });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ ok: true, confirmationSent: true });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off('unhandledRejection', unhandled);
+    }
+  });
+
+  it('/api/confirm answers while a slow count is still pending', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: unknown, init: { body: string }) => {
+        const payload = JSON.parse(init.body);
+        if (payload.action === 'funnel') return neverCounts();
+        return Response.json({ ok: true, status: 'subscribed', alreadyConfirmed: false, firstName: 'Ana', result: 'income', answers: ANSWERS, source: 'nav' });
+      }),
+    );
+    const res = await confirmPost(req('/api/confirm', { email: EMAIL, token: confirmToken(EMAIL) }));
+    expect(await res.json()).toEqual({ ok: true, outcome: 'sent' });
   });
 });
 

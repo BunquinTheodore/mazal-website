@@ -22,6 +22,8 @@
  * C event (start, gate, result or confirmed), D count. One row per date, source and event, anonymous:
  * no address, income or person id is ever stored there.
  *
+ * The funnel action takes its own lock (the document lock), not the script lock lead writes use, and answers
+ * busy if it cannot get it within 5 seconds. A count only searches the newest 500 Funnel rows.
  * Actions: add, mark, checkUpsert, checkMark, checkConfirm, unsubscribe, funnel. funnel adds one to a
  * counter and needs no email. Redeploy as a new version after pasting this file.
  */
@@ -36,7 +38,16 @@ var QUESTION_COUNT = 15;
 /** A confirmation email sent this recently is not sent again. Mirrors CONFIRMATION_WINDOW_MS in lib/localSheet.ts. */
 var CONFIRMATION_WINDOW_MS = 30 * 60 * 1000;
 var GENERIC_ERROR = { ok: false, error: 'error' };
+var BUSY_ERROR = { ok: false, error: 'busy' };
+/** Lead writes wait up to this long for the script lock. */
+var LEAD_LOCK_WAIT_MS = 20000;
+/** The anonymous funnel counter has its own lock and gives up quickly, so a burst of beacons cannot hold up lead saves. */
+var FUNNEL_LOCK_WAIT_MS = 5000;
+/** Only the most recent rows of the Funnel sheet are searched: today's counters are always written last. */
+var FUNNEL_SEARCH_ROWS = 500;
+var TEXT_FORMAT = '@';
 
+var FUNNEL_COLUMNS = { source: 2 };
 var WAITLIST_COLUMNS = { email: 2, emailed: 4, status: 5 };
 var CHECK_COLUMNS = { email: 3, emailed: 6 + QUESTION_COUNT, status: 7 + QUESTION_COUNT, confirmed: 8 + QUESTION_COUNT, source: 9 + QUESTION_COUNT };
 
@@ -57,9 +68,17 @@ function doPost(e) {
     return reply(GENERIC_ERROR);
   }
 
-  var lock = LockService.getScriptLock();
+  var isFunnel = data.action === 'funnel';
+  // The funnel counter only touches the Funnel sheet, so it takes the document lock and never the script
+  // lock that lead writes use. The two cannot block each other.
+  var lock = isFunnel ? LockService.getDocumentLock() : LockService.getScriptLock();
   try {
-    lock.waitLock(20000);
+    try {
+      lock.waitLock(isFunnel ? FUNNEL_LOCK_WAIT_MS : LEAD_LOCK_WAIT_MS);
+    } catch (waitErr) {
+      if (isFunnel) return reply(BUSY_ERROR);
+      throw waitErr;
+    }
     return reply(handle(data));
   } catch (err) {
     // The real error stays in the script log. The caller only ever sees a generic one.
@@ -133,8 +152,13 @@ function upsertCheck(book, email, data) {
   for (var i = 0; i < QUESTION_COUNT; i++) row.push(safeCell(answers[i]));
   row.push(recentlyEmailed ? 'yes' : 'pending', status, 'no', chooseSource(data.source, existing));
 
-  if (existing) sheet.getRange(rows[rows.length - 1], 1, 1, row.length).setValues([row]);
-  else sheet.appendRow(row);
+  if (existing) {
+    textCell(sheet, rows[rows.length - 1], CHECK_COLUMNS.source);
+    sheet.getRange(rows[rows.length - 1], 1, 1, row.length).setValues([row]);
+  } else {
+    textCell(sheet, sheet.getLastRow() + 1, CHECK_COLUMNS.source);
+    sheet.appendRow(row);
+  }
   return { ok: true, duplicate: existing !== null, status: status, recentlyEmailed: recentlyEmailed };
 }
 
@@ -146,7 +170,8 @@ function chooseSource(given, existing) {
 }
 
 function cleanSource(value) {
-  var text = typeof value === 'string' ? value.replace(/^'/, '').toLowerCase() : '';
+  // Sheets may hand back a number or a date for a tag like 2024, so compare the text form of whatever is stored.
+  var text = value === undefined || value === null ? '' : String(value).replace(/^'/, '').toLowerCase();
   return SOURCE_PATTERN.test(text) ? text : DIRECT_SOURCE;
 }
 
@@ -229,7 +254,10 @@ function checkSheet(book) {
   var confirmedHeader = sheet.getRange(1, CHECK_COLUMNS.confirmed, 1, 1);
   if (!confirmedHeader.getValues()[0][0]) confirmedHeader.setValue('Confirmed');
   var sourceHeader = sheet.getRange(1, CHECK_COLUMNS.source, 1, 1);
-  if (!sourceHeader.getValues()[0][0]) sourceHeader.setValue('Source');
+  if (!sourceHeader.getValues()[0][0]) {
+    sourceHeader.setValue('Source');
+    textColumn(sheet, CHECK_COLUMNS.source);
+  }
   return sheet;
 }
 
@@ -245,14 +273,17 @@ function countFunnel(book, data) {
   var day = new Date().toISOString().slice(0, 10);
   var sheet = funnelSheet(book);
   var last = sheet.getLastRow();
-  var values = last >= 2 ? sheet.getRange(2, 1, last - 1, 4).getValues() : [];
+  // Today's rows are written last, so only the newest rows can hold today's counter.
+  var first = Math.max(2, last - FUNNEL_SEARCH_ROWS + 1);
+  var values = last >= 2 ? sheet.getRange(first, 1, last - first + 1, 4).getValues() : [];
   for (var i = 0; i < values.length; i++) {
     var line = values[i];
-    if (String(line[0]).replace(/^'/, '') === day && String(line[1]).replace(/^'/, '') === source && line[2] === event) {
-      sheet.getRange(i + 2, 4).setValue((Number(line[3]) || 0) + 1);
+    if (String(line[0]).replace(/^'/, '') === day && String(line[1]).replace(/^'/, '') === source && String(line[2]) === event) {
+      sheet.getRange(first + i, 4).setValue((Number(line[3]) || 0) + 1);
       return { ok: true };
     }
   }
+  textCell(sheet, last + 1, FUNNEL_COLUMNS.source);
   sheet.appendRow(["'" + day, safeCell(source), event, 1]);
   return { ok: true };
 }
@@ -262,8 +293,19 @@ function funnelSheet(book) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(['Date (UTC)', 'Source', 'Event', 'Count']);
     sheet.setFrozenRows(1);
+    textColumn(sheet, FUNNEL_COLUMNS.source);
   }
   return sheet;
+}
+
+/** Keeps a whole Source column as plain text, so a tag like 2024 or 1e3 is never turned into a number or a date. */
+function textColumn(sheet, column) {
+  sheet.getRange(1, column, sheet.getMaxRows(), 1).setNumberFormat(TEXT_FORMAT);
+}
+
+/** The same for one cell, set before it is written, which also covers sheets made before this was added. */
+function textCell(sheet, row, column) {
+  sheet.getRange(row, column, 1, 1).setNumberFormat(TEXT_FORMAT);
 }
 
 function checkHeader() {
