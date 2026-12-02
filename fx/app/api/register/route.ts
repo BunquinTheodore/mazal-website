@@ -1,6 +1,8 @@
 import { Resend } from 'resend';
 import { clientIp, registerLimiter } from '@/lib/rateLimit';
 import { validateRegistration, type Registration } from '@/lib/validation';
+import { saveLocalRegistration } from '@/lib/registrationStore';
+import { isDevFallbackEnabled } from '@/lib/devFallback';
 import { EXPERIENCE_LEVELS } from '@/lib/content';
 
 export const runtime = 'nodejs';
@@ -114,6 +116,24 @@ async function sendNotification(r: Registration): Promise<void> {
   if (error) throw new Error(`Resend error: ${error.name ?? ''} ${error.message ?? ''}`.trim());
 }
 
+/**
+ * Email is the delivery path everywhere except `next dev`. In development with a key, the email is sent first and
+ * the local line is written only after it succeeds, so a failed send and retry cannot duplicate a line.
+ * In development without a key, the local line alone is the delivery.
+ */
+async function deliver(r: Registration): Promise<void> {
+  if (!isDevFallbackEnabled()) {
+    await sendNotification(r);
+    return;
+  }
+  if (!process.env.RESEND_API_KEY) {
+    await saveLocalRegistration(r);
+    return;
+  }
+  await sendNotification(r);
+  await saveLocalRegistration(r);
+}
+
 const UNAVAILABLE = 'We could not save your seat right now. Please try again in a moment, or message us on our socials.';
 
 export async function POST(req: Request) {
@@ -128,7 +148,7 @@ export async function POST(req: Request) {
   const result = validateRegistration(parsed.data);
   if (!result.ok) return json({ ok: false, error: 'Please check the highlighted fields.', errors: result.errors }, 400);
 
-  // Counted only for valid registrations: each one triggers an email, which is what we protect.
+  // Counted only for valid registrations: each one triggers an email or a local write, which is what we protect.
   const limit = registerLimiter.check(clientIp(req.headers));
   if (!limit.allowed) {
     return json(
@@ -139,11 +159,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    await sendNotification(result.data);
+    await deliver(result.data);
     return json({ ok: true });
   } catch (err) {
-    // The registration is not stored anywhere else, so log enough to recover it from the server logs.
-    console.error('[api/register] notification failed, registration not delivered', {
+    // In production the registration is not stored anywhere else, so log enough to recover it from the server logs.
+    console.error('[api/register] registration not delivered', {
       reason: err instanceof Error ? err.message : String(err),
       registration: result.data,
     });

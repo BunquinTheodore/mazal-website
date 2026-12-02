@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two related brands from one codebase: **MAZAL**, a free Philippine crypto/gold trading community ("Good Fortune. Free Trading Community."), and **GN Club**, the Web3 community/events agency that powers MAZAL and pitches brand partnerships. It also hosts two Facebook-ad landing pages (`/workshop`, `/live`) built to drive sign-ups for MAZAL's beginner trading workshop and weekly live Saturday session. The audience is threefold: prospective MAZAL community members (beginners and traders) landing on the homepage, brands/communities considering a partnership landing on `/gn-club`, and Facebook-ad traffic landing directly on `/workshop` or `/live` to fill out a sign-up form.
+This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two related brands from one codebase: **MAZAL**, a Philippine crypto/gold trading community (free to join, with free lessons, and a funded account needed for analyst setups and mentorship), and **GN Club**, the Web3 community/events agency that powers MAZAL and pitches brand partnerships. It also hosts two Facebook-ad landing pages (`/workshop`, `/live`) built to drive sign-ups for MAZAL's beginner trading workshop and weekly live Saturday session. The audience is threefold: prospective MAZAL community members (beginners and traders) landing on the homepage, brands/communities considering a partnership landing on `/gn-club`, and Facebook-ad traffic landing directly on `/workshop` or `/live` to fill out a sign-up form.
 
 ## 2. Stack
 
@@ -24,6 +24,7 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 | `/workshop` | `app/workshop/page.tsx` | Facebook-ad landing page for the free beginner trading workshop; full funnel: hero → key message → who it's for → what you'll learn → photo gallery → how it works → perks → sign-up form → FAQ → repeat CTA → risk disclaimer; sticky mobile "Join Now" bar. |
 | `/live` | `app/live/page.tsx` | Shorter landing page for the weekly Saturday live trading session; same funnel pattern minus "who it's for," "how it works," and "perks," plus a schedule block. |
 | `/api/workshop-signup` | `app/api/workshop-signup/route.ts` | `POST` handler for both sign-up forms — server-side validation + honeypot spam check, logs metadata, does not persist data (placeholder, see Stack). |
+| `/check`, `/api/check`, `/api/event` | `next.config.mjs` rewrites | The Money Check quiz. It is built in `waitlist/` and served under this domain (assets come through `/early-assets`). Set `CHECK_ORIGIN` at build time for a deploy; development uses `http://localhost:3008`. Run both apps with `npm run dev`: this one on port 3001 (`npm run dev -- -p 3001`) and `waitlist/` on 3008. |
 
 `app/layout.tsx` is the root layout (sets default `<title>`/`<meta description>`, renders the animated background orbs). `/gn-club`, `/workshop`, `/live` each override `metadata` in their own `page.tsx`.
 
@@ -38,9 +39,9 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 
 ## 4. What exists
 
-- Full MAZAL homepage: hero, "About" cards + logo marquee, two autoplay event aftermovie videos, a 9-card benefits grid, a stats/performance section with an animated counter (`$400M+` volume, `8-part` workshop, etc.) and a "success stories" block, a 24-logo auto-scrolling partner marquee, 3 rotating member testimonials, a 4-item FAQ accordion, and a closing CTA section.
+- Full MAZAL homepage: hero, "About" cards + logo marquee, two autoplay event aftermovie videos, a 9-card benefits grid, a stats/performance section with an animated counter (`8-part` workshop, etc.) and a "trade recaps" block, a 24-logo auto-scrolling partner marquee, 3 rotating member testimonials, a 4-item FAQ accordion, and a closing CTA section.
 - Full GN Club page: image-collage hero with two anchor CTAs, an auto-scrolling achievement ticker, an 11-entry portfolio of past events/initiatives (each with copy + a 2–4 image gallery; the 11th, "Tech Run 2026," is explicitly marked "Coming Soon" with no real content yet), a 4-card "why partner with us" grid, and a "Book a Meeting" partner CTA section.
-- Two working conversion landing pages (`/workshop`, `/live`) with a shared visual language, each including a client-validated sign-up form (`SignupForm.tsx`) that checks required fields, an LBank-UID numeric pattern, and file type/size (JPG/PNG, ≤10MB) before submit, plus a hidden honeypot field for spam.
+- Two working conversion landing pages (`/workshop`, `/live`) with a shared visual language, each including a client-validated sign-up form (`SignupForm.tsx`) that checks required fields, an BingX-UID numeric pattern, and file type/size (JPG/PNG, ≤10MB) before submit, plus a hidden honeypot field for spam.
 - A sticky mobile-only "Join Now" bar on both landing pages, and a scroll-reveal system (`Reveal.tsx`) applied consistently across every section on every page.
 - Reduced-motion and reduced-transparency support is explicitly handled in CSS (`@media (prefers-reduced-motion: reduce)` / `(prefers-reduced-transparency: reduce)`) in multiple places.
 - Per-route `<title>`/`<meta description>` SEO metadata for all four pages.
@@ -98,14 +99,17 @@ Every call-to-action button/link on the site, by page. A CTA reused by a shared 
 | "Events" | `/gn-club` | Route link, styled `.gn-tab`, active state on `/gn-club` |
 | "Performance" | `/#performance` | Same as above |
 | "Partners" | `/#partners` | Same as above |
-| "Join the community" | `/join` | Route link to the signup funnel (was a direct external Discord link; FAQ link removed) |
+| "How it works" | `/#access` | In-page anchor to the free and funded access section |
+| "Money Check" ("Check" on small screens) | `/check?src=nav` | Plain link to the quiz app, served through the rewrite, tagged `nav` for the funnel counts |
 
 ### Homepage (`/`)
 
 | Label | Section | Destination |
 |---|---|---|
 | "Join the Discord" | CTA section (`components/CTA.tsx`) | `https://discord.com/invite/joinmazal` (external, new tab) |
-| "Start learning today" | CTA section (`components/CTA.tsx`) | `#benefits` (in-page anchor) |
+| "Take the Money Check" | Hero (`components/Hero.tsx`), CTA section (`components/CTA.tsx`) and the first path card | `/check?src=home-hero`, `/check?src=home-cta` and `/check?src=home-path` (plain link to the quiz app, tagged so the funnel counts split by link) |
+| "Join the free Discord" | Hero and the "Working abroad" path card | `https://discord.com/invite/joinmazal` (external, new tab) |
+| "See how access works" | "Already trading" path card | `#access` (in-page anchor) |
 | "Discord" | Footer (`components/Footer.tsx`) | `https://discord.com/invite/joinmazal` (external, new tab) |
 | "Facebook: @joinmazal" | Footer | `https://facebook.com/joinmazal` (external, new tab) |
 | "Instagram: @joinmazal" | Footer | `https://instagram.com/joinmazal` (external, new tab) |

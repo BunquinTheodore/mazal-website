@@ -33,16 +33,16 @@ const EXCLUSIVE_PERKS = [
 ];
 
 const FREE_PERKS = [
-  'Free trading workshops & live sessions',
+  'Free beginner workshop and learning library',
   'Full community access on Discord',
   'Real community events',
-  'No cost, ever',
+  'No deposit needed to join the Discord',
 ];
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
 const DISCORD_URL = 'https://discord.com/invite/joinmazal';
-const REFERRAL_CODE = 'LBANKSEA';
+const REFERRAL_CODE = 'JOINMAZAL';
 const MIN_SEL = 1;
 const MAX_SEL = 3;
 
@@ -152,13 +152,13 @@ export default function JoinWizard() {
     goals.forEach((g) => formData.append('goals', g));
 
     const nextErrors: Record<string, string> = {};
-    const uid = String(formData.get('lbankUid') || '').trim();
+    const uid = String(formData.get('bingxUid') || '').trim();
     const proof = formData.get('proof') as File | null;
 
     if (!uid) {
-      nextErrors.lbankUid = 'LBank UID is required.';
+      nextErrors.bingxUid = 'BingX UID is required.';
     } else if (!/^[0-9]+$/.test(uid)) {
-      nextErrors.lbankUid = 'LBank UID must contain numbers only.';
+      nextErrors.bingxUid = 'BingX UID must contain numbers only.';
     }
     if (!proof || proof.size === 0) {
       nextErrors.proof = 'Proof of your $50 deposit is required.';
@@ -253,7 +253,7 @@ export default function JoinWizard() {
           </button>
           <div className="jhead">
             <h1>Choose your path</h1>
-            <p>Stay free forever, or unlock Mazal Exclusive.</p>
+            <p>Join free, or unlock Mazal Exclusive.</p>
           </div>
 
           <div className="jcards">
@@ -273,7 +273,7 @@ export default function JoinWizard() {
               <span className="jbadge">Mazal Exclusive</span>
               <h3>Go Exclusive</h3>
               <p style={{ color: 'var(--t2)', fontSize: 14.5 }}>
-                Unlock by depositing at least $50 USD on LBank using our referral code.
+                Unlock by depositing at least $50 USD on BingX using our referral code.
               </p>
               <div className="jcode">
                 {REFERRAL_CODE}
@@ -286,7 +286,7 @@ export default function JoinWizard() {
               </ul>
               <div className="jreassure">
                 <p>
-                  <strong>Your funds stay yours.</strong> The $50 deposit stays in your own LBank account. It&rsquo;s never sent to Mazal or GN Club.
+                  <strong>Your funds stay yours.</strong> The $50 deposit stays in your own BingX account. It&rsquo;s never sent to Mazal or GN Club.
                 </p>
                 <p>
                   The referral code simply lets us track your trading volume on the exchange, which is what determines your rewards and perks tier as an Exclusive member.
@@ -316,36 +316,36 @@ export default function JoinWizard() {
           <div className="jcallout">
             <span className="jcallout-icon" aria-hidden="true">i</span>
             <p>
-              Confirm your <strong>$50 USD</strong> deposit on LBank under referral code <strong>{REFERRAL_CODE}</strong>.
+              Confirm your <strong>$50 USD</strong> deposit on BingX under referral code <strong>{REFERRAL_CODE}</strong>.
             </p>
           </div>
 
           <form className="gnclub-form" onSubmit={handleExclusiveSubmit} noValidate style={{ marginTop: 22 }}>
             <div className="honeypot" aria-hidden="true">
-              <label htmlFor="company">Company</label>
-              <input type="text" id="company" name="company" tabIndex={-1} autoComplete="off" />
+              <label htmlFor="mz-trap">Leave this empty</label>
+              <input type="text" id="mz-trap" name="mz_trap" tabIndex={-1} autoComplete="off" />
             </div>
 
             <div className="field">
               <label htmlFor="proof">Proof of $50 USD deposit <span className="req">*</span></label>
               <input type="file" id="proof" name="proof" accept="image/jpeg,image/png" required />
-              <span className="hint">JPG or PNG, max 10MB. Screenshot of your LBank deposit confirmation under {REFERRAL_CODE}.</span>
+              <span className="hint">JPG or PNG, max 10MB. Screenshot of your BingX deposit confirmation under {REFERRAL_CODE}.</span>
               {fieldErrors.proof && <span className="err">{fieldErrors.proof}</span>}
             </div>
 
             <div className="field">
-              <label htmlFor="lbankUid">LBank UID <span className="req">*</span></label>
-              <span className="jfieldhelp">Your LBank account&rsquo;s unique ID number, found in your LBank profile / account settings.</span>
+              <label htmlFor="bingxUid">BingX UID <span className="req">*</span></label>
+              <span className="jfieldhelp">Your BingX account&rsquo;s unique ID number, found in your BingX profile / account settings.</span>
               <input
                 type="text"
-                id="lbankUid"
-                name="lbankUid"
+                id="bingxUid"
+                name="bingxUid"
                 required
                 inputMode="numeric"
                 pattern="[0-9]*"
                 placeholder="Numbers only"
               />
-              {fieldErrors.lbankUid && <span className="err">{fieldErrors.lbankUid}</span>}
+              {fieldErrors.bingxUid && <span className="err">{fieldErrors.bingxUid}</span>}
             </div>
 
             <button type="submit" className="submitbtn" disabled={status === 'submitting'}>
@@ -357,7 +357,7 @@ export default function JoinWizard() {
             <p className="jsubmitnote">Your submission will be reviewed by our team. Expect a response within 1&ndash;3 business days.</p>
 
             <div className="jreassure">
-              <p><strong>Your funds stay yours.</strong> The $50 deposit stays in your own LBank account. It&rsquo;s never sent to Mazal or GN Club.</p>
+              <p><strong>Your funds stay yours.</strong> The $50 deposit stays in your own BingX account. It&rsquo;s never sent to Mazal or GN Club.</p>
               <ul>
                 <li>The referral code simply lets us track your trading volume on the exchange, which is what determines your rewards and perks tier as an Exclusive member.</li>
                 <li>That same volume-based referral relationship is what funds free perks for Exclusive members: things like community food, coffee, and events.</li>

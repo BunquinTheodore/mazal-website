@@ -1,9 +1,15 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
 
+// A plain class, so restoring spies between tests cannot wipe the constructor.
 vi.mock('resend', () => ({
-  Resend: vi.fn().mockImplementation(() => ({ emails: { send: sendMock } })),
+  Resend: class {
+    emails = { send: sendMock };
+  },
 }));
 
 import { POST } from '@/app/api/register/route';
@@ -30,8 +36,19 @@ function makeRequest(body: unknown, headers: Record<string, string> = {}) {
   });
 }
 
+/** Every test runs against a throwaway working directory, so none touches the real fx/.data. */
+let workDir = '';
+const storeFile = () => join(workDir, '.data', 'registrations.jsonl');
+const storedRows = () =>
+  readFileSync(storeFile(), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as Record<string, string>);
+
 describe('POST /api/register', () => {
   beforeEach(() => {
+    workDir = mkdtempSync(join(tmpdir(), 'mazal-fx-register-'));
+    vi.spyOn(process, 'cwd').mockReturnValue(workDir);
     registerLimiter.reset();
     sendMock.mockReset();
     sendMock.mockResolvedValue({ data: { id: 'email_1' }, error: null });
@@ -41,6 +58,8 @@ describe('POST /api/register', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    rmSync(workDir, { recursive: true, force: true });
   });
 
   it('rejects a cross-origin request with 403', async () => {
@@ -109,17 +128,6 @@ describe('POST /api/register', () => {
     expect(sendMock).not.toHaveBeenCalled();
   });
 
-  it('never reports success when email is not configured', async () => {
-    vi.stubEnv('RESEND_API_KEY', '');
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = await POST(makeRequest(validBody));
-    expect(res.status).toBe(503);
-    expect((await res.json()).ok).toBe(false);
-    expect(sendMock).not.toHaveBeenCalled();
-    expect(spy).toHaveBeenCalled();
-    spy.mockRestore();
-  });
-
   it('sends an escaped notification email', async () => {
     const res = await POST(makeRequest({ ...validBody, fullName: 'Juan <b>Cruz</b>' }));
     expect(res.status).toBe(200);
@@ -162,5 +170,119 @@ describe('POST /api/register', () => {
       expect((await POST(makeRequest(validBody, headers(`10.0.0.${i}`)))).status).toBe(200);
     }
     expect((await POST(makeRequest(validBody, headers('10.9.9.9')))).status).toBe(429);
+  });
+
+  describe('outside production', () => {
+    beforeEach(() => {
+      vi.stubEnv('NODE_ENV', 'development');
+    });
+
+    it('saves the sign-up and returns ok when email is not configured', async () => {
+      vi.stubEnv('RESEND_API_KEY', '');
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ ok: true });
+      expect(sendMock).not.toHaveBeenCalled();
+      expect(storedRows()).toEqual([
+        {
+          receivedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+          fullName: 'Juan Dela Cruz',
+          email: 'juan@example.com',
+          mobile: '09171234567',
+          experience: 'new',
+          heardFrom: 'Facebook',
+        },
+      ]);
+    });
+
+    it('appends one line per valid registration', async () => {
+      vi.stubEnv('RESEND_API_KEY', '');
+      await POST(makeRequest(validBody));
+      await POST(makeRequest({ ...validBody, email: 'maria@example.com' }));
+      expect(storedRows().map((r) => r.email)).toEqual(['juan@example.com', 'maria@example.com']);
+    });
+
+    it('saves and still sends the email when a key is present', async () => {
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(200);
+      expect(sendMock).toHaveBeenCalledTimes(1);
+      expect(storedRows()).toHaveLength(1);
+    });
+
+    it('writes nothing when a configured email send fails, so a retry cannot duplicate', async () => {
+      sendMock.mockResolvedValue({ data: null, error: { name: 'application_error', message: 'boom' } });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(502);
+      expect(existsSync(storeFile())).toBe(false);
+
+      sendMock.mockResolvedValue({ data: { id: 'email_2' }, error: null });
+      expect((await POST(makeRequest(validBody))).status).toBe(200);
+      expect(storedRows()).toHaveLength(1);
+    });
+
+    it('sends the email before writing the local line when a key is present', async () => {
+      sendMock.mockImplementation(async () => {
+        expect(existsSync(storeFile())).toBe(false);
+        return { data: { id: 'email_3' }, error: null };
+      });
+      expect((await POST(makeRequest(validBody))).status).toBe(200);
+      expect(storedRows()).toHaveLength(1);
+    });
+
+    it('does not save invalid, honeypot or cross origin submissions', async () => {
+      await POST(makeRequest({ ...validBody, email: 'nope' }));
+      await POST(makeRequest({ ...validBody, company: 'Spam Inc' }));
+      await POST(makeRequest(validBody, { origin: 'https://evil.example' }));
+      expect(existsSync(storeFile())).toBe(false);
+    });
+
+    it('does not save a rate limited submission', async () => {
+      for (let i = 0; i <= REGISTER_LIMIT; i += 1) await POST(makeRequest(validBody));
+      expect(storedRows()).toHaveLength(REGISTER_LIMIT);
+    });
+
+    it('never reports success when the sign-up cannot be saved', async () => {
+      vi.stubEnv('RESEND_API_KEY', '');
+      writeFileSync(join(workDir, '.data'), 'a file where the folder should be');
+      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(502);
+      expect((await res.json()).ok).toBe(false);
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe.each([['production'], ['staging'], ['test'], [''], [undefined]])('with NODE_ENV=%s', (nodeEnv) => {
+    beforeEach(() => {
+      if (nodeEnv === undefined) vi.stubEnv('NODE_ENV', undefined as unknown as string);
+      else vi.stubEnv('NODE_ENV', nodeEnv);
+    });
+
+    it('never reports success when email is not configured', async () => {
+      vi.stubEnv('RESEND_API_KEY', '');
+      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(503);
+      expect((await res.json()).ok).toBe(false);
+      expect(sendMock).not.toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
+      expect(existsSync(storeFile())).toBe(false);
+    });
+
+    it('sends the email and writes nothing to disk', async () => {
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(200);
+      expect(sendMock).toHaveBeenCalledTimes(1);
+      expect(existsSync(storeFile())).toBe(false);
+    });
+
+    it('returns 502 and writes nothing when the send fails', async () => {
+      sendMock.mockResolvedValue({ data: null, error: { name: 'application_error', message: 'boom' } });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(502);
+      expect(existsSync(storeFile())).toBe(false);
+    });
   });
 });

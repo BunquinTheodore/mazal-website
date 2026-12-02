@@ -18,7 +18,7 @@ export default function WorkshopHero({
       <Reveal as="div" className="wrap center rv">
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}>
           <span className="eyebrow">{eyebrow}</span>
-          <span className="freechip">100% Free</span>
+          <span className="freechip">No fee</span>
         </div>
         <h1><Words>{headline}</Words></h1>
         <p className="wsub">{subline}</p>

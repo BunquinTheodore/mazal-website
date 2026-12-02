@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { checkHref } from '@/components/funnel/links';
 
 export default function Footer() {
   return (
@@ -11,10 +12,11 @@ export default function Footer() {
               <Image src="/assets/images/asset-006.png" alt="" width={130} height={120} />
               MAZAL
             </div>
-            <p>A free trading community where all communities unite and meet. Good fortune, shared.</p>
+            <p>A trading community where all communities unite and meet. Free to join. Good fortune, shared.</p>
           </div>
           <div>
             <h4>Community</h4>
+            <a href={checkHref('footer')}>Money Check</a>
             <Link href="/upskill">Upskill in Crypto Trading</Link>
             <a href="https://discord.com/invite/joinmazal" target="_blank" rel="noopener">Discord</a>
             <a href="https://facebook.com/joinmazal" target="_blank" rel="noopener">Facebook: @joinmazal</a>
@@ -29,8 +31,8 @@ export default function Footer() {
           <div>
             <h4>Legal</h4>
             <a href="#risk">Risk Disclaimer</a>
-            <a href="#risk">Privacy Policy</a>
-            <a href="#risk">Terms of Service</a>
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Terms of Service</Link>
           </div>
         </div>
         <div id="risk">

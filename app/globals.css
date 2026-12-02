@@ -77,11 +77,12 @@ section{padding:96px 0}
 .btn.dark{color:var(--t1);border:1px solid rgba(255,255,255,.14)}
 /* nav */
 nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid var(--stroke);transition:background .3s ease}
-.navin{max-width:var(--max);margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:28px}
+.navin{max-width:var(--max);margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--f-display);font-weight:300;text-transform:uppercase;font-size:22px;letter-spacing:.1em}
 .brand img{height:30px;width:auto;aspect-ratio:130/120}
-.navlinks{display:flex;gap:26px;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+.navlinks{display:flex;gap:18px;margin-left:auto;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
 .navlinks a:hover{color:var(--green)}
+.brand,.navlinks a,.navin>.navbtn{white-space:nowrap;flex-shrink:0}
 .navbtn{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,rgba(230,255,150,.92),rgba(190,230,60,.85));backdrop-filter:blur(12px) saturate(var(--sat-lg));-webkit-backdrop-filter:blur(12px) saturate(var(--sat-lg));color:#05080a;font-weight:600;font-size:13px;letter-spacing:.06em;padding:11px 22px;border-radius:999px;border:1px solid rgba(240,255,215,.85);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 0 34px rgba(192,240,48,.5);transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
 .navbtn:hover{transform:translateY(-1px);background:linear-gradient(160deg,rgba(238,255,170,.96),rgba(200,238,70,.92));box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 0 46px rgba(192,240,48,.65)}
 .navbtn::after{
@@ -90,6 +91,14 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
   mix-blend-mode:overlay;animation:heroShine 3.4s ease-in-out infinite;animation-delay:.8s
 }
 @media(prefers-reduced-motion:reduce){.navbtn::after{animation:none;display:none}}
+/* eight links plus the pill: tighten on narrow desktops so the bar stays on one line */
+@media(min-width:901px) and (max-width:1100px){
+  .navin{gap:12px;padding-left:16px;padding-right:16px}
+  .brand{gap:8px;font-size:18px}
+  .brand img{height:24px}
+  .navlinks{gap:10px;font-size:10.5px;letter-spacing:.1em}
+  .navin>.navbtn{padding:9px 13px;font-size:12px}
+}
 @media(max-width:900px){.navlinks{display:none}}
 /* mobile nav: hamburger + drawer, only present/active at <=900px */
 .navburger{display:none}
@@ -131,7 +140,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
 /* hero */
 .hero{padding:52px 0 90px}
 .herogrid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:start}
-.hero h1{font-size:clamp(34px,4.8vw,60px);margin:16px 0 18px;white-space:nowrap}
+.hero h1{font-size:clamp(34px,4.8vw,60px);margin:16px 0 18px;text-wrap:balance}
 .freechip{display:inline-flex;align-items:center;white-space:nowrap;background:var(--green);color:#05080a;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.2em;padding:9px 16px}
 .heroimg-inner{position:relative}
 .heroimg img{width:100%;height:auto;aspect-ratio:1600/1066;border-radius:28px;border:1px solid var(--gstroke);box-shadow:0 30px 80px rgba(0,0,0,.6)}
@@ -200,6 +209,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
   .bmarquee-copy{display:contents}
   .bmarquee-copy[aria-hidden="true"]{display:none}
 }
+@media(prefers-reduced-motion:reduce) and (max-width:700px){.bcard-marquee{grid-template-columns:1fr}}
 @media(max-width:900px){
   .bmarquee-wrap{gap:10px}
 }
@@ -211,6 +221,8 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
 .bimg-frame{position:relative;width:100%;height:110px;overflow:hidden;border-bottom:1px solid var(--stroke)}
 .bimg{object-fit:cover;object-position:center 32%;filter:saturate(.9) brightness(.82);transition:transform .5s ease,filter .5s ease}
 .bcard:hover .bimg{transform:scale(1.05);filter:saturate(1) brightness(.9)}
+/* marks the benefit cards that need a funded account */
+.bfunded{position:absolute;left:10px;bottom:10px;z-index:1;font-family:var(--f-ui);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--green);background:color-mix(in srgb,var(--ink) 86%,transparent);border:1px solid var(--gstroke);border-radius:999px;padding:5px 10px}
 .pos-l{object-position:22% 38%}.pos-r{object-position:72% 40%}.pos-t{object-position:center 22%}.pos-c{object-position:center 45%}
 .bbody{padding:16px}
 .ana{margin-top:64px;display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;background:linear-gradient(160deg,rgba(192,240,48,.08),rgba(14,18,32,.56));backdrop-filter:blur(var(--blur-lg)) saturate(var(--sat-lg));-webkit-backdrop-filter:blur(var(--blur-lg)) saturate(var(--sat-lg));border:1px solid var(--gstroke);border-radius:26px;padding:40px;box-shadow:0 1px 0 var(--glass-hi),0 24px 48px rgba(0,0,0,.3)}
@@ -227,7 +239,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
 .bbody p{color:var(--t2);font-size:13px;line-height:1.45}
 .bcard.perk{border-color:var(--gstroke);background:linear-gradient(160deg,rgba(192,240,48,.12),rgba(14,18,32,.62))}
 /* performance */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
 .stat{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(14,18,32,.6));backdrop-filter:blur(var(--blur-sm)) saturate(var(--sat-sm));-webkit-backdrop-filter:blur(var(--blur-sm)) saturate(var(--sat-sm));border:1px solid var(--stroke);border-radius:22px;padding:34px 24px;text-align:center;box-shadow:0 1px 0 var(--glass-hi),0 18px 36px rgba(0,0,0,.28);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s ease,box-shadow .3s ease}
 .stat:hover{transform:translateY(-4px);border-color:var(--gstroke);box-shadow:0 1px 0 var(--glass-hi),0 24px 44px rgba(0,0,0,.34),0 0 34px rgba(192,240,48,.08)}
 .stat b{display:block;font-family:var(--f-ui);font-weight:600;font-size:clamp(30px,3.6vw,46px);color:var(--green);letter-spacing:-.01em;text-shadow:0 0 34px rgba(192,240,48,.35);font-variant-numeric:tabular-nums}
@@ -251,7 +263,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
 .vtag.playing{color:#05080a;background:var(--green);border-color:var(--green)}
 @media(max-width:900px){.vidrow{grid-template-columns:1fr}}
 .disc{margin-top:26px;font-size:12px;color:var(--t3);border-left:2px solid var(--gstroke);padding-left:16px;max-width:760px}
-@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.stats{grid-template-columns:1fr}}
 /* liquid glass: a slow moving sheen layered onto every frosted card, no markup changes needed */
 .card,.bcard,.tcard,.stat,.q,.cta,.ana,.perf-card,.tm,
 #gnclub-page .gcard,#gnclub-page .gwhy-card{position:relative;isolation:isolate}
@@ -271,7 +283,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
   .card::before,.bcard::before,.tcard::before,.stat::before,.q::before,.cta::before,.ana::before,.perf-card::before,.tm::before,
   #gnclub-page .gcard::before,#gnclub-page .gwhy-card::before{animation:none}
 }
-/* "Everything inside, free" marquee rows: each card sets --shine-delay
+/* "What's inside" marquee rows: each card sets --shine-delay
    inline (Benefits.tsx) so the shine still travels across the set in
    reading order, now that the cards live inside scrolling marquee tracks
    instead of a static grid where nth-child could reach them. */
@@ -336,10 +348,12 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
 .q.open button::after{transform:rotate(45deg)}
 .q .a{max-height:0;overflow:hidden;transition:max-height .3s ease;color:var(--t2);font-size:15px;padding:0 26px}
 .q.open .a{max-height:260px;padding-bottom:22px}
+/* the homepage access answer runs long on narrow phones */
+#faq .q.open .a{max-height:640px}
 /* cta */
 .cta{background:linear-gradient(160deg,rgba(192,240,48,.12),rgba(1,40,169,.18));backdrop-filter:blur(var(--blur-lg)) saturate(var(--sat-lg));-webkit-backdrop-filter:blur(var(--blur-lg)) saturate(var(--sat-lg));border:1px solid var(--gstroke);border-radius:30px;padding:78px 30px;text-align:center;box-shadow:0 1px 0 var(--glass-hi),0 30px 60px rgba(0,0,0,.32)}
 .cta h2{font-size:clamp(24px,4.6vw,54px)}
-@media(max-width:520px){.cta h2{font-size:max(17px,5.1vw)}}
+@media(max-width:520px){.cta h2{font-size:max(17px,5.1vw)}.cta{padding-left:18px;padding-right:18px}.ctabtns .btn{padding:15px 22px;font-size:14px}}
 .ctafree{margin:26px auto 0;max-width:480px;text-align:center}
 .ctafree span{color:var(--t2);font-size:14px}
 .ctabtns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:32px}
@@ -793,10 +807,10 @@ body.gn-active{background:#000}
 .mkt-bg canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease}
 .mkt-bg.is-live canvas{opacity:1}
 /* Homepage banner linking to the /upskill sales page (components/UpskillBanner.tsx) */
-section.upbanner-sec{padding:8px 0 24px}
+section.upbanner-sec{padding:0}
 .upbanner{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:26px 34px;border-radius:26px;background:linear-gradient(120deg,color-mix(in srgb,var(--green) 12%,transparent),color-mix(in srgb,var(--blue) 20%,transparent));backdrop-filter:blur(var(--blur-sm)) saturate(var(--sat-sm));-webkit-backdrop-filter:blur(var(--blur-sm)) saturate(var(--sat-sm));border:1px solid var(--gstroke);box-shadow:0 1px 0 var(--glass-hi),0 24px 50px rgba(0,0,0,.3)}
 .upbanner-kicker{display:block;font-family:var(--f-ui);font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--t3)}
-.upbanner-title{font-family:var(--f-display);font-weight:300;font-size:clamp(22px,2.6vw,32px);letter-spacing:.03em;text-transform:uppercase;line-height:1.15;margin-top:6px}
+.upbanner-title{font-family:var(--f-display);font-weight:300;font-size:clamp(22px,2.6vw,32px);letter-spacing:.03em;text-transform:uppercase;line-height:1.15;margin-top:6px;text-wrap:balance}
 .upbanner>div:first-child{flex:1 1 420px;min-width:0}
 .upbanner-btns{margin-top:0;flex-shrink:0}
 @media(prefers-reduced-transparency:reduce){.upbanner{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--blue) 22%,var(--ink))}}

@@ -25,8 +25,7 @@ export default function UpskillHero() {
             </Words>
           </h1>
           <p className="sub">
-            Hands-on training in trading, airdrops, and Web3 jobs, inside one community that has
-            already produced real success stories.
+            Hands-on training in trading, airdrops, and Web3 jobs, inside one community. Trading carries risk.
           </p>
           <div className="herobtns">
             <Link className="btn" href={JOIN_HREF}>

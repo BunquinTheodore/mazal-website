@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
 
   // Honeypot: real users never see or fill this field. Any bot that fills
   // every field on the form trips it, and we silently reject.
-  const honeypot = String(formData.get('company') || '').trim();
+  const honeypot = String(formData.get('mz_trap') || '').trim();
   if (honeypot) {
     // Respond as if successful so the bot doesn't learn the honeypot worked,
     // but do not process or log the submission as real.
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
 
   const workshopType = String(formData.get('workshopType') || '').trim();
   const fullName = String(formData.get('fullName') || '').trim();
-  const lbankUid = String(formData.get('lbankUid') || '').trim();
+  const bingxUid = String(formData.get('bingxUid') || '').trim();
   const message = String(formData.get('message') || '').trim();
   const proof = formData.get('proof');
 
@@ -57,10 +57,10 @@ export async function POST(req: NextRequest) {
     errors.workshopType = 'Unknown workshop type.';
   }
   if (!fullName) errors.fullName = 'Full name is required.';
-  if (!lbankUid) {
-    errors.lbankUid = 'LBank UID is required.';
-  } else if (!/^[0-9]+$/.test(lbankUid)) {
-    errors.lbankUid = 'LBank UID must contain numbers only.';
+  if (!bingxUid) {
+    errors.bingxUid = 'BingX UID is required.';
+  } else if (!/^[0-9]+$/.test(bingxUid)) {
+    errors.bingxUid = 'BingX UID must contain numbers only.';
   }
   if (!message) errors.message = 'A message is required.';
 
@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
   console.log('[workshop-signup] new submission', {
     workshopType,
     fullName,
-    lbankUid,
+    bingxUid,
     messageLength: message.length,
     proof: proofFile ? { name: proofFile.name, type: proofFile.type, size: proofFile.size } : null,
     receivedAt: new Date().toISOString(),
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
         <div style="font-family:Arial,sans-serif;color:#0b0f1a;font-size:15px;line-height:1.6">
           <h2 style="margin:0 0 16px">New workshop sign-up - ${escapeHtml(workshopLabel)}</h2>
           <p style="margin:4px 0"><strong>Name:</strong> ${escapeHtml(fullName)}</p>
-          <p style="margin:4px 0"><strong>LBank UID:</strong> ${escapeHtml(lbankUid)}</p>
+          <p style="margin:4px 0"><strong>BingX UID:</strong> ${escapeHtml(bingxUid)}</p>
           <p style="margin:12px 0 4px"><strong>Message:</strong></p>
           <p style="margin:0 0 12px;white-space:pre-wrap">${escapeHtml(message)}</p>
           <p style="margin:16px 0 0;color:#5a6b82;font-size:13px">Deposit proof screenshot attached. Received ${new Date().toISOString()}.</p>

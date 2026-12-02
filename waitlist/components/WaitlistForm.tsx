@@ -13,7 +13,7 @@ export default function WaitlistForm() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === 'sending') return;
-    const company = String(new FormData(e.currentTarget).get('company') ?? '');
+    const company = String(new FormData(e.currentTarget).get('mz_trap') ?? '');
     setStatus('sending');
     setMessage('');
     try {
@@ -72,7 +72,7 @@ export default function WaitlistForm() {
           {status === 'sending' ? 'saving...' : 'tell me first'}
         </button>
       </div>
-      <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
+      <input type="text" name="mz_trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
       <p id="form-error" className="error" role="alert">{status === 'error' ? message : ''}</p>
     </form>
   );

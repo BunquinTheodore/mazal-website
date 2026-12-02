@@ -3,16 +3,16 @@ import Words from '@/components/Words';
 
 const IMAGINE = [
   {
-    title: 'You are your own boss',
-    body: 'Imagine relying on yourself and making money anytime. Easy to start. Hawak mo ang oras mo.',
+    title: 'Learn at your own pace',
+    body: 'Imagine learning on your own schedule. Easy to start. Hawak mo ang oras mo.',
   },
   {
     title: 'Both sides of the market',
-    body: 'Imagine how powerful you become knowing you can trade both sides of the market.',
+    body: 'Imagine understanding how the market can move in both directions, and how to manage the risk.',
   },
   {
     title: 'Five years from now',
-    body: 'Imagine your life five years from now, when your income today is barya nalang.',
+    body: 'Imagine the skills you could build five years from now, one lesson at a time.',
   },
 ];
 
@@ -37,27 +37,6 @@ export default function ImagineStory() {
             </Reveal>
           ))}
         </div>
-
-        <Reveal as="div" className="rv cta up-story">
-          <div className="up-story-figure">
-            <span className="up-story-from">Php 10K</span>
-            <span className="up-story-arrow" aria-hidden="true">
-              <svg width="34" height="16" viewBox="0 0 34 16" fill="none">
-                <path d="M1 8h30M24 1l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span className="up-story-to">Php 1M+</span>
-          </div>
-          <div className="up-story-copy">
-            <p>
-              You could be like our analyst, who grew Php 10K into Php 1M+ by trading through a system
-              they built.
-            </p>
-            <p className="up-story-punch">
-              I&rsquo;m sharing these stories because <span className="g">it could be your story too.</span>
-            </p>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

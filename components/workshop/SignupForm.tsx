@@ -40,15 +40,15 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
     // client-side validation
     const nextErrors: Record<string, string> = {};
     const name = String(formData.get('fullName') || '').trim();
-    const uid = String(formData.get('lbankUid') || '').trim();
+    const uid = String(formData.get('bingxUid') || '').trim();
     const message = String(formData.get('message') || '').trim();
     const proof = formData.get('proof') as File | null;
 
     if (!name) nextErrors.fullName = 'Full name is required.';
     if (!uid) {
-      nextErrors.lbankUid = 'LBank UID is required.';
+      nextErrors.bingxUid = 'BingX UID is required.';
     } else if (!/^[0-9]+$/.test(uid)) {
-      nextErrors.lbankUid = 'LBank UID must contain numbers only.';
+      nextErrors.bingxUid = 'BingX UID must contain numbers only.';
     }
     if (!message) nextErrors.message = 'Tell us why you want to learn trading.';
     if (!proof || proof.size === 0) {
@@ -109,8 +109,8 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
 
         {/* honeypot: hidden from real users, bots that fill every field trip this and get silently rejected server-side */}
         <div className="honeypot" aria-hidden="true">
-          <label htmlFor="company">Company</label>
-          <input type="text" id="company" name="company" tabIndex={-1} autoComplete="off" />
+          <label htmlFor="mz-trap">Leave this empty</label>
+          <input type="text" id="mz-trap" name="mz_trap" tabIndex={-1} autoComplete="off" />
         </div>
 
         <div className="field">
@@ -126,7 +126,7 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
         <div className="field">
           <label htmlFor="proof">Proof of $50 USD deposit <span className="req">*</span></label>
           <input type="file" id="proof" name="proof" accept="image/jpeg,image/png" required />
-          <span className="hint">JPG or PNG, max 10MB. Screenshot of your LBank deposit confirmation.</span>
+          <span className="hint">JPG or PNG, max 10MB. Screenshot of your BingX deposit confirmation.</span>
           {errors.proof && (
             <span className="err">
               <ErrorIcon /> {errors.proof}
@@ -135,19 +135,19 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
         </div>
 
         <div className="field">
-          <label htmlFor="lbankUid">LBank UID <span className="req">*</span></label>
+          <label htmlFor="bingxUid">BingX UID <span className="req">*</span></label>
           <input
             type="text"
-            id="lbankUid"
-            name="lbankUid"
+            id="bingxUid"
+            name="bingxUid"
             required
             inputMode="numeric"
             pattern="[0-9]*"
             placeholder="Numbers only"
           />
-          {errors.lbankUid && (
+          {errors.bingxUid && (
             <span className="err">
-              <ErrorIcon /> {errors.lbankUid}
+              <ErrorIcon /> {errors.bingxUid}
             </span>
           )}
         </div>

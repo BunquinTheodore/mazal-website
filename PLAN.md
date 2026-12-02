@@ -82,7 +82,7 @@ description, and already carries the `alt` text that should transfer to the real
 
 `components/workshop/SignupForm.tsx`, shared by both pages via `workshopType: "beginner" | "live"` (sets a
 hidden field). Fields: Full name (text, required), Proof of $50 USD deposit (file, jpg/png only, 10MB max,
-required, validated client-side by type/size before submit and again server-side), LBank UID (text,
+required, validated client-side by type/size before submit and again server-side), BingX UID (text,
 numbers-only pattern, required), "Why do you want to learn trading?" (textarea, required), plus a visually
 hidden honeypot field (`company`, `position:absolute;left:-9999px`) for spam protection. On success the form
 is replaced with a success state (checkmark, next-steps copy, and a "Join our Discord / FB group" link
@@ -161,12 +161,12 @@ are unchanged). Verified via Chrome (chrome-devtools-mcp) and
      "what to achieve").
    - Step 2: choice screen — "Stay Free" (compact card, content-sized
      height, → Discord directly) vs. "Mazal Exclusive" (wide card, perks in
-     a 2-column grid, referral code `LBANKSEA` with a copy button, a
+     a 2-column grid, referral code `JOINMAZAL` with a copy button, a
      fund-safety reassurance block). The panel breaks out to 920px wide on
      this step only (`.jpanel-wide`, a position/transform trick since the
      panel is nested inside `.jwrap`'s fixed 720px column) so the two cards
      get real room instead of both being tall equal-height columns.
-   - Step 3: LBank UID + deposit-proof screenshot upload (validated
+   - Step 3: BingX UID + deposit-proof screenshot upload (validated
      client + server side, same pattern as `SignupForm.tsx`), a highlighted
      callout for the deposit instruction, a UID definition, the same
      fund-safety reassurance copy, and a "reviewed within 1-3 business days"

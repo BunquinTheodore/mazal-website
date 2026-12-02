@@ -8,17 +8,17 @@ const items = [
   {
     question: 'Is it really free?',
     answer:
-      'Yes. The workshop itself is completely free. We just want committed learners, and depositing is a form of commitment. Your $50 stays in your own LBank account the entire time.',
+      'There is no fee for the workshop itself. The $50 deposit is for inner circle access, and it stays in your own BingX account the entire time.',
   },
   {
     question: 'Why the $50 deposit?',
     answer:
-      "It's not a fee, it's proof of commitment. We've found that people who put a small amount of skin in the game actually show up and finish the workshop. The deposit goes straight into your own LBank account, not to us.",
+      "It's not a fee. It is what gives you inner circle access, the part of MAZAL with analyst setups, live sessions and mentorship. The deposit goes straight into your own BingX account, not to us.",
   },
   {
     question: 'Where does my money go?',
     answer:
-      'Nowhere near us. The $50 you deposit goes directly into your own personal LBank account, under your own name and control. MAZAL never touches, holds, or has access to your funds.',
+      'Nowhere near us. The $50 you deposit goes directly into your own personal BingX account, under your own name and control. MAZAL never touches, holds, or has access to your funds.',
   },
   {
     question: 'Do I need experience?',

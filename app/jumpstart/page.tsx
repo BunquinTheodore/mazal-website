@@ -81,14 +81,6 @@ export default function JumpstartPage() {
       {/* COMPACT PROOF ROW */}
       <Reveal as="div" className="jp-proof jp-rv">
         <div className="jp-proof-item">
-          <div className="jp-serif jp-proof-value">$400M+</div>
-          <div className="jp-proof-label">monthly volume</div>
-        </div>
-        <div className="jp-proof-item">
-          <div className="jp-serif jp-proof-value jp-proof-value-long">Php 10K→<br />Php 1M</div>
-          <div className="jp-proof-label">trader&rsquo;s growth</div>
-        </div>
-        <div className="jp-proof-item">
           <div className="jp-serif jp-proof-value">24</div>
           <div className="jp-proof-label">partners</div>
         </div>
@@ -142,28 +134,28 @@ export default function JumpstartPage() {
         <h2 className="jp-serif jp-h2">What&rsquo;s inside MAZAL</h2>
         <div className="jp-value-group">
           <div className="jp-value-head">
-            <span className="jp-value-title">Free, forever</span>
-            <span className="jp-value-note">no deposit required</span>
+            <span className="jp-value-title">Free</span>
+            <span className="jp-value-note">joining needs no deposit</span>
           </div>
           <div className="jp-pill-row">
             <span className="jp-pill">Daily market analysis</span>
-            <span className="jp-pill">Live trading sessions</span>
             <span className="jp-pill">8-part workshop</span>
-            <span className="jp-pill">Discord &amp; mentorship</span>
+            <span className="jp-pill">Discord community</span>
             <span className="jp-pill">Events &amp; meetups</span>
             <span className="jp-pill">Partner perks</span>
           </div>
         </div>
         <div className="jp-value-group">
           <div className="jp-value-head">
-            <span className="jp-value-title">Mazal Exclusive</span>
-            <span className="jp-value-note">unlocked with your $50 deposit</span>
+            <span className="jp-value-title">Inner circle access</span>
+            <span className="jp-value-note">needs your $50 deposit</span>
           </div>
           <div className="jp-pill-row">
             <span className="jp-pill jp-pill-x">Elite trader access</span>
             <span className="jp-pill jp-pill-x">Trade setups &amp; alerts*</span>
             <span className="jp-pill jp-pill-x">Jobs &amp; referrals</span>
-            <span className="jp-pill jp-pill-x">1-on-1 tips</span>
+            <span className="jp-pill jp-pill-x">Live trading sessions</span>
+            <span className="jp-pill jp-pill-x">Mentorship &amp; 1-on-1 tips</span>
             <span className="jp-pill jp-pill-x">Priority support</span>
             <span className="jp-pill jp-pill-x">Early access</span>
             <span className="jp-pill jp-pill-x">Elite badge</span>
@@ -180,7 +172,7 @@ export default function JumpstartPage() {
           <div className="jp-step">
             <span className="jp-serif jp-step-num">01</span>
             <span className="jp-step-text">
-              Deposit $50 USD, code <strong>LBANKSEA</strong>
+              Deposit $50 USD, code <strong>JOINMAZAL</strong>
             </span>
           </div>
           <div className="jp-step">
@@ -199,8 +191,8 @@ export default function JumpstartPage() {
         <div className="jp-guarantee">
           <p className="jp-serif jp-guarantee-title">We never touch your $50.</p>
           <p className="jp-guarantee-body">
-            It stays in your own LBank account the whole time. The workshop itself is 100% free; the
-            deposit only unlocks Mazal Exclusive.
+            It stays in your own BingX account the whole time. There is no fee for the workshop itself; the
+            deposit is for inner circle access.
           </p>
         </div>
       </Reveal>
@@ -236,7 +228,6 @@ export default function JumpstartPage() {
               </svg>
               <span className="jp-signup-sub">Small batches. Once a session fills, applications close.</span>
             </div>
-            <p className="jp-signup-proof">Php 10,000 to Php 1M trader&rsquo;s growth, same community, documented.</p>
           </div>
           <div className="jp-form-wrap">
             <SignupForm workshopType="jumpstart" />
@@ -251,14 +242,14 @@ export default function JumpstartPage() {
           <div className="jp-faq-item">
             <div className="jp-faq-q">Is it really free?</div>
             <div className="jp-faq-a">
-              Yes. The community and workshop stay free. The $50 is optional and only unlocks Exclusive.
+              There is no fee for the community or the workshop. The $50 deposit is for inner circle access, and you need it to claim a seat.
             </div>
           </div>
           <div className="jp-faq-item">
             <div className="jp-faq-q">Why the $50 deposit?</div>
             <div className="jp-faq-a">
-              It&rsquo;s a deposit into your own LBank account, not a fee, and it unlocks Mazal Exclusive
-              perks.
+              It&rsquo;s a deposit into your own BingX account, not a fee, and it gives you inner circle
+              access.
             </div>
           </div>
           <div className="jp-faq-item">
@@ -282,7 +273,7 @@ export default function JumpstartPage() {
         <p className="jp-footer-disclaimer">
           Trading cryptocurrencies and other financial instruments involves substantial risk and may
           result in the loss of your entire capital. The $50 USD deposit referenced on this page stays in
-          your own LBank account at all times. MAZAL never collects, holds, or has access to your funds.
+          your own BingX account at all times. MAZAL never collects, holds, or has access to your funds.
           Content shared in this workshop is for educational purposes only and does not constitute
           financial, investment, or trading advice. Past performance does not guarantee future results.
           Always do your own research and consult a licensed financial advisor before making investment
