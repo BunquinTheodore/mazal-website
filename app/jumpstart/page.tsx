@@ -147,8 +147,8 @@ export default function JumpstartPage() {
         </div>
         <div className="jp-value-group">
           <div className="jp-value-head">
-            <span className="jp-value-title">Mazal Exclusive</span>
-            <span className="jp-value-note">unlocked with your $50 deposit</span>
+            <span className="jp-value-title">Inner circle access</span>
+            <span className="jp-value-note">needs your $50 deposit</span>
           </div>
           <div className="jp-pill-row">
             <span className="jp-pill jp-pill-x">Elite trader access</span>
@@ -192,7 +192,7 @@ export default function JumpstartPage() {
           <p className="jp-serif jp-guarantee-title">We never touch your $50.</p>
           <p className="jp-guarantee-body">
             It stays in your own BingX account the whole time. There is no fee for the workshop itself; the
-            deposit only unlocks Mazal Exclusive.
+            deposit is for inner circle access.
           </p>
         </div>
       </Reveal>
@@ -242,14 +242,14 @@ export default function JumpstartPage() {
           <div className="jp-faq-item">
             <div className="jp-faq-q">Is it really free?</div>
             <div className="jp-faq-a">
-              Yes. The community and workshop stay free. The $50 is optional and only unlocks Exclusive.
+              There is no fee for the community or the workshop. The $50 deposit is for inner circle access, and you need it to claim a seat.
             </div>
           </div>
           <div className="jp-faq-item">
             <div className="jp-faq-q">Why the $50 deposit?</div>
             <div className="jp-faq-a">
-              It&rsquo;s a deposit into your own BingX account, not a fee, and it unlocks Mazal Exclusive
-              perks.
+              It&rsquo;s a deposit into your own BingX account, not a fee, and it gives you inner circle
+              access.
             </div>
           </div>
           <div className="jp-faq-item">

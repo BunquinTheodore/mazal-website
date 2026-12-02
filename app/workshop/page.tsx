@@ -43,8 +43,8 @@ export default function WorkshopPage() {
 
           <div className="wrap">
             <div className="wkeymsg">
-              There is no fee for the workshop. We just want committed learners, and depositing is a form of
-              commitment. Your $50 stays in your own BingX account.
+              There is no fee for the workshop. The $50 deposit is for inner circle access, and it
+              stays in your own BingX account.
             </div>
           </div>
 
@@ -73,7 +73,7 @@ export default function WorkshopPage() {
 
           <HowItWorks
             steps={[
-              { title: 'Deposit $50 USD', body: 'Deposit $50 USD to your own BingX account. This money stays yours, always.' },
+              { title: 'Deposit $50 USD', body: 'Deposit $50 USD to your own BingX account for inner circle access. This money stays yours, always.' },
               { title: 'Fill up the form', body: 'Submit the sign-up form below with your proof of deposit and a few details.' },
               { title: 'Get your slot', body: 'We confirm your spot and send you everything you need for workshop day.' },
             ]}
