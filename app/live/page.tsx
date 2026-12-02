@@ -41,8 +41,8 @@ export default function LivePage() {
 
           <div className="wrap">
             <div className="wkeymsg">
-              The workshop is <b>FREE</b>. We just want committed learners, and depositing is a form of
-              commitment. Your $50 stays in your own LBank account.
+              There is no fee for the workshop. We just want committed learners, and depositing is a form of
+              commitment. Your $50 stays in your own BingX account.
             </div>
           </div>
 

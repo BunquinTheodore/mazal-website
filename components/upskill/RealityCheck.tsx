@@ -15,22 +15,20 @@ export default function RealityCheck() {
           <span className="up-kicker">This isn&rsquo;t a secret but...</span>
           <h2>
             <Words>
-              Inflation is rising. <span className="g">Income from 9 to 5</span> is not enough.
+              Prices are rising. <span className="g">Learning new skills</span> can help.
             </Words>
           </h2>
         </Reveal>
 
         <Reveal as="div" className="rv up-prose">
           <p>
-            It&rsquo;s hard to earn money, and there are so many scammers and fake gurus out there. Just
-            imagine years from now: resigned, making money from the comfort of your own home, anywhere,
-            with just a mobile phone.
+            There are so many scammers and fake gurus out there. A good place to learn matters, with honest
+            teaching and clear risk.
           </p>
           <p>
-            Imagine not relying on your 9 to 5 job. Five years from now, you&rsquo;re in Bali, Indonesia,
-            partying.
+            Skills in trading and Web3 can be learned step by step, from a phone or a laptop.
           </p>
-          <p className="up-prose-strong">And we&rsquo;re sharing this because you could do this too.</p>
+          <p className="up-prose-strong">And we&rsquo;re sharing this because you could learn it too. No results are promised.</p>
         </Reveal>
       </div>
 

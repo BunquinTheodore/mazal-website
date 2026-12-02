@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/check/route';
-import { checkEmailLimiter, checkIpLimiter } from '@/lib/moneyCheck/limits';
+import { checkEmailLimiter, checkIpLimiter, PER_EMAIL, PER_IP } from '@/lib/moneyCheck/limits';
+import { callSheet } from '@/lib/sheet';
 import { buildResult, type Answers } from '@/lib/moneyCheck/score';
 import { dataFiles, readRows, setupLocalEnv, type LocalEnv } from './helpers/localEnv';
 
@@ -31,6 +32,9 @@ const INCOME_TRACES = [
   'monthlyIncome',
 ];
 
+/** What the Apps Script web app answers to a first, subscribed submission. */
+const SHEET_OK = { ok: true, status: 'subscribed', recentlyEmailed: false };
+
 let env: LocalEnv;
 
 beforeEach(async () => {
@@ -53,16 +57,16 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
 const expectNoIncome = (text: string) => INCOME_TRACES.forEach((trace) => expect(text).not.toContain(trace));
 
 const useRemoteSheet = (fetchMock: ReturnType<typeof vi.fn>) => {
-  vi.stubEnv('SHEETS_WEBHOOK_URL', 'https://sheet.test/exec');
+  vi.stubEnv('SHEETS_WEBHOOK_URL', 'https://script.google.com/macros/s/test/exec');
   vi.stubEnv('SHEETS_WEBHOOK_SECRET', 'sheet-secret');
   vi.stubGlobal('fetch', fetchMock);
 };
 
 describe('POST /api/check with no secrets (local development)', () => {
-  it('returns the result, saves the lead and writes the email to the outbox', async () => {
+  it('returns the result, saves the lead and writes the confirmation email to the outbox', async () => {
     const res = await post(good);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, result, emailed: false });
+    expect(await res.json()).toEqual({ ok: true, result, confirmationSent: true });
 
     const rows = await readRows(env.dir, 'money-check.json');
     expect(rows).toHaveLength(1);
@@ -73,14 +77,17 @@ describe('POST /api/check with no secrets (local development)', () => {
       currency: 'USD',
       result: result.kind,
       answers: ANSWERS,
-      emailed: 'no',
+      emailed: 'yes',
       status: 'subscribed',
+      confirmed: 'no',
     });
 
     const outbox = (await dataFiles(env.dir)).filter(([name]) => name.startsWith('outbox/'));
     expect(outbox).toHaveLength(1);
-    expect(outbox[0][0]).toMatch(/money-check.*\.html$/);
-    expect(outbox[0][1]).toContain(result.headline);
+    expect(outbox[0][0]).toMatch(/money-check-confirm.*\.html$/);
+    expect(outbox[0][1]).toContain('Confirm and send my result');
+    expect(outbox[0][1]).toContain('/confirm?e=ana%40example.com&amp;t=');
+    expect(outbox[0][1]).not.toContain(result.headline);
     expect(outbox[0][1]).toContain('/api/unsubscribe?e=ana%40example.com');
     expect(send).not.toHaveBeenCalled();
   });
@@ -106,12 +113,12 @@ describe('POST /api/check with no secrets (local development)', () => {
 
 describe('POST /api/check saving', () => {
   it('sends the sheet only the lead, never the income', async () => {
-    const fetchMock = vi.fn().mockImplementation(async () => Response.json({ ok: true }));
+    const fetchMock = vi.fn().mockImplementation(async () => Response.json(SHEET_OK));
     useRemoteSheet(fetchMock);
     await post(good);
     const payloads = fetchMock.mock.calls.map(([, init]) => String((init as RequestInit).body));
     expect(JSON.parse(payloads[0])).toEqual({
-      action: 'checkAdd',
+      action: 'checkUpsert',
       firstName: 'Ana',
       email: 'ana@example.com',
       currency: 'USD',
@@ -119,7 +126,7 @@ describe('POST /api/check saving', () => {
       answers: ANSWERS,
       secret: 'sheet-secret',
     });
-    expect(JSON.parse(payloads[1])).toMatchObject({ action: 'checkMark', email: 'ana@example.com', emailed: false });
+    expect(JSON.parse(payloads[1])).toMatchObject({ action: 'checkMark', email: 'ana@example.com', emailed: true });
     payloads.forEach(expectNoIncome);
     // No local records with a real sheet. The unsent email still lands in the outbox.
     const files = await dataFiles(env.dir);
@@ -152,11 +159,33 @@ describe('POST /api/check saving', () => {
     expectNoIncome(env.logged());
   });
 
+  it.each(['staging', 'test', ''])('fails closed with 503 when NODE_ENV is %p and the sheet is not configured', async (value) => {
+    vi.stubEnv('NODE_ENV', value);
+    const res = await post(good);
+    expect(res.status).toBe(503);
+    expect(await dataFiles(env.dir)).toEqual([]);
+  });
+
+  it('fails closed with 503 when NODE_ENV is unset and the sheet is not configured', async () => {
+    vi.stubEnv('NODE_ENV', undefined as unknown as string);
+    expect((await post(good)).status).toBe(503);
+    expect(await dataFiles(env.dir)).toEqual([]);
+  });
+
+  it('answers 503 and sends nothing when the webhook address is not a Google Apps Script address', async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => Response.json(SHEET_OK));
+    useRemoteSheet(fetchMock);
+    vi.stubEnv('SHEETS_WEBHOOK_URL', 'https://sheet.test/exec');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect((await post(good)).status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('still returns the result when marking the email status fails', async () => {
     useRemoteSheet(
       vi
         .fn()
-        .mockImplementationOnce(async () => Response.json({ ok: true }))
+        .mockImplementationOnce(async () => Response.json(SHEET_OK))
         .mockImplementation(async () => new Response('', { status: 500 })),
     );
     const res = await post(good);
@@ -171,27 +200,25 @@ describe('POST /api/check email', () => {
     vi.stubEnv('UNSUBSCRIBE_SECRET', 'test-secret');
   });
 
-  it('sends the result with unsubscribe headers and the default sender and channel', async () => {
+  it('sends the confirmation, not the result, with unsubscribe headers and the default sender', async () => {
     const res = await post(good);
-    expect(await res.json()).toMatchObject({ ok: true, emailed: true });
+    expect(await res.json()).toMatchObject({ ok: true, confirmationSent: true });
     const message = send.mock.calls[0][0];
     expect(message.to).toBe('ana@example.com');
-    expect(message.subject).toBe('Your Money Check result, Ana');
-    expect(message.html).toContain(result.numbers[0]);
+    expect(message.subject).toBe('Confirm your email for your MAZAL Money Check copy');
+    expect(message.html).not.toContain(result.headline);
+    expect(message.text).not.toContain(result.numbers[1]);
     expect(message.text).toContain('The MAZAL team, MAZAL');
-    expect(message.text).toContain('#introduce-yourself');
     expect(message.headers['List-Unsubscribe']).toMatch(/^<http.*\/api\/unsubscribe\?e=ana%40example\.com&t=\w+>$/);
     expect(message.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
     expect((await readRows(env.dir, 'money-check.json'))[0].emailed).toBe('yes');
     expect((await dataFiles(env.dir)).filter(([name]) => name.startsWith('outbox/'))).toEqual([]);
   });
 
-  it('uses the configured sender name and channel', async () => {
+  it('uses the configured sender name', async () => {
     vi.stubEnv('MAIL_SENDER_NAME', 'Team Test');
-    vi.stubEnv('DISCORD_RESULT_CHANNEL', '#results');
     await post(good);
     expect(send.mock.calls[0][0].text).toContain('Team Test, MAZAL');
-    expect(send.mock.calls[0][0].text).toContain('#results');
   });
 
   it.each([
@@ -204,7 +231,7 @@ describe('POST /api/check email', () => {
     send.mockImplementation(impl);
     const res = await post(good);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, result, emailed: false });
+    expect(await res.json()).toEqual({ ok: true, result, confirmationSent: false });
     expect(env.logged()).toContain('[api/check]');
     expectNoIncome(env.logged());
   });
@@ -216,20 +243,106 @@ describe('POST /api/check email', () => {
       const pending = post(good);
       await vi.waitFor(() => expect(send).toHaveBeenCalled(), { timeout: 5000, interval: 1 });
       await vi.advanceTimersByTimeAsync(8000);
-      expect(await (await pending).json()).toEqual({ ok: true, result, emailed: false });
+      expect(await (await pending).json()).toEqual({ ok: true, result, confirmationSent: false });
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('reports emailed false in production when the email key is missing', async () => {
-    useRemoteSheet(vi.fn().mockImplementation(async () => Response.json({ ok: true })));
+  it('treats a missing unsubscribe secret in production as a failed send, without crashing', async () => {
+    useRemoteSheet(vi.fn().mockImplementation(async () => Response.json(SHEET_OK)));
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://waitlist.example.test');
+    vi.stubEnv('UNSUBSCRIBE_SECRET', '');
+    const res = await post(good);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, confirmationSent: false });
+    expect(send).not.toHaveBeenCalled();
+    expect(env.logged()).toContain('UNSUBSCRIBE_SECRET');
+    expect(await dataFiles(env.dir)).toEqual([]);
+  });
+
+  it('treats a missing site URL in production as a failed send, without crashing', async () => {
+    useRemoteSheet(vi.fn().mockImplementation(async () => Response.json(SHEET_OK)));
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', '');
+    const res = await post(good);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, confirmationSent: false });
+    expect(send).not.toHaveBeenCalled();
+    expect(env.logged()).toContain('NEXT_PUBLIC_SITE_URL');
+  });
+
+  it.each(['staging', 'test'])('does not write the email to the outbox when NODE_ENV is %s', async (value) => {
+    useRemoteSheet(vi.fn().mockImplementation(async () => Response.json(SHEET_OK)));
+    vi.stubEnv('RESEND_API_KEY', '');
+    vi.stubEnv('NODE_ENV', value);
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://waitlist.example.test');
+    expect(await (await post(good)).json()).toMatchObject({ ok: true, confirmationSent: false });
+    expect(await dataFiles(env.dir)).toEqual([]);
+    expect(env.logged()).toContain('RESEND_API_KEY');
+  });
+
+  it('reports confirmationSent false in production when the email key is missing', async () => {
+    useRemoteSheet(vi.fn().mockImplementation(async () => Response.json(SHEET_OK)));
     vi.stubEnv('RESEND_API_KEY', '');
     vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://waitlist.example.test');
     const res = await post(good);
-    expect(await res.json()).toMatchObject({ ok: true, emailed: false });
+    expect(await res.json()).toMatchObject({ ok: true, confirmationSent: false });
     expect(env.logged()).toContain('RESEND_API_KEY');
     expect(await dataFiles(env.dir)).toEqual([]);
+  });
+});
+
+describe('POST /api/check repeat and unsubscribed addresses', () => {
+  beforeEach(() => {
+    vi.stubEnv('RESEND_API_KEY', 're_test');
+    vi.stubEnv('UNSUBSCRIBE_SECRET', 'test-secret');
+  });
+
+  it('sends nothing to an address that has unsubscribed, and keeps it unsubscribed', async () => {
+    await callSheet({ action: 'checkUpsert', firstName: 'Ana', email: good.email, currency: 'USD', result: 'income', answers: ['A'] });
+    await callSheet({ action: 'unsubscribe', email: good.email });
+    const res = await post(good);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, result, confirmationSent: false });
+    expect(send).not.toHaveBeenCalled();
+    const rows = await readRows(env.dir, 'money-check.json');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].status).toBe('unsubscribed');
+  });
+
+  it('sends one confirmation and keeps one row when the same person retries within half an hour', async () => {
+    const first = await (await post(good)).json();
+    const second = await (await post({ ...good, firstName: 'Anna' })).json();
+    expect(first).toMatchObject({ ok: true, confirmationSent: true });
+    expect(second).toMatchObject({ ok: true, confirmationSent: true });
+    expect(send).toHaveBeenCalledTimes(1);
+    const rows = await readRows(env.dir, 'money-check.json');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ firstName: 'Anna', emailed: 'yes' });
+  });
+
+  it('sends again when the earlier confirmation failed', async () => {
+    send.mockResolvedValueOnce({ data: null, error: { name: 'rate_limit', message: 'slow' } });
+    expect(await (await post(good)).json()).toMatchObject({ confirmationSent: false });
+    expect(await (await post(good)).json()).toMatchObject({ confirmationSent: true });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(await readRows(env.dir, 'money-check.json')).toHaveLength(1);
+  });
+
+  it('sends another confirmation once half an hour has passed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+      await post(good);
+      vi.setSystemTime(new Date('2026-01-01T10:31:00Z'));
+      await post(good);
+      expect(send).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -255,7 +368,7 @@ describe('POST /api/check origin', () => {
   });
 
   it('allows both production main site origins by default, and not the local one', async () => {
-    useRemoteSheet(vi.fn().mockImplementation(async () => Response.json({ ok: true })));
+    useRemoteSheet(vi.fn().mockImplementation(async () => Response.json(SHEET_OK)));
     vi.stubEnv('NODE_ENV', 'production');
     expect((await post(good, { origin: 'https://www.joinmazal.org' })).status).toBe(200);
     expect((await post(good, { origin: 'https://joinmazal.org' })).status).toBe(200);
@@ -266,6 +379,21 @@ describe('POST /api/check origin', () => {
     vi.stubEnv('MAIN_SITE_URL', 'https://preview.example.test/some/path');
     expect((await post(good, { origin: 'https://preview.example.test' })).status).toBe(200);
     expect((await post(good, { origin: 'http://localhost:3001' })).status).toBe(403);
+  });
+
+  it('accepts several comma separated origins in MAIN_SITE_URL', async () => {
+    vi.stubEnv('MAIN_SITE_URL', 'https://www.joinmazal.org, https://joinmazal.org/path ,https://preview.example.test');
+    expect((await post(good, { origin: 'https://www.joinmazal.org' })).status).toBe(200);
+    expect((await post(good, { origin: 'https://joinmazal.org' })).status).toBe(200);
+    expect((await post(good, { origin: 'https://preview.example.test' })).status).toBe(200);
+    expect((await post(good, { origin: 'https://evil.test' })).status).toBe(403);
+    expect((await post(good, { origin: 'http://localhost:3001' })).status).toBe(403);
+  });
+
+  it('ignores a bad entry in MAIN_SITE_URL and keeps the good ones', async () => {
+    vi.stubEnv('MAIN_SITE_URL', 'nonsense, https://preview.example.test');
+    expect((await post(good, { origin: 'https://preview.example.test' })).status).toBe(200);
+    expect((await post(good, { origin: 'https://evil.test' })).status).toBe(403);
   });
 });
 
@@ -323,6 +451,7 @@ describe('POST /api/check input', () => {
 
 describe('POST /api/check rate limits', () => {
   it('allows three results per email in ten minutes', async () => {
+    expect(PER_EMAIL).toBe(3);
     for (let i = 0; i < 3; i += 1) {
       expect((await post(good, { 'x-real-ip': `10.0.0.${i}` })).status).toBe(200);
     }
@@ -332,9 +461,26 @@ describe('POST /api/check rate limits', () => {
     expect((await res.json()).ok).toBe(false);
   });
 
-  it('allows thirty submissions per client address in ten minutes', async () => {
+  it('shares one allowance between spellings of the same mailbox', async () => {
+    const variants = ['ana@gmail.com', 'A.na+promo@gmail.com', 'an.a@googlemail.com'];
+    for (const [i, email] of variants.entries()) {
+      expect((await post({ ...good, email }, { 'x-real-ip': `10.0.1.${i}` })).status).toBe(200);
+    }
+    const res = await post({ ...good, email: 'a.n.a+again@GMAIL.com' }, { 'x-real-ip': '10.0.1.9' });
+    expect(res.status).toBe(429);
+  });
+
+  it('ignores a +tag on other providers but keeps their dots', async () => {
+    for (let i = 0; i < PER_EMAIL; i += 1) {
+      expect((await post({ ...good, email: `ana+${i}@example.com` }, { 'x-real-ip': `10.0.2.${i}` })).status).toBe(200);
+    }
+    expect((await post({ ...good, email: 'ana+x@example.com' }, { 'x-real-ip': '10.0.2.9' })).status).toBe(429);
+    expect((await post({ ...good, email: 'a.na@example.com' }, { 'x-real-ip': '10.0.2.9' })).status).toBe(200);
+  });
+
+  it('allows the per address limit of submissions per client address in ten minutes', async () => {
     const from = { 'x-real-ip': '10.1.1.1' };
-    for (let i = 0; i < 120; i += 1) {
+    for (let i = 0; i < PER_IP; i += 1) {
       expect((await post({ ...good, email: `p${i}@example.com` }, from)).status).toBe(200);
     }
     expect((await post({ ...good, email: 'last@example.com' }, from)).status).toBe(429);

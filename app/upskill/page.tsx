@@ -12,7 +12,7 @@ import './upskill.css';
 
 const TITLE = 'Upskill in Crypto Trading | MAZAL';
 const DESCRIPTION =
-  'Join the top community of crypto traders. Hands-on training in trading, airdrops, and Web3 jobs, free inside MAZAL.';
+  'Join a community of crypto traders. Learning, workshops and community are free. Analyst setups and mentorship need a funded account.';
 
 export const metadata: Metadata = {
   title: TITLE,

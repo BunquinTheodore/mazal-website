@@ -1,38 +1,37 @@
 import { sendEmail } from '@/lib/mailer';
-import { unsubscribeUrl } from '@/lib/unsubscribeToken';
+import { unsubscribeUrlOrNull } from '@/lib/unsubscribeToken';
 import { resultHtml, resultSubject, resultText, type ResultEmail } from './resultEmail';
-import type { MoneyResult } from './score';
+import type { EmailResult } from './score';
 
 const DEFAULT_SENDER = 'The MAZAL team';
 const DEFAULT_CHANNEL = '#introduce-yourself';
-const HIDDEN = 'Income figures are left out of local copies.';
+const LOG_TAG = '[api/confirm]';
 
-/** The first number line and the meaning quote amounts worked out from the income. */
-const withoutIncomeFigures = (result: MoneyResult): MoneyResult => ({
-  ...result,
-  numbers: [HIDDEN, result.numbers[1], result.numbers[2]],
-  meaning: HIDDEN,
-});
-
-/** Returns true when the result email was accepted for delivery. */
-export function sendResultEmail(firstName: string, to: string, result: MoneyResult): Promise<boolean> {
+/**
+ * Returns true when the result email was accepted for delivery. A missing setting counts as a failed send.
+ * The result holds nothing worked out from the income, so the same page is safe to keep in the local outbox.
+ */
+export async function sendResultEmail(firstName: string, to: string, result: EmailResult): Promise<boolean> {
+  const link = unsubscribeUrlOrNull(LOG_TAG, to);
+  if (!link) return false;
   const content: ResultEmail = {
     firstName,
     result,
-    unsubscribeUrl: unsubscribeUrl(to),
+    unsubscribeUrl: link,
     senderName: process.env.MAIL_SENDER_NAME || DEFAULT_SENDER,
     channel: process.env.DISCORD_RESULT_CHANNEL || DEFAULT_CHANNEL,
     businessAddress: process.env.BUSINESS_ADDRESS,
   };
+  const html = resultHtml(content);
   return sendEmail({
-    logTag: '[api/check]',
+    logTag: LOG_TAG,
     kind: 'money-check',
     to,
     subject: resultSubject(firstName),
-    html: resultHtml(content),
+    html,
     text: resultText(content),
     unsubscribeUrl: content.unsubscribeUrl,
-    localHtml: resultHtml({ ...content, result: withoutIncomeFigures(result) }),
+    localHtml: html,
     isPrivate: true,
   });
 }

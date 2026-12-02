@@ -31,11 +31,16 @@ export type LocalEnv = {
   cleanup: () => Promise<void>;
 };
 
-/** Points .data at a throwaway folder, blanks every config variable and captures the console. */
+/**
+ * Points .data at a throwaway folder, blanks every config variable, captures the console and sets
+ * NODE_ENV to 'development', the only value that enables the local fallbacks. A test that wants
+ * production behaviour stubs NODE_ENV again.
+ */
 export async function setupLocalEnv(): Promise<LocalEnv> {
   const dir = await mkdtemp(path.join(tmpdir(), 'mazal-waitlist-'));
   vi.spyOn(process, 'cwd').mockReturnValue(dir);
   CONFIG_VARS.forEach((name) => vi.stubEnv(name, ''));
+  vi.stubEnv('NODE_ENV', 'development');
   const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
     vi.spyOn(console, method).mockImplementation(() => undefined),
   );

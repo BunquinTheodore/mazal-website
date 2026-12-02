@@ -15,6 +15,12 @@ export type MoneyResult = {
   next: string;
 };
 
+/** The result copy without its numbers, so one type serves the screen (three lines) and email (two). */
+export type ResultCopy = Omit<MoneyResult, 'numbers'> & { numbers: readonly string[] };
+
+/** The result as emailed. Nothing in it comes from the income, which is never stored. */
+export type EmailResult = ResultCopy & { numbers: [string, string] };
+
 export type ResultInput = { answers: Answers; monthlyIncome: number; currency: string };
 
 const Q_KEPT = 0;
@@ -67,14 +73,18 @@ export function formatMoney(value: number, currency: string): string {
   }).format(rounded);
 }
 
-function numberLines({ answers, monthlyIncome, currency }: ResultInput): [string, string, string] {
+function incomeLine({ answers, monthlyIncome, currency }: ResultInput): string {
   const kept = answers[Q_KEPT];
   const annual = monthlyIncome * MONTHS_PER_YEAR;
   const keptPart =
     kept === 'A' ? 'keep none of it at month end' : `keep about ${formatMoney(annual * KEEP_RATE[kept], currency)} of it`;
-  const years = YEARS_TO_ONE[kept];
+  return `You earn about ${formatMoney(annual, currency)} a year and ${keptPart}.`;
+}
+
+/** The two lines that come only from the answers. */
+function savingsLines(answers: Answers): [string, string] {
+  const years = YEARS_TO_ONE[answers[Q_KEPT]];
   return [
-    `You earn about ${formatMoney(annual, currency)} a year and ${keptPart}.`,
     `You have worked ${MONTHS_WORKED[answers[Q_YEARS_EARNING]]} months. Your savings cover ${RUNWAY[answers[Q_RUNWAY]]}.`,
     years
       ? `At this pace, saving one full year of income takes about ${years} years.`
@@ -87,18 +97,24 @@ const INVEST_COPY = {
   intro: 'You keep part of what you earn, and that habit is the hard one to build.',
 };
 
-export function buildResult(input: ResultInput): MoneyResult {
-  const kind = resultKind(input.answers);
-  const numbers = numberLines(input);
+const INCOME_MEANING = 'The amount coming in is the limit. A second source changes the math, even a small one: ';
 
+const incomeMeaningWithAmounts = ({ monthlyIncome, currency }: ResultInput): string => {
+  const extra = monthlyIncome * EXTRA_SHARE;
+  return `${INCOME_MEANING}an extra 10% of your income is about ${formatMoney(extra, currency)} a month, or ${formatMoney(extra * MONTHS_PER_YEAR, currency)} a year.`;
+};
+
+const INCOME_MEANING_WITHOUT_AMOUNTS = `${INCOME_MEANING}an extra 10% of your income would be money you did not have before.`;
+
+/** The words of a result, which depend on the answers only. `incomeMeaning` is the one sentence that may hold amounts. */
+function copyFor(kind: ResultKind, answers: Answers, incomeMeaning: string): Omit<MoneyResult, 'numbers'> {
   if (kind === 'investor') {
     return {
       ...INVEST_COPY,
       kind,
-      numbers,
       meaning: 'You already invest with rules. The open question is whether those rules hold on a bad day.',
       stepsTitle: 'Your first step',
-      steps: ['Take the 10-trade audit, "Why You Gave It Back". Reply AUDIT in the Discord and we\'ll send it.'],
+      steps: ['The 10-trade audit, "Why You Gave It Back", is coming soon. Join the Discord and you will hear first.'],
       next: 'Join our free Discord. You get lessons on money and investing, and people who answer when you ask.',
     };
   }
@@ -107,7 +123,6 @@ export function buildResult(input: ResultInput): MoneyResult {
     return {
       ...INVEST_COPY,
       kind,
-      numbers,
       meaning:
         'If most of what you keep sits in cash or a regular bank account, ask your bank what rate it pays. Then check how much prices rose this year. If prices rose faster, your savings buy less every year you leave them there. Saving protects you. Growing money takes investing, and investing carries risk, so the rules come first and the money second.',
       stepsTitle: 'Your first step',
@@ -118,16 +133,14 @@ export function buildResult(input: ResultInput): MoneyResult {
     };
   }
 
-  const littleLeft = input.answers[Q_KEPT] === 'A' || input.answers[Q_KEPT] === 'B';
-  const extra = input.monthlyIncome * EXTRA_SHARE;
+  const littleLeft = answers[Q_KEPT] === 'A' || answers[Q_KEPT] === 'B';
   return {
     kind,
     headline: 'Your income is the ceiling',
     intro: littleLeft
       ? 'Almost everything you earn is spent by month-end. Budgeting harder has a limit, because there is little left to cut.'
       : 'You keep part of what you earn, and your answers still point to income as the limit. Saving harder only goes so far, because the amount coming in sets the pace.',
-    numbers,
-    meaning: `The amount coming in is the limit. A second source changes the math, even a small one: an extra 10% of your income is about ${formatMoney(extra, input.currency)} a month, or ${formatMoney(extra * MONTHS_PER_YEAR, input.currency)} a year.`,
+    meaning: incomeMeaning,
     stepsTitle: 'Your first steps, in order',
     steps: [
       'Add one source of income outside your main one. Start with a skill you can already sell.',
@@ -136,4 +149,21 @@ export function buildResult(input: ResultInput): MoneyResult {
     ],
     next: 'Join our free Discord. You get beginner lessons on money and investing, and a community of people who work and build together.',
   };
+}
+
+/** The result shown on screen, with every figure. The income is used here and nowhere else. */
+export function buildResult(input: ResultInput): MoneyResult {
+  const kind = resultKind(input.answers);
+  return {
+    ...copyFor(kind, input.answers, incomeMeaningWithAmounts(input)),
+    numbers: [incomeLine(input), ...savingsLines(input.answers)],
+  };
+}
+
+/**
+ * The result for the email sent after the address is confirmed. The income is not stored, so nothing
+ * worked out from it can be here: no income line, and no amounts in the income result's meaning.
+ */
+export function buildEmailResult(kind: ResultKind, answers: Answers): EmailResult {
+  return { ...copyFor(kind, answers, INCOME_MEANING_WITHOUT_AMOUNTS), numbers: savingsLines(answers) };
 }

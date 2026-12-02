@@ -3,7 +3,7 @@ import { clientIp, registerLimiter } from '@/lib/rateLimit';
 import { readJsonObject } from '@/lib/requestBody';
 import { isAllowedOrigin } from '@/lib/requestOrigin';
 import { callSheet, SheetNotConfiguredError } from '@/lib/sheet';
-import { unsubscribeUrl } from '@/lib/unsubscribeToken';
+import { unsubscribeUrlOrNull } from '@/lib/unsubscribeToken';
 import { validateEmail } from '@/lib/validation';
 import { WELCOME_SUBJECT, welcomeHtml, welcomeText } from '@/lib/welcomeEmail';
 
@@ -19,8 +19,9 @@ const json = (body: Envelope, status = 200, headers?: Record<string, string>) =>
   Response.json(body, { status, headers });
 
 /** Returns true when the welcome email was accepted by Resend. Never throws: the signup is already saved. */
-function sendWelcome(email: string): Promise<boolean> {
-  const link = unsubscribeUrl(email);
+async function sendWelcome(email: string): Promise<boolean> {
+  const link = unsubscribeUrlOrNull('[api/join]', email);
+  if (!link) return false;
   const html = welcomeHtml(link, process.env.BUSINESS_ADDRESS);
   return sendEmail({
     logTag: '[api/join]',

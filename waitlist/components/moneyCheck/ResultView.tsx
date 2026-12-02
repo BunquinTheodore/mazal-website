@@ -6,7 +6,7 @@ import { afterName, tidyName } from './checks';
 type Props = {
   firstName: string;
   result: MoneyResult;
-  emailed: boolean;
+  confirmationSent: boolean;
   headingRef: RefObject<HTMLHeadingElement>;
   onRestart: (at: number) => void;
 };
@@ -22,7 +22,7 @@ function Steps({ steps }: { steps: string[] }) {
   );
 }
 
-export default function ResultView({ firstName, result, emailed, headingRef, onRestart }: Props) {
+export default function ResultView({ firstName, result, confirmationSent, headingRef, onRestart }: Props) {
   return (
     <div className="mc-step mc-result">
       <h1 className="mc-title" ref={headingRef} tabIndex={-1}>
@@ -52,7 +52,11 @@ export default function ResultView({ firstName, result, emailed, headingRef, onR
         <a className="pill-btn mc-submit" href={SITE.discord} target="_blank" rel="noopener noreferrer">
           Join the free Discord
         </a>
-        {emailed && <p className="mc-help">A copy is on its way to your inbox.</p>}
+        <p className="mc-help" role="status">
+          {confirmationSent
+            ? 'Check your inbox for a link to confirm your email and get a copy of this result.'
+            : 'We could not send the confirmation email, so keep this page open or take a screenshot. Your result is all here.'}
+        </p>
         <button type="button" className="mc-quiet" onClick={(event) => onRestart(event.timeStamp)}>
           Take it again
         </button>

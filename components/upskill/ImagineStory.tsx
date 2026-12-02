@@ -3,16 +3,16 @@ import Words from '@/components/Words';
 
 const IMAGINE = [
   {
-    title: 'You are your own boss',
-    body: 'Imagine relying on yourself and making money anytime. Easy to start. Hawak mo ang oras mo.',
+    title: 'Learn at your own pace',
+    body: 'Imagine learning on your own schedule. Easy to start. Hawak mo ang oras mo.',
   },
   {
     title: 'Both sides of the market',
-    body: 'Imagine how powerful you become knowing you can trade both sides of the market.',
+    body: 'Imagine understanding how the market can move in both directions, and how to manage the risk.',
   },
   {
     title: 'Five years from now',
-    body: 'Imagine your life five years from now, when your income today is barya nalang.',
+    body: 'Imagine the skills you could build five years from now, one lesson at a time.',
   },
 ];
 

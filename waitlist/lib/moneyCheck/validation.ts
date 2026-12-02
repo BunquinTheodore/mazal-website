@@ -28,7 +28,7 @@ const CURRENCY_RE = /^[A-Z]{3}$/;
  * "2.500" and "1500,50" are refused: read the wrong way they are off by 1000 or 100 times.
  */
 const INCOME_RE = /^(?:\d+|\d{1,3}(?:,\d{2,3})*,\d{3})(?:\.\d{1,2})?$/;
-export const INCOME_ERROR = 'Enter your monthly income as a number, like 45000 or 45,000.';
+export const INCOME_ERROR = 'Enter your monthly income as a number of at least 1, like 45000 or 45,000.';
 
 export function parseIncome(input: unknown): number | null {
   // Spaces are dropped first, since some people group thousands with them.
@@ -44,7 +44,7 @@ export function parseCurrency(input: unknown): string | null {
   return CURRENCY_RE.test(code) ? code : null;
 }
 
-function parseAnswers(input: unknown): Answers | null {
+export function parseAnswers(input: unknown): Answers | null {
   if (!Array.isArray(input) || input.length !== QUESTIONS.length) return null;
   const valid = input.every((letter, i) => {
     const index = LETTERS.indexOf(letter as Letter);

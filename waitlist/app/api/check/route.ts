@@ -1,18 +1,19 @@
 /**
- * Money Check submission. The monthly income is used to work out the result and the
- * email, and must never be stored or logged: no log line here may include the body,
- * the submission or the result.
+ * Money Check submission. The monthly income is used to work out the result shown on screen,
+ * and must never be stored or logged: no log line here may include the body, the submission
+ * or the result. The result is not emailed from here: a typed address only gets one short
+ * confirmation email, and the result is mailed when the owner of the address confirms (/api/confirm).
  */
 import type { CheckResponse } from '@/lib/moneyCheck/api';
 import { toLead, type Lead } from '@/lib/moneyCheck/lead';
 import { checkLimits } from '@/lib/moneyCheck/limits';
 import { buildResult } from '@/lib/moneyCheck/score';
-import { sendResultEmail } from '@/lib/moneyCheck/sendResult';
+import { sendConfirmationEmail } from '@/lib/moneyCheck/sendConfirmation';
 import { validateSubmission } from '@/lib/moneyCheck/validation';
 import { clientIp } from '@/lib/rateLimit';
 import { readJsonObject } from '@/lib/requestBody';
 import { isAllowedOrigin, mainSiteOrigins } from '@/lib/requestOrigin';
-import { callSheet, SheetNotConfiguredError } from '@/lib/sheet';
+import { callSheet, SheetNotConfiguredError, type SheetReply } from '@/lib/sheet';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -34,15 +35,16 @@ const isHoneypotFilled = (value: unknown) =>
 
 const reasonOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-/** Returns null once the lead is saved, otherwise the response to send. */
-async function saveLead(lead: Lead): Promise<Response | null> {
+type Saved = { ok: true; reply: SheetReply } | { ok: false; response: Response };
+
+/** Saves or updates the lead, so a retry reuses its row instead of adding another. */
+async function saveLead(lead: Lead): Promise<Saved> {
   try {
-    await callSheet({ action: 'checkAdd', ...lead });
-    return null;
+    return { ok: true, reply: await callSheet({ action: 'checkUpsert', ...lead }) };
   } catch (err) {
     // The sheet is the only record of the lead, so log the address to recover it from the server logs.
     console.error('[api/check] sheet write failed, lead not stored', { reason: reasonOf(err), email: lead.email });
-    return fail(UNAVAILABLE, err instanceof SheetNotConfiguredError ? 503 : 502);
+    return { ok: false, response: fail(UNAVAILABLE, err instanceof SheetNotConfiguredError ? 503 : 502) };
   }
 }
 
@@ -50,7 +52,7 @@ async function markEmailed(email: string, emailed: boolean): Promise<void> {
   try {
     await callSheet({ action: 'checkMark', email, emailed });
   } catch (err) {
-    console.error('[api/check] could not mark result email status', reasonOf(err));
+    console.error('[api/check] could not mark confirmation email status', reasonOf(err));
   }
 }
 
@@ -63,16 +65,20 @@ export async function POST(req: Request) {
 
   const parsed = validateSubmission(body.data);
   if (!parsed.ok) return fail(parsed.error, 400);
-  const { firstName, email, monthlyIncome, currency, answers } = parsed.data;
+  const { email, monthlyIncome, currency, answers } = parsed.data;
 
   const limit = checkLimits(clientIp(req.headers), email);
   if (!limit.allowed) return fail(TOO_MANY, 429, { 'Retry-After': String(limit.retryAfterSec) });
 
   const result = buildResult({ answers, monthlyIncome, currency });
-  const failure = await saveLead(toLead(parsed.data, result.kind));
-  if (failure) return failure;
+  const saved = await saveLead(toLead(parsed.data, result.kind));
+  if (!saved.ok) return saved.response;
 
-  const emailed = await sendResultEmail(firstName, email, result);
-  await markEmailed(email, emailed);
-  return json({ ok: true, result, emailed });
+  // Only an address known to be subscribed is mailed, and a confirmation sent within the window is not sent again.
+  if (saved.reply.status !== 'subscribed') return json({ ok: true, result, confirmationSent: false });
+  if (saved.reply.recentlyEmailed === true) return json({ ok: true, result, confirmationSent: true });
+
+  const confirmationSent = await sendConfirmationEmail(email);
+  await markEmailed(email, confirmationSent);
+  return json({ ok: true, result, confirmationSent });
 }

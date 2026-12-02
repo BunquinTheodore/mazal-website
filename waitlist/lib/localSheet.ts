@@ -1,6 +1,6 @@
 /**
- * Local development stand-in for apps-script/Code.gs. Same actions, same answers,
- * stored as JSON under .data/. Keep the two in step.
+ * Local stand-in for apps-script/Code.gs, used only when NODE_ENV is development. Same actions,
+ * same answers, stored as JSON under .data/. Keep the two in step.
  */
 import { readRows, withLocalLock, writeRows } from '@/lib/localData';
 import type { SheetAction, SheetReply } from '@/lib/sheet';
@@ -10,12 +10,17 @@ const CHECK_FILE = 'money-check.json';
 
 type Status = 'subscribed' | 'unsubscribed';
 type Emailed = 'pending' | 'yes' | 'no';
+type Confirmed = 'yes' | 'no';
 type Row = { date: string; email: string; emailed: Emailed; status: Status };
 type WaitlistRow = Row & { source: string };
-type CheckRow = Row & { firstName: string; currency: string; result: string; answers: string[] };
+/** Rows saved before the confirm flow have no `confirmed`, which counts as 'no'. */
+type CheckRow = Row & { firstName: string; currency: string; result: string; answers: string[]; confirmed?: Confirmed };
 
 type State = { waitlist: WaitlistRow[]; checks: CheckRow[] };
 type Change = { state: State; reply: SheetReply };
+
+/** A confirmation email sent this recently is not sent again. Mirrors CONFIRMATION_WINDOW_MS in apps-script/Code.gs. */
+export const CONFIRMATION_WINDOW_MS = 30 * 60 * 1000;
 
 const NOT_FOUND = 'Sheet webhook rejected: not found';
 
@@ -37,6 +42,64 @@ const statusFor = ({ waitlist, checks }: State, email: string): Status =>
     ? 'unsubscribed'
     : 'subscribed';
 
+const wasEmailedRecently = (row: CheckRow, now: number): boolean =>
+  row.emailed === 'yes' && now - Date.parse(row.date) < CONFIRMATION_WINDOW_MS;
+
+/**
+ * One row per address: a repeat submission replaces the newest row's date, name, currency, result and
+ * answers, and asks for a fresh confirmation. A confirmation email sent less than thirty minutes ago stays
+ * marked as sent, so a retry is not mailed twice.
+ */
+function upsertCheck(state: State, payload: Extract<SheetAction, { action: 'checkUpsert' }>, date: string): Change {
+  const { checks } = state;
+  const { firstName, email, currency, result, answers } = payload;
+  const index = checks.map((row) => row.email).lastIndexOf(email);
+  const existing = index >= 0 ? checks[index] : undefined;
+  const recentlyEmailed = existing ? wasEmailedRecently(existing, Date.parse(date)) : false;
+  const status = statusFor(state, email);
+  const row: CheckRow = {
+    date,
+    firstName,
+    email,
+    currency,
+    result,
+    answers: [...answers],
+    emailed: recentlyEmailed ? 'yes' : 'pending',
+    status,
+    confirmed: 'no',
+  };
+  const next = existing ? checks.map((old, i) => (i === index ? row : old)) : [...checks, row];
+  return {
+    state: { ...state, checks: next },
+    reply: { ok: true, duplicate: Boolean(existing), status, recentlyEmailed },
+  };
+}
+
+/**
+ * Marks the newest row confirmed (or, with confirmed false, not confirmed again after a failed send) and
+ * reports what the result email needs. An unsubscribed address is never marked.
+ */
+function confirmCheck(state: State, payload: Extract<SheetAction, { action: 'checkConfirm' }>): Change {
+  const { checks } = state;
+  const index = checks.map((row) => row.email).lastIndexOf(payload.email);
+  if (index < 0) throw new Error(NOT_FOUND);
+  if (statusFor(state, payload.email) === 'unsubscribed') return { state, reply: { ok: true, status: 'unsubscribed' } };
+  const row = checks[index];
+  const confirmed: Confirmed = payload.confirmed ? 'yes' : 'no';
+  const next = checks.map((old, i) => (i === index ? { ...old, confirmed } : old));
+  return {
+    state: { ...state, checks: next },
+    reply: {
+      ok: true,
+      status: 'subscribed',
+      alreadyConfirmed: row.confirmed === 'yes',
+      firstName: row.firstName,
+      result: row.result,
+      answers: [...row.answers],
+    },
+  };
+}
+
 /** Pure: returns the next state, reusing the old list when it did not change. */
 function apply(state: State, payload: SheetAction, date: string): Change {
   const { waitlist, checks } = state;
@@ -51,24 +114,14 @@ function apply(state: State, payload: SheetAction, date: string): Change {
       const index = waitlist.findIndex((row) => row.email === email);
       return { state: { ...state, waitlist: markAt(waitlist, index, payload.emailed) }, reply: { ok: true } };
     }
-    case 'checkAdd': {
-      const { firstName, currency, result, answers } = payload;
-      const row: CheckRow = {
-        date,
-        firstName,
-        email,
-        currency,
-        result,
-        answers: [...answers],
-        emailed: 'pending',
-        status: statusFor(state, email),
-      };
-      return { state: { ...state, checks: [...checks, row] }, reply: { ok: true } };
-    }
+    case 'checkUpsert':
+      return upsertCheck(state, payload, date);
     case 'checkMark': {
       const index = checks.map((row) => row.email).lastIndexOf(email);
       return { state: { ...state, checks: markAt(checks, index, payload.emailed) }, reply: { ok: true } };
     }
+    case 'checkConfirm':
+      return confirmCheck(state, payload);
     case 'unsubscribe': {
       const next = { waitlist: unsubscribeRows(waitlist, email), checks: unsubscribeRows(checks, email) };
       if (next.waitlist === waitlist && next.checks === checks) throw new Error(NOT_FOUND);

@@ -1,5 +1,5 @@
 /**
- * File storage under waitlist/.data/, used only by the local development fallbacks.
+ * File storage under waitlist/.data/, used only by the local development fallbacks (NODE_ENV development).
  * The folder is gitignored.
  */
 import { randomUUID } from 'node:crypto';

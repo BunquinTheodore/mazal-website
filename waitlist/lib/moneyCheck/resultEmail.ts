@@ -1,12 +1,12 @@
 import { escapeHtml as esc } from '@/lib/escapeHtml';
 import { SITE } from '@/lib/site';
-import type { MoneyResult } from './score';
+import type { ResultCopy } from './score';
 
 const LIME = '#C2F032';
 
 export type ResultEmail = {
   firstName: string;
-  result: MoneyResult;
+  result: ResultCopy;
   unsubscribeUrl: string;
   senderName: string;
   channel: string;

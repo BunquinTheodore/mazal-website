@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTIONS } from '@/lib/moneyCheck/questions';
-import { buildResult, scoreAnswers, type Answers } from '@/lib/moneyCheck/score';
-import { parseIncome, validateSubmission } from '@/lib/moneyCheck/validation';
+import { buildEmailResult, buildResult, scoreAnswers, type Answers } from '@/lib/moneyCheck/score';
+import { INCOME_ERROR, parseIncome, validateSubmission } from '@/lib/moneyCheck/validation';
 import { resultHtml, resultText } from '@/lib/moneyCheck/resultEmail';
 
 /** One letter per question, in order. */
@@ -71,7 +71,10 @@ describe('scoreAnswers', () => {
   it('gives the investor variant to someone who invests with rules', () => {
     const r = build('DDCCCCCABADEDCB');
     expect(r.kind).toBe('investor');
-    expect(r.steps.join(' ')).toContain('AUDIT');
+    expect(r.steps).toEqual([
+      'The 10-trade audit, "Why You Gave It Back", is coming soon. Join the Discord and you will hear first.',
+    ]);
+    expect(r.steps.join(' ')).not.toContain('AUDIT');
   });
 });
 
@@ -105,9 +108,54 @@ describe('result numbers', () => {
     expect(build('AAAAAAAAAAAAAAA').intro).toContain('Almost everything you earn is spent');
   });
 
-  it('never presents trading as the second source of income', () => {
-    const r = build('AAAAAAAAAAAAAAA');
-    expect([r.intro, r.meaning, ...r.steps, r.next].join(' ')).not.toMatch(/\btrad(e|ing)\b/i);
+  it.each([
+    ['income', 'AAAAAAAAAAAAAAA'],
+    ['invest', 'DDCCCCCABABBAAB'],
+    ['investor', 'DDCCCCCABADEDCB'],
+  ])('never presents trading as a second source of income in the %s result', (kind, letters) => {
+    const r = build(letters);
+    expect(r.kind).toBe(kind);
+    const text = [r.headline, r.intro, ...r.numbers, r.meaning, r.stepsTitle, ...r.steps, r.next].join(' ');
+    // The investor result names its own product, the "10-trade audit", which is not a way to earn extra income.
+    expect(text.replace('10-trade audit', '')).not.toMatch(/\btrad(e|ing)\b/i);
+  });
+});
+
+describe('buildEmailResult', () => {
+  const MONEY_AMOUNT = /[$₱€£]\s?\d|\d{1,3},\d{3}/;
+  const letters = { income: 'AAAAAAAAAAAAAAA', invest: 'DDCCCCCABABBAAB', investor: 'DDCCCCCABADEDCB' } as const;
+
+  it.each(Object.entries(letters))('holds no figure worked out from the income in the %s result', (kind, set) => {
+    const email = buildEmailResult(kind as 'income', answers(set));
+    const screen = build(set, 987654);
+    expect(email.kind).toBe(screen.kind);
+    expect(email.numbers).toEqual([screen.numbers[1], screen.numbers[2]]);
+    const text = JSON.stringify(email);
+    expect(text).not.toMatch(MONEY_AMOUNT);
+    expect(text).not.toContain('987654');
+    expect(text).not.toContain(screen.numbers[0]);
+  });
+
+  it('drops the amounts from the income meaning and keeps the rest of the result', () => {
+    const email = buildEmailResult('income', answers(letters.income));
+    const screen = build(letters.income, 800);
+    expect(screen.meaning).toMatch(MONEY_AMOUNT);
+    expect(email.meaning).toContain('an extra 10% of your income');
+    expect(email.meaning).not.toMatch(/\d+ a month|a year/);
+    expect({ ...email, numbers: undefined, meaning: undefined }).toEqual({ ...screen, numbers: undefined, meaning: undefined });
+  });
+
+  it('is the same for any income, because it never sees one', () => {
+    expect(buildEmailResult('invest', answers(letters.invest))).toEqual(buildEmailResult('invest', answers(letters.invest)));
+    expect(buildResult({ answers: answers(letters.income), monthlyIncome: 5, currency: 'USD' }).numbers[0]).not.toBe(
+      buildResult({ answers: answers(letters.income), monthlyIncome: 5000, currency: 'USD' }).numbers[0],
+    );
+  });
+
+  it('uses no dash punctuation', () => {
+    Object.entries(letters).forEach(([kind, set]) => {
+      expect(JSON.stringify(buildEmailResult(kind as 'income', answers(set)))).not.toMatch(/[–—]/);
+    });
   });
 });
 
@@ -193,5 +241,15 @@ describe('parseIncome', () => {
   // European separators would silently change the number a thousandfold or a hundredfold.
   it.each(['2.500', '1500,50', '2.500,00', '12,34', '45,00,', '1,2345'])('refuses the ambiguous %p', (input) => {
     expect(parseIncome(input)).toBeNull();
+  });
+});
+
+describe('income error', () => {
+  it('says the income must be at least 1, so a value like 0.5 is not called a non number', () => {
+    expect(INCOME_ERROR).toBe('Enter your monthly income as a number of at least 1, like 45000 or 45,000.');
+    const base = { firstName: 'Ana', email: 'a@b.co', currency: 'USD', answers: 'BACCBBAACAACACB'.split('') };
+    ['0.5', '0', 'lots', ''].forEach((monthlyIncome) => {
+      expect(validateSubmission({ ...base, monthlyIncome })).toEqual({ ok: false, error: INCOME_ERROR });
+    });
   });
 });

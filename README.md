@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two related brands from one codebase: **MAZAL**, a free Philippine crypto/gold trading community ("Good Fortune. Free Trading Community."), and **GN Club**, the Web3 community/events agency that powers MAZAL and pitches brand partnerships. It also hosts two Facebook-ad landing pages (`/workshop`, `/live`) built to drive sign-ups for MAZAL's beginner trading workshop and weekly live Saturday session. The audience is threefold: prospective MAZAL community members (beginners and traders) landing on the homepage, brands/communities considering a partnership landing on `/gn-club`, and Facebook-ad traffic landing directly on `/workshop` or `/live` to fill out a sign-up form.
+This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two related brands from one codebase: **MAZAL**, a Philippine crypto/gold trading community (free to join, with free lessons, and a funded account needed for analyst setups and mentorship), and **GN Club**, the Web3 community/events agency that powers MAZAL and pitches brand partnerships. It also hosts two Facebook-ad landing pages (`/workshop`, `/live`) built to drive sign-ups for MAZAL's beginner trading workshop and weekly live Saturday session. The audience is threefold: prospective MAZAL community members (beginners and traders) landing on the homepage, brands/communities considering a partnership landing on `/gn-club`, and Facebook-ad traffic landing directly on `/workshop` or `/live` to fill out a sign-up form.
 
 ## 2. Stack
 
@@ -41,7 +41,7 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 
 - Full MAZAL homepage: hero, "About" cards + logo marquee, two autoplay event aftermovie videos, a 9-card benefits grid, a stats/performance section with an animated counter (`8-part` workshop, etc.) and a "trade recaps" block, a 24-logo auto-scrolling partner marquee, 3 rotating member testimonials, a 4-item FAQ accordion, and a closing CTA section.
 - Full GN Club page: image-collage hero with two anchor CTAs, an auto-scrolling achievement ticker, an 11-entry portfolio of past events/initiatives (each with copy + a 2–4 image gallery; the 11th, "Tech Run 2026," is explicitly marked "Coming Soon" with no real content yet), a 4-card "why partner with us" grid, and a "Book a Meeting" partner CTA section.
-- Two working conversion landing pages (`/workshop`, `/live`) with a shared visual language, each including a client-validated sign-up form (`SignupForm.tsx`) that checks required fields, an LBank-UID numeric pattern, and file type/size (JPG/PNG, ≤10MB) before submit, plus a hidden honeypot field for spam.
+- Two working conversion landing pages (`/workshop`, `/live`) with a shared visual language, each including a client-validated sign-up form (`SignupForm.tsx`) that checks required fields, an BingX-UID numeric pattern, and file type/size (JPG/PNG, ≤10MB) before submit, plus a hidden honeypot field for spam.
 - A sticky mobile-only "Join Now" bar on both landing pages, and a scroll-reveal system (`Reveal.tsx`) applied consistently across every section on every page.
 - Reduced-motion and reduced-transparency support is explicitly handled in CSS (`@media (prefers-reduced-motion: reduce)` / `(prefers-reduced-transparency: reduce)`) in multiple places.
 - Per-route `<title>`/`<meta description>` SEO metadata for all four pages.

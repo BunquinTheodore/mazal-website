@@ -2,6 +2,7 @@ import { Resend } from 'resend';
 import { clientIp, registerLimiter } from '@/lib/rateLimit';
 import { validateRegistration, type Registration } from '@/lib/validation';
 import { saveLocalRegistration } from '@/lib/registrationStore';
+import { isDevFallbackEnabled } from '@/lib/devFallback';
 import { EXPERIENCE_LEVELS } from '@/lib/content';
 
 export const runtime = 'nodejs';
@@ -115,13 +116,22 @@ async function sendNotification(r: Registration): Promise<void> {
   if (error) throw new Error(`Resend error: ${error.name ?? ''} ${error.message ?? ''}`.trim());
 }
 
-/** Production delivers by email only. Elsewhere the seat is saved locally first, and email is optional. */
+/**
+ * Email is the delivery path everywhere except `next dev`. In development with a key, the email is sent first and
+ * the local line is written only after it succeeds, so a failed send and retry cannot duplicate a line.
+ * In development without a key, the local line alone is the delivery.
+ */
 async function deliver(r: Registration): Promise<void> {
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isDevFallbackEnabled()) {
+    await sendNotification(r);
+    return;
+  }
+  if (!process.env.RESEND_API_KEY) {
     await saveLocalRegistration(r);
-    if (!process.env.RESEND_API_KEY) return;
+    return;
   }
   await sendNotification(r);
+  await saveLocalRegistration(r);
 }
 
 const UNAVAILABLE = 'We could not save your seat right now. Please try again in a moment, or message us on our socials.';

@@ -18,7 +18,7 @@ const items = [
   {
     question: 'What is free and what needs a deposit?',
     answer:
-      'Joining, lessons, workshops and events are free, along with market insights and community discussions. Analyst setups, live trading sessions and mentorship need a funded account: an exchange account opened through the MAZAL referral link, with a deposit of at least $50 that stays in your own account. MAZAL earns a share of the trading fees from members who join that way. Trading carries risk, and any setup can lose.',
+      'Joining, lessons, workshops and events are free, along with market insights and community discussions. Analyst setups, live trading sessions and mentorship need a funded account: a BingX account opened with the MAZAL referral code JOINMAZAL, with a deposit of at least $50 that stays in your own account. MAZAL earns a share of the trading fees from members who join that way. Trading carries risk, and any setup can lose.',
   },
   {
     question: 'What markets do you trade?',

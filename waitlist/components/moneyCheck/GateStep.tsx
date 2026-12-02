@@ -16,7 +16,7 @@ type Props = {
   onBack: (at: number) => void;
   /** Null when something needed for the result is missing. */
   makeRequest: (company: string) => CheckRequest | null;
-  onSuccess: (result: MoneyResult, emailed: boolean) => void;
+  onSuccess: (result: MoneyResult, confirmationSent: boolean) => void;
 };
 
 /** `field` is unset when the problem is not one particular input, such as no connection. */
@@ -53,7 +53,7 @@ function useGateSubmit({ makeRequest, onSuccess }: Pick<Props, 'makeRequest' | '
     const response = await submitCheck(request);
     inFlight.current = false;
     setSending(false);
-    if (response.ok) onSuccess(response.result, response.emailed);
+    if (response.ok) onSuccess(response.result, response.confirmationSent);
     else setProblem({ error: response.error });
   }
 
@@ -115,7 +115,7 @@ export default function GateStep({ fields, headingRef, onEdit, onBack, makeReque
         <button type="submit" className="pill-btn mc-submit" aria-disabled={sending}>
           {sending ? 'One moment...' : 'Show my result'}
         </button>
-        <p className="mc-help mc-fine">We email your result and new free lessons. Unsubscribe anytime.</p>
+        <p className="mc-help mc-fine">Your result shows right away. Confirm your email to get a copy and new free lessons. Unsubscribe anytime.</p>
         <p className="sr-only" role="status">
           {sending ? 'Getting your result.' : ''}
         </p>

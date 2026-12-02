@@ -6,7 +6,7 @@ export const GENERIC_ERROR = 'Something went wrong. Please try again.';
 export const OFFLINE_ERROR = 'No connection. Check your internet and try again.';
 export const TIMEOUT_ERROR = 'That took too long. Please try again.';
 
-/** Longer than the server's worst case: sheet save 12 s, email 6 s, status mark 12 s. */
+/** Longer than the server's worst case: sheet save 12 s, confirmation email 6 s, status mark 12 s. */
 const TIMEOUT_MS = 35_000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -24,7 +24,7 @@ function isMoneyResult(value: unknown): value is MoneyResult {
 export function readResponse(httpOk: boolean, body: unknown): CheckResponse {
   if (!isRecord(body)) return { ok: false, error: GENERIC_ERROR };
   if (httpOk && body.ok === true && isMoneyResult(body.result)) {
-    return { ok: true, result: body.result, emailed: body.emailed === true };
+    return { ok: true, result: body.result, confirmationSent: body.confirmationSent === true };
   }
   const error = typeof body.error === 'string' && body.error ? body.error : GENERIC_ERROR;
   return { ok: false, error };

@@ -1,5 +1,5 @@
 /** The page logic behind /check: screen changes, field checks and the API call. */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { afterName, buildRequest, checkIntro, checkRequest, OTHER_CURRENCY } from '@/components/moneyCheck/checks';
 import {
   flowReducer,
@@ -10,7 +10,8 @@ import {
   type FlowAction,
   type FlowState,
 } from '@/components/moneyCheck/flow';
-import { GENERIC_ERROR, OFFLINE_ERROR, readResponse, submitCheck } from '@/components/moneyCheck/submitCheck';
+import { GENERIC_ERROR, OFFLINE_ERROR, readResponse, submitCheck, TIMEOUT_ERROR } from '@/components/moneyCheck/submitCheck';
+import { CONFIRM_GENERIC_ERROR, CONFIRM_OFFLINE_ERROR, readConfirmResponse, submitConfirm } from '@/components/moneyCheck/submitConfirm';
 import { QUESTIONS } from '@/lib/moneyCheck/questions';
 import { buildResult, type Answers } from '@/lib/moneyCheck/score';
 
@@ -65,13 +66,13 @@ describe('flow', () => {
     expect(shouldWarnBeforeLeave(initialState)).toBe(false);
     expect(shouldWarnBeforeLeave(started)).toBe(false);
     expect(shouldWarnBeforeLeave(gate)).toBe(true);
-    const done = run(gate, { type: 'succeed', result, emailed: true, at: 100_000 });
+    const done = run(gate, { type: 'succeed', result, confirmationSent: true, at: 100_000 });
     expect(shouldWarnBeforeLeave(done)).toBe(false);
   });
 
   it('shows a result only from the gate, and restart clears answers but keeps the fields', () => {
-    expect(run(started, { type: 'succeed', result, emailed: true, at: 1 })).toBe(started);
-    const done = run(gate, { type: 'succeed', result, emailed: true, at: 100_000 });
+    expect(run(started, { type: 'succeed', result, confirmationSent: true, at: 1 })).toBe(started);
+    const done = run(gate, { type: 'succeed', result, confirmationSent: true, at: 100_000 });
     expect(done.step.phase).toBe('result');
     const again = run(done, { type: 'restart', at: 101_000 });
     expect(again.step.phase).toBe('intro');
@@ -108,6 +109,7 @@ describe('field checks', () => {
 
 describe('submitCheck', () => {
   const request = buildRequest(gate, '')!;
+  afterEach(() => vi.useRealTimers());
 
   it('passes on a server error and rejects a reply of the wrong shape', () => {
     expect(readResponse(false, { ok: false, error: 'Slow down.' })).toEqual({ ok: false, error: 'Slow down.' });
@@ -120,14 +122,49 @@ describe('submitCheck', () => {
     await expect(submitCheck(request, offline)).resolves.toEqual({ ok: false, error: OFFLINE_ERROR });
   });
 
+  it('returns the timeout message when the request is aborted', async () => {
+    vi.useFakeTimers();
+    const hang = ((_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      })) as unknown as typeof fetch;
+    const pending = submitCheck(request, hang);
+    await vi.advanceTimersByTimeAsync(60_000);
+    await expect(pending).resolves.toEqual({ ok: false, error: TIMEOUT_ERROR });
+  });
+
   it('posts to the relative API path, so the main site rewrite can carry it', async () => {
     const calls: unknown[][] = [];
     const send = (async (...args: unknown[]) => {
       calls.push(args);
-      return Response.json({ ok: true, result, emailed: false });
+      return Response.json({ ok: true, result, confirmationSent: false });
     }) as unknown as typeof fetch;
-    await expect(submitCheck(request, send)).resolves.toEqual({ ok: true, result, emailed: false });
+    await expect(submitCheck(request, send)).resolves.toEqual({ ok: true, result, confirmationSent: false });
     expect(calls[0][0]).toBe('/api/check');
     expect(JSON.parse((calls[0][1] as RequestInit).body as string)).toEqual(request);
+  });
+});
+
+describe('submitConfirm', () => {
+  const request = { email: 'a@b.co', token: 't' };
+
+  it('accepts only a known outcome and passes on a server error', () => {
+    expect(readConfirmResponse(true, { ok: true, outcome: 'sent' })).toEqual({ ok: true, outcome: 'sent' });
+    expect(readConfirmResponse(true, { ok: true, outcome: 'whatever' })).toEqual({ ok: false, error: CONFIRM_GENERIC_ERROR });
+    expect(readConfirmResponse(false, { ok: false, error: 'Slow down.' })).toEqual({ ok: false, error: 'Slow down.' });
+    expect(readConfirmResponse(true, null)).toEqual({ ok: false, error: CONFIRM_GENERIC_ERROR });
+  });
+
+  it('posts the link to the relative API path and reports a network failure without throwing', async () => {
+    const calls: unknown[][] = [];
+    const send = (async (...args: unknown[]) => {
+      calls.push(args);
+      return Response.json({ ok: true, outcome: 'already' });
+    }) as unknown as typeof fetch;
+    await expect(submitConfirm(request, send)).resolves.toEqual({ ok: true, outcome: 'already' });
+    expect(calls[0][0]).toBe('/api/confirm');
+    expect(JSON.parse((calls[0][1] as RequestInit).body as string)).toEqual(request);
+    const offline = fakeFetch(() => Promise.reject(new TypeError('offline')));
+    await expect(submitConfirm(request, offline)).resolves.toEqual({ ok: false, error: CONFIRM_OFFLINE_ERROR });
   });
 });

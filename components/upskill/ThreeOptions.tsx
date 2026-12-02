@@ -32,7 +32,7 @@ export default function ThreeOptions() {
           </p>
           <h2>
             <Words>
-              Don&rsquo;t worry. <span className="g">Libre ang lahat.</span>
+              Don&rsquo;t worry. <span className="g">Libre ang pag-aaral.</span>
             </Words>
           </h2>
           <p className="sub">

@@ -6,7 +6,7 @@ const TEACH = [
   { title: 'Trading, A to Z', body: 'We teach you hands-on, from A to Z, how to trade.' },
   {
     title: 'Skilled Web3 work',
-    body: 'We teach you how to find opportunities and become a skilled worker, because the VA space is overcrowded.',
+    body: 'We teach you how to find opportunities and become a skilled worker, because the VA space is crowded.',
   },
   { title: 'Airdrop farming', body: 'We teach you how to farm airdrops, from scratch.' },
 ];

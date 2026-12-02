@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import { isProduction } from '@/lib/env';
+import { isDevelopment } from '@/lib/env';
 import { writeOutbox } from '@/lib/localData';
 
 const DEFAULT_FROM = 'onboarding@resend.dev';
@@ -46,14 +46,18 @@ async function withTimeout<T>(task: Promise<T>, ms: number): Promise<T> {
   }
 }
 
-/** Returns true when Resend accepted the email. Never throws: the record is already saved. */
+/** Returns true when Resend accepted the email (in development: when it was written to the outbox). Never throws: the record is already saved. */
 export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
   const { logTag, isPrivate, unsubscribeUrl } = email;
   const apiKey = process.env.RESEND_API_KEY;
   try {
     if (!apiKey) {
-      if (isProduction()) console.error(`${logTag} RESEND_API_KEY is not set, email not sent`);
-      else await keepLocally(email);
+      if (isDevelopment()) {
+        // Written to .data/outbox/, which counts as delivered so the whole flow can be tried locally.
+        await keepLocally(email);
+        return true;
+      }
+      console.error(`${logTag} RESEND_API_KEY is not set, email not sent`);
       return false;
     }
     const sending = new Resend(apiKey).emails.send({

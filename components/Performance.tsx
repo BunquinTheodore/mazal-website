@@ -24,7 +24,7 @@ export default function Performance() {
         <div className="perf-card">
           <div className="perf-text">
             <h3>Trade recaps</h3>
-            <p>Trade recaps and win breakdowns are shared openly in the Discord: what worked, what didn&apos;t, and why.</p>
+            <p>Trade recaps and trade breakdowns are shared openly in the Discord: what worked, what didn&apos;t, and why.</p>
           </div>
           <div className="perf-media-row">
             <div className="perf-vid-frame">

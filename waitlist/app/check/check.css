@@ -243,3 +243,6 @@
   .mc-option:hover, .mc-option:active { transform: none; }
   .mc-card::after { animation: none; transform: translateX(0); opacity: 0.5; }
 }
+
+/* A button placed straight after the sub line needs room above it. */
+.mc-sub + .mc-submit { margin-top: 28px; }

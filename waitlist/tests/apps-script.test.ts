@@ -21,10 +21,18 @@ function fakeSheet(initial: unknown[][] = []) {
       raw.push([...row]);
       rows.push(row.map(stored));
     },
-    getRange: (row: number, col: number, numRows = 1) => ({
-      getValues: () => rows.slice(row - 1, row - 1 + numRows).map((r) => [r[col - 1]]),
+    getRange: (row: number, col: number, numRows = 1, numCols = 1) => ({
+      getValues: () => rows.slice(row - 1, row - 1 + numRows).map((r) => r.slice(col - 1, col - 1 + numCols)),
       setValue: (value: unknown) => {
         rows[row - 1][col - 1] = stored(value);
+      },
+      setValues: (values: unknown[][]) => {
+        values.forEach((line, i) => {
+          raw.push([...line]);
+          line.forEach((value, j) => {
+            rows[row - 1 + i][col - 1 + j] = stored(value);
+          });
+        });
       },
     }),
   };
@@ -34,11 +42,25 @@ type Sheet = ReturnType<typeof fakeSheet>;
 
 let sheets: Record<string, Sheet>;
 let call: (data: Record<string, unknown>) => Record<string, unknown>;
+let callRaw: (contents: string) => Record<string, unknown>;
+let lockWaits: number;
+let errors: unknown[];
+let context: Record<string, unknown>;
 
 beforeEach(() => {
   sheets = { Waitlist: fakeSheet([['Signed up', 'Email', 'Source', 'Welcome sent', 'Status']]) };
-  const context: Record<string, unknown> = {
-    LockService: { getScriptLock: () => ({ waitLock: () => undefined, releaseLock: () => undefined }) },
+  lockWaits = 0;
+  errors = [];
+  context = {
+    console: { error: (...args: unknown[]) => errors.push(args) },
+    LockService: {
+      getScriptLock: () => ({
+        waitLock: () => {
+          lockWaits += 1;
+        },
+        releaseLock: () => undefined,
+      }),
+    },
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => SECRET }) },
     SpreadsheetApp: {
       getActive: () => ({
@@ -58,13 +80,13 @@ beforeEach(() => {
   };
   runInNewContext(SOURCE, context);
   const doPost = context.doPost as (e: unknown) => { text: string };
-  call = (data) =>
-    JSON.parse(doPost({ postData: { contents: JSON.stringify({ secret: SECRET, ...data }) } }).text);
+  callRaw = (contents) => JSON.parse(doPost({ postData: { contents } }).text);
+  call = (data) => callRaw(JSON.stringify({ secret: SECRET, ...data }));
 });
 
 const ANSWERS = 'AACCBBAACAACACB'.split('');
 const lead = {
-  action: 'checkAdd',
+  action: 'checkUpsert',
   firstName: 'Ana',
   email: 'ana@example.com',
   currency: 'USD',
@@ -75,6 +97,11 @@ const lead = {
 describe('waitlist actions', () => {
   it('still rejects a wrong secret', () => {
     expect(call({ action: 'add', email: 'a@b.co', secret: 'x' })).toEqual({ ok: false, error: 'forbidden' });
+  });
+
+  it.each([SECRET.slice(0, -1), SECRET + 'x', '', 12345])('rejects the near miss secret %j', (secret) => {
+    expect(call({ action: 'add', email: 'a@b.co', secret })).toEqual({ ok: false, error: 'forbidden' });
+    expect(sheets.Waitlist.rows).toHaveLength(1);
   });
 
   it('adds once, reports duplicates and marks the welcome email', () => {
@@ -91,14 +118,57 @@ describe('waitlist actions', () => {
 
 describe('money check actions', () => {
   it('creates the sheet with a header row, then appends the lead', () => {
-    expect(call(lead)).toEqual({ ok: true });
+    expect(call(lead)).toEqual({ ok: true, duplicate: false, status: 'subscribed', recentlyEmailed: false });
     const [header, row] = sheets['Money Check'].rows;
-    expect(header).toHaveLength(22);
+    expect(header).toHaveLength(23);
+    expect(header.at(-1)).toBe('Confirmed');
     expect(header.slice(1, 5)).toEqual(['First name', 'Email', 'Currency', 'Result']);
-    expect(row.slice(1)).toEqual(['Ana', 'ana@example.com', 'USD', 'income', ...ANSWERS, 'pending', 'subscribed']);
+    expect(row.slice(1)).toEqual(['Ana', 'ana@example.com', 'USD', 'income', ...ANSWERS, 'pending', 'subscribed', 'no']);
     expect(String(row[0])).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it('updates the existing row for the address instead of adding another', () => {
     call(lead);
-    expect(sheets['Money Check'].rows).toHaveLength(3);
+    sheets['Money Check'].rows[1][0] = '2020-01-01T00:00:00.000Z';
+    const again = call({ ...lead, firstName: 'Anna', currency: 'PHP', result: 'invest', answers: ANSWERS.map(() => 'D') });
+    expect(again).toEqual({ ok: true, duplicate: true, status: 'subscribed', recentlyEmailed: false });
+    const rows = sheets['Money Check'].rows;
+    expect(rows).toHaveLength(2);
+    expect(rows[1].slice(1)).toEqual(['Anna', 'ana@example.com', 'PHP', 'invest', ...ANSWERS.map(() => 'D'), 'pending', 'subscribed', 'no']);
+    expect(rows[1][0]).not.toBe('2020-01-01T00:00:00.000Z');
+  });
+
+  it('finds the row whatever the case of the address', () => {
+    call(lead);
+    expect(call({ ...lead, email: 'ANA@Example.com' })).toMatchObject({ duplicate: true });
+    expect(sheets['Money Check'].rows).toHaveLength(2);
+  });
+
+  it('reports recentlyEmailed only within thirty minutes of a sent confirmation email', () => {
+    call(lead);
+    call({ action: 'checkMark', email: lead.email, emailed: true });
+    expect(call(lead)).toMatchObject({ duplicate: true, recentlyEmailed: true });
+    expect(sheets['Money Check'].rows[1][20]).toBe('yes');
+
+    sheets['Money Check'].rows[1][0] = new Date(Date.now() - 29 * 60 * 1000).toISOString();
+    expect(call(lead)).toMatchObject({ recentlyEmailed: true });
+    call({ action: 'checkMark', email: lead.email, emailed: true });
+    sheets['Money Check'].rows[1][0] = new Date(Date.now() - 31 * 60 * 1000).toISOString();
+    expect(call(lead)).toMatchObject({ duplicate: true, recentlyEmailed: false });
+    expect(sheets['Money Check'].rows[1][20]).toBe('pending');
+  });
+
+  it('does not report recentlyEmailed for a confirmation email that failed', () => {
+    call(lead);
+    call({ action: 'checkMark', email: lead.email, emailed: false });
+    expect(call(lead)).toMatchObject({ recentlyEmailed: false });
+  });
+
+  it('keeps an unsubscribed address unsubscribed when it submits again', () => {
+    call(lead);
+    call({ action: 'unsubscribe', email: lead.email });
+    expect(call(lead)).toMatchObject({ duplicate: true, status: 'unsubscribed' });
+    expect(sheets['Money Check'].rows[1][21]).toBe('unsubscribed');
   });
 
   it('ignores any extra field such as income', () => {
@@ -108,7 +178,7 @@ describe('money check actions', () => {
 
   it('marks the newest row for the address', () => {
     call(lead);
-    call(lead);
+    sheets['Money Check'].rows.push([...sheets['Money Check'].rows[1]]);
     expect(call({ action: 'checkMark', email: 'ana@example.com', emailed: true })).toEqual({ ok: true });
     expect(sheets['Money Check'].rows.slice(1).map((r) => r[20])).toEqual(['pending', 'yes']);
   });
@@ -118,11 +188,79 @@ describe('money check actions', () => {
   });
 });
 
+describe('checkConfirm', () => {
+  const confirm = (email = lead.email, confirmed = true) => call({ action: 'checkConfirm', email, confirmed });
+  const confirmedCell = () => sheets['Money Check'].rows[1][22];
+
+  it('marks the row, answers with what the result email needs and reports a repeat', () => {
+    call(lead);
+    expect(confirm()).toEqual({
+      ok: true,
+      status: 'subscribed',
+      alreadyConfirmed: false,
+      firstName: 'Ana',
+      result: 'income',
+      answers: ANSWERS,
+    });
+    expect(confirmedCell()).toBe('yes');
+    expect(confirm()).toMatchObject({ alreadyConfirmed: true });
+  });
+
+  it('can undo the mark, and treats a row without the column as not confirmed', () => {
+    call(lead);
+    confirm();
+    confirm(lead.email, false);
+    expect(confirmedCell()).toBe('no');
+    sheets['Money Check'].rows[1].length = 22;
+    expect(confirm()).toMatchObject({ alreadyConfirmed: false });
+  });
+
+  it('asks a repeat submission to confirm again', () => {
+    call(lead);
+    confirm();
+    call({ ...lead, firstName: 'Anna' });
+    expect(confirmedCell()).toBe('no');
+    expect(confirm()).toMatchObject({ alreadyConfirmed: false, firstName: 'Anna' });
+  });
+
+  it('marks the newest row only', () => {
+    call(lead);
+    sheets['Money Check'].rows.push([...sheets['Money Check'].rows[1]]);
+    confirm();
+    expect(sheets['Money Check'].rows.slice(1).map((r) => r[22])).toEqual(['no', 'yes']);
+  });
+
+  it('never marks an unsubscribed address', () => {
+    call(lead);
+    call({ action: 'unsubscribe', email: lead.email });
+    expect(confirm()).toEqual({ ok: true, status: 'unsubscribed' });
+    expect(confirmedCell()).toBe('no');
+  });
+
+  it('reports an address it cannot find, and needs the secret', () => {
+    expect(confirm('no@b.co')).toEqual({ ok: false, error: 'not found' });
+    call(lead);
+    expect(call({ action: 'checkConfirm', email: lead.email, confirmed: true, secret: 'x' })).toEqual({ ok: false, error: 'forbidden' });
+    expect(confirmedCell()).toBe('no');
+  });
+
+  it('keeps a leading apostrophe added by the sheet out of the first name', () => {
+    call({ ...lead, firstName: '=Ana' });
+    expect(confirm()).toMatchObject({ firstName: '=Ana' });
+  });
+
+  it('adds the missing header to a sheet made before the confirm flow', () => {
+    sheets['Money Check'] = fakeSheet([[...Array(22).fill('h')]]);
+    call(lead);
+    expect(sheets['Money Check'].rows[0][22]).toBe('Confirmed');
+  });
+});
+
 describe('unsubscribe', () => {
   it('marks the address in both sheets', () => {
     call({ action: 'add', email: 'ana@example.com' });
     call(lead);
-    call(lead);
+    sheets['Money Check'].rows.push([...sheets['Money Check'].rows[1]]);
     expect(call({ action: 'unsubscribe', email: 'ana@example.com' })).toEqual({ ok: true });
     expect(sheets.Waitlist.rows[1][4]).toBe('unsubscribed');
     expect(sheets['Money Check'].rows.slice(1).map((r) => r[21])).toEqual(['unsubscribed', 'unsubscribed']);
@@ -136,8 +274,8 @@ describe('unsubscribe', () => {
   it('succeeds when the address only took the quiz, and keeps it unsubscribed on a retake', () => {
     call(lead);
     expect(call({ action: 'unsubscribe', email: 'ana@example.com' })).toEqual({ ok: true });
-    call(lead);
-    expect(sheets['Money Check'].rows[2][21]).toBe('unsubscribed');
+    expect(call(lead)).toMatchObject({ status: 'unsubscribed' });
+    expect(sheets['Money Check'].rows[1][21]).toBe('unsubscribed');
   });
 
   it('reports an address found in neither sheet', () => {
@@ -163,5 +301,32 @@ describe('formula injection', () => {
     expect(sheets['Money Check'].raw[1][2]).toBe(`'${email}`);
     expect(call({ action: 'add', email })).toEqual({ ok: true, duplicate: true });
     expect(call({ action: 'unsubscribe', email })).toEqual({ ok: true });
+  });
+});
+
+describe('request handling', () => {
+  it('checks the secret before taking the script lock', () => {
+    call({ action: 'add', email: 'a@b.co', secret: 'wrong' });
+    expect(lockWaits).toBe(0);
+    callRaw(JSON.stringify({ action: 'add', email: 'a@b.co' }));
+    expect(lockWaits).toBe(0);
+    call({ action: 'add', email: 'a@b.co' });
+    expect(lockWaits).toBe(1);
+  });
+
+  it.each(['not json', '', 'null', '[1]'])('answers an error to the body %j, without taking the lock', (body) => {
+    expect(callRaw(body)).toEqual({ ok: false, error: expect.stringMatching(/^(error|forbidden)$/) });
+    expect(lockWaits).toBe(0);
+  });
+
+  it('replies with a generic error for an internal failure and logs the real one', () => {
+    const spreadsheet = context.SpreadsheetApp as { getActive: () => unknown };
+    spreadsheet.getActive = () => {
+      throw new Error('secret internal detail');
+    };
+    const answer = call({ action: 'add', email: 'a@b.co' });
+    expect(answer).toEqual({ ok: false, error: 'error' });
+    expect(JSON.stringify(answer)).not.toContain('internal');
+    expect(errors.flat().map(String).join(' ')).toContain('secret internal detail');
   });
 });

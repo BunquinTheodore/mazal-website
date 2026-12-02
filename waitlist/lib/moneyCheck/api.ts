@@ -3,6 +3,7 @@ import type { Letter } from './questions';
 import type { MoneyResult } from './score';
 
 export const CHECK_API_PATH = '/api/check';
+export const CONFIRM_API_PATH = '/api/confirm';
 
 export type CheckRequest = {
   firstName: string;
@@ -15,4 +16,11 @@ export type CheckRequest = {
   company: string;
 };
 
-export type CheckResponse = { ok: true; result: MoneyResult; emailed: boolean } | { ok: false; error: string };
+/** confirmationSent is true when a confirmation email went out, or one was sent in the last 30 minutes. */
+export type CheckResponse = { ok: true; result: MoneyResult; confirmationSent: boolean } | { ok: false; error: string };
+
+export type ConfirmRequest = { email: string; token: string };
+
+/** sent: the result email is on its way. already: it was sent before. unsubscribed: nothing was sent. */
+export type ConfirmOutcome = 'sent' | 'already' | 'unsubscribed';
+export type ConfirmResponse = { ok: true; outcome: ConfirmOutcome } | { ok: false; error: string };

@@ -209,11 +209,24 @@ describe('POST /api/register', () => {
       expect(storedRows()).toHaveLength(1);
     });
 
-    it('keeps the saved row but reports failure when a configured email send fails', async () => {
+    it('writes nothing when a configured email send fails, so a retry cannot duplicate', async () => {
       sendMock.mockResolvedValue({ data: null, error: { name: 'application_error', message: 'boom' } });
       vi.spyOn(console, 'error').mockImplementation(() => {});
       const res = await POST(makeRequest(validBody));
       expect(res.status).toBe(502);
+      expect(existsSync(storeFile())).toBe(false);
+
+      sendMock.mockResolvedValue({ data: { id: 'email_2' }, error: null });
+      expect((await POST(makeRequest(validBody))).status).toBe(200);
+      expect(storedRows()).toHaveLength(1);
+    });
+
+    it('sends the email before writing the local line when a key is present', async () => {
+      sendMock.mockImplementation(async () => {
+        expect(existsSync(storeFile())).toBe(false);
+        return { data: { id: 'email_3' }, error: null };
+      });
+      expect((await POST(makeRequest(validBody))).status).toBe(200);
       expect(storedRows()).toHaveLength(1);
     });
 
@@ -240,9 +253,10 @@ describe('POST /api/register', () => {
     });
   });
 
-  describe('in production', () => {
+  describe.each([['production'], ['staging'], ['test'], [''], [undefined]])('with NODE_ENV=%s', (nodeEnv) => {
     beforeEach(() => {
-      vi.stubEnv('NODE_ENV', 'production');
+      if (nodeEnv === undefined) vi.stubEnv('NODE_ENV', undefined as unknown as string);
+      else vi.stubEnv('NODE_ENV', nodeEnv);
     });
 
     it('never reports success when email is not configured', async () => {

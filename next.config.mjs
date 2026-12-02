@@ -19,6 +19,10 @@ function resolveCheckOrigin() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // The /check rewrites are proxied to another origin; allow slow quiz responses.
+    proxyTimeout: 45000,
+  },
   images: {
     // AVIF first, WebP fallback: noticeably smaller hero and card photos on phones.
     formats: ['image/avif', 'image/webp'],

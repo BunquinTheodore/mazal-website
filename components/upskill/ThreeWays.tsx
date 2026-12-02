@@ -8,21 +8,21 @@ const WAYS = [
   {
     num: '01',
     title: 'Crypto airdrops',
-    body: 'Hunt airdrops properly and filter high quality from low quality. Your time and effort are the only currency.',
+    body: 'Learn how to research airdrops and tell high quality projects from low quality ones. It takes your time and effort.',
     img: '/assets/images/asset-016.jpg',
     alt: 'Laptop showing a crypto dashboard',
   },
   {
     num: '02',
     title: 'Crypto trading',
-    body: 'Analyze the market, both sides. Read the charts and make money out of it.',
+    body: 'Learn to analyze the market on both sides: reading charts, planning trades and managing risk. Trading carries risk.',
     img: '/assets/images/asset-088.jpg',
     alt: 'Close-up of a live trading chart on a laptop',
   },
   {
     num: '03',
     title: 'Crypto jobs',
-    body: 'Earn by working in the Web3 industry: customer service, finance, engineering, and more.',
+    body: 'Learn about working in the Web3 industry: customer service, finance, engineering, and more.',
     img: '/assets/images/asset-079.jpg',
     alt: 'MAZAL mentor talking one-on-one with a member',
   },
@@ -35,10 +35,10 @@ export default function ThreeWays() {
         <Reveal as="div" className="rv center">
           <h2>
             <Words>
-              There are <span className="g">3 ways</span> to be profitable
+              There are <span className="g">3 ways</span> to build crypto skills
             </Words>
           </h2>
-          <p className="sub">Do you know which ones are highly paid?</p>
+          <p className="sub">Do you know where to start?</p>
         </Reveal>
 
         <div className="up-ways">

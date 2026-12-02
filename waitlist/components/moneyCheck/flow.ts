@@ -19,7 +19,7 @@ export type Step =
   | { phase: 'intro' }
   | { phase: 'question'; index: number }
   | { phase: 'gate' }
-  | { phase: 'result'; result: MoneyResult; emailed: boolean };
+  | { phase: 'result'; result: MoneyResult; confirmationSent: boolean };
 
 export type FlowState = {
   step: Step;
@@ -35,7 +35,7 @@ export type FlowAction =
   | { type: 'start'; at: number }
   | { type: 'answer'; index: number; letter: Letter; at: number }
   | { type: 'back'; at: number }
-  | { type: 'succeed'; result: MoneyResult; emailed: boolean; at: number }
+  | { type: 'succeed'; result: MoneyResult; confirmationSent: boolean; at: number }
   | { type: 'restart'; at: number };
 
 const emptyAnswers = (): FlowState['answers'] => QUESTIONS.map(() => undefined);
@@ -87,8 +87,8 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return back(state, action.at);
     case 'succeed': {
       if (state.step.phase !== 'gate') return state;
-      const { result, emailed, at } = action;
-      return goTo(state, { phase: 'result', result, emailed }, at);
+      const { result, confirmationSent, at } = action;
+      return goTo(state, { phase: 'result', result, confirmationSent }, at);
     }
     case 'restart':
       if (state.step.phase !== 'result') return state;

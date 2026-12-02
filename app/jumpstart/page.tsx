@@ -134,14 +134,13 @@ export default function JumpstartPage() {
         <h2 className="jp-serif jp-h2">What&rsquo;s inside MAZAL</h2>
         <div className="jp-value-group">
           <div className="jp-value-head">
-            <span className="jp-value-title">Free, forever</span>
-            <span className="jp-value-note">no deposit required</span>
+            <span className="jp-value-title">Free</span>
+            <span className="jp-value-note">joining needs no deposit</span>
           </div>
           <div className="jp-pill-row">
             <span className="jp-pill">Daily market analysis</span>
-            <span className="jp-pill">Live trading sessions</span>
             <span className="jp-pill">8-part workshop</span>
-            <span className="jp-pill">Discord &amp; mentorship</span>
+            <span className="jp-pill">Discord community</span>
             <span className="jp-pill">Events &amp; meetups</span>
             <span className="jp-pill">Partner perks</span>
           </div>
@@ -155,7 +154,8 @@ export default function JumpstartPage() {
             <span className="jp-pill jp-pill-x">Elite trader access</span>
             <span className="jp-pill jp-pill-x">Trade setups &amp; alerts*</span>
             <span className="jp-pill jp-pill-x">Jobs &amp; referrals</span>
-            <span className="jp-pill jp-pill-x">1-on-1 tips</span>
+            <span className="jp-pill jp-pill-x">Live trading sessions</span>
+            <span className="jp-pill jp-pill-x">Mentorship &amp; 1-on-1 tips</span>
             <span className="jp-pill jp-pill-x">Priority support</span>
             <span className="jp-pill jp-pill-x">Early access</span>
             <span className="jp-pill jp-pill-x">Elite badge</span>
@@ -172,7 +172,7 @@ export default function JumpstartPage() {
           <div className="jp-step">
             <span className="jp-serif jp-step-num">01</span>
             <span className="jp-step-text">
-              Deposit $50 USD, code <strong>LBANKSEA</strong>
+              Deposit $50 USD, code <strong>JOINMAZAL</strong>
             </span>
           </div>
           <div className="jp-step">
@@ -191,7 +191,7 @@ export default function JumpstartPage() {
         <div className="jp-guarantee">
           <p className="jp-serif jp-guarantee-title">We never touch your $50.</p>
           <p className="jp-guarantee-body">
-            It stays in your own LBank account the whole time. The workshop itself is 100% free; the
+            It stays in your own BingX account the whole time. There is no fee for the workshop itself; the
             deposit only unlocks Mazal Exclusive.
           </p>
         </div>
@@ -248,7 +248,7 @@ export default function JumpstartPage() {
           <div className="jp-faq-item">
             <div className="jp-faq-q">Why the $50 deposit?</div>
             <div className="jp-faq-a">
-              It&rsquo;s a deposit into your own LBank account, not a fee, and it unlocks Mazal Exclusive
+              It&rsquo;s a deposit into your own BingX account, not a fee, and it unlocks Mazal Exclusive
               perks.
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function JumpstartPage() {
         <p className="jp-footer-disclaimer">
           Trading cryptocurrencies and other financial instruments involves substantial risk and may
           result in the loss of your entire capital. The $50 USD deposit referenced on this page stays in
-          your own LBank account at all times. MAZAL never collects, holds, or has access to your funds.
+          your own BingX account at all times. MAZAL never collects, holds, or has access to your funds.
           Content shared in this workshop is for educational purposes only and does not constitute
           financial, investment, or trading advice. Past performance does not guarantee future results.
           Always do your own research and consult a licensed financial advisor before making investment

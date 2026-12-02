@@ -47,7 +47,9 @@ export default function CheckFlow() {
           onEdit={onEdit}
           onBack={onBack}
           makeRequest={(company) => buildRequest(state, company)}
-          onSuccess={(result, emailed) => dispatch({ type: 'succeed', result, emailed, at: performance.now() })}
+          onSuccess={(result, confirmationSent) =>
+            dispatch({ type: 'succeed', result, confirmationSent, at: performance.now() })
+          }
         />
       );
     case 'result':
@@ -55,7 +57,7 @@ export default function CheckFlow() {
         <ResultView
           firstName={fields.firstName}
           result={step.result}
-          emailed={step.emailed}
+          confirmationSent={step.confirmationSent}
           headingRef={headingRef}
           onRestart={(at) => dispatch({ type: 'restart', at })}
         />
