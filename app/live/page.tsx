@@ -41,7 +41,7 @@ export default function LivePage() {
 
           <div className="wrap">
             <div className="wkeymsg">
-              There is no fee for the workshop. The $50 deposit is for inner circle access, and it
+              There is no fee for the workshop. The $50 deposit is for desk access, and it
               stays in your own BingX account.
             </div>
           </div>

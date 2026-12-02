@@ -147,7 +147,7 @@ export default function JumpstartPage() {
         </div>
         <div className="jp-value-group">
           <div className="jp-value-head">
-            <span className="jp-value-title">Inner circle access</span>
+            <span className="jp-value-title">Desk access</span>
             <span className="jp-value-note">needs your $50 deposit</span>
           </div>
           <div className="jp-pill-row">
@@ -171,17 +171,17 @@ export default function JumpstartPage() {
         <div className="jp-steps">
           <div className="jp-step">
             <span className="jp-serif jp-step-num">01</span>
-            <span className="jp-step-text">
-              Deposit $50 USD, code <strong>JOINMAZAL</strong>
-            </span>
+            <span className="jp-step-text">Fill up the form below. The workshop is free</span>
           </div>
           <div className="jp-step">
             <span className="jp-serif jp-step-num">02</span>
-            <span className="jp-step-text">Fill up the form below</span>
+            <span className="jp-step-text">Get your workshop slot confirmed</span>
           </div>
           <div className="jp-step">
             <span className="jp-serif jp-step-num">03</span>
-            <span className="jp-step-text">Get your workshop slot confirmed</span>
+            <span className="jp-step-text">
+              For desk access, deposit $50 USD with code <strong>JOINMAZAL</strong> and add your proof
+            </span>
           </div>
         </div>
       </Reveal>
@@ -192,7 +192,7 @@ export default function JumpstartPage() {
           <p className="jp-serif jp-guarantee-title">We never touch your $50.</p>
           <p className="jp-guarantee-body">
             It stays in your own BingX account the whole time. There is no fee for the workshop itself; the
-            deposit is for inner circle access.
+            deposit is for desk access.
           </p>
         </div>
       </Reveal>
@@ -242,13 +242,13 @@ export default function JumpstartPage() {
           <div className="jp-faq-item">
             <div className="jp-faq-q">Is it really free?</div>
             <div className="jp-faq-a">
-              There is no fee for the community or the workshop. The $50 deposit is for inner circle access, and you need it to claim a seat.
+              There is no fee for the community or the workshop. The $50 deposit is only for desk access. You do not need it to claim a workshop seat.
             </div>
           </div>
           <div className="jp-faq-item">
             <div className="jp-faq-q">Why the $50 deposit?</div>
             <div className="jp-faq-a">
-              It&rsquo;s a deposit into your own BingX account, not a fee, and it gives you inner circle
+              It&rsquo;s a deposit into your own BingX account, not a fee, and it gives you desk
               access.
             </div>
           </div>

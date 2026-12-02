@@ -57,17 +57,18 @@ export async function POST(req: NextRequest) {
     errors.workshopType = 'Unknown workshop type.';
   }
   if (!fullName) errors.fullName = 'Full name is required.';
-  if (!bingxUid) {
-    errors.bingxUid = 'BingX UID is required.';
-  } else if (!/^[0-9]+$/.test(bingxUid)) {
+  // The workshop is free: the deposit proof and BingX UID are only for desk access,
+  // so both are optional. A proof needs a UID so the team can match it to the account.
+  const hasProof = proof instanceof File && proof.size > 0;
+  if (bingxUid && !/^[0-9]+$/.test(bingxUid)) {
     errors.bingxUid = 'BingX UID must contain numbers only.';
+  } else if (hasProof && !bingxUid) {
+    errors.bingxUid = 'BingX UID is required with a deposit proof.';
   }
   if (!message) errors.message = 'A message is required.';
 
   let proofFile: File | null = null;
-  if (!(proof instanceof File) || proof.size === 0) {
-    errors.proof = 'Proof of deposit is required.';
-  } else {
+  if (proof instanceof File && hasProof) {
     if (!ALLOWED_TYPES.includes(proof.type)) {
       errors.proof = 'Only JPG or PNG images are accepted.';
     } else if (proof.size > MAX_FILE_BYTES) {
@@ -93,34 +94,33 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.RESEND_API_KEY;
   let emailSent = false;
 
-  if (apiKey && proofFile) {
+  if (apiKey) {
     try {
       const resend = new Resend(apiKey);
-      const proofBuffer = Buffer.from(await proofFile.arrayBuffer());
+      const attachments = proofFile
+        ? [{ filename: proofFile.name || 'deposit-proof.jpg', content: Buffer.from(await proofFile.arrayBuffer()) }]
+        : [];
+      const innerCircle = proofFile ? 'Desk access request, deposit proof attached' : 'Workshop only, no deposit proof';
       const workshopLabel = WORKSHOP_LABELS[workshopType] || workshopType;
 
       const html = `
         <div style="font-family:Arial,sans-serif;color:#0b0f1a;font-size:15px;line-height:1.6">
           <h2 style="margin:0 0 16px">New workshop sign-up - ${escapeHtml(workshopLabel)}</h2>
           <p style="margin:4px 0"><strong>Name:</strong> ${escapeHtml(fullName)}</p>
-          <p style="margin:4px 0"><strong>BingX UID:</strong> ${escapeHtml(bingxUid)}</p>
+          <p style="margin:4px 0"><strong>Access:</strong> ${innerCircle}</p>
+          <p style="margin:4px 0"><strong>BingX UID:</strong> ${bingxUid ? escapeHtml(bingxUid) : 'not given'}</p>
           <p style="margin:12px 0 4px"><strong>Message:</strong></p>
           <p style="margin:0 0 12px;white-space:pre-wrap">${escapeHtml(message)}</p>
-          <p style="margin:16px 0 0;color:#5a6b82;font-size:13px">Deposit proof screenshot attached. Received ${new Date().toISOString()}.</p>
+          <p style="margin:16px 0 0;color:#5a6b82;font-size:13px">Received ${new Date().toISOString()}.</p>
         </div>
       `;
 
       const { error } = await resend.emails.send({
         from: process.env.RESEND_FROM || 'onboarding@resend.dev',
         to: NOTIFY_EMAIL,
-        subject: `New workshop sign-up - ${workshopLabel} - ${fullName}`,
+        subject: `New workshop sign-up - ${workshopLabel} - ${fullName}${proofFile ? ' - desk access' : ''}`,
         html,
-        attachments: [
-          {
-            filename: proofFile.name || 'deposit-proof.jpg',
-            content: proofBuffer,
-          },
-        ],
+        attachments,
       });
       if (error) {
         console.error('[workshop-signup] Resend API returned an error', error);

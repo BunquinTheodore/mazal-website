@@ -8,12 +8,12 @@ const items = [
   {
     question: 'Is it really free?',
     answer:
-      'There is no fee for the workshop itself. The $50 deposit is for inner circle access, and it stays in your own BingX account the entire time.',
+      'There is no fee for the workshop itself. The $50 deposit is for desk access, and it stays in your own BingX account the entire time.',
   },
   {
     question: 'Why the $50 deposit?',
     answer:
-      "It's not a fee. It is what gives you inner circle access, the part of MAZAL with analyst setups, live sessions and mentorship. The deposit goes straight into your own BingX account, not to us.",
+      "It's not a fee. It is what gives you desk access, the part of MAZAL with analyst setups, live sessions and mentorship. The deposit goes straight into your own BingX account, not to us.",
   },
   {
     question: 'Where does my money go?',

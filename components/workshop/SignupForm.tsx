@@ -45,15 +45,16 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
     const proof = formData.get('proof') as File | null;
 
     if (!name) nextErrors.fullName = 'Full name is required.';
-    if (!uid) {
-      nextErrors.bingxUid = 'BingX UID is required.';
-    } else if (!/^[0-9]+$/.test(uid)) {
+    // The workshop is free. The deposit proof and BingX UID only matter for desk access,
+    // so both are optional, but a proof needs a UID so the team can match it to the account.
+    const hasProof = !!proof && proof.size > 0;
+    if (uid && !/^[0-9]+$/.test(uid)) {
       nextErrors.bingxUid = 'BingX UID must contain numbers only.';
+    } else if (hasProof && !uid) {
+      nextErrors.bingxUid = 'Add your BingX UID so we can match your deposit.';
     }
     if (!message) nextErrors.message = 'Tell us why you want to learn trading.';
-    if (!proof || proof.size === 0) {
-      nextErrors.proof = 'Proof of your $50 USD deposit is required.';
-    } else {
+    if (hasProof && proof) {
       if (!ALLOWED_TYPES.includes(proof.type)) {
         nextErrors.proof = 'Only JPG or PNG images are accepted.';
       } else if (proof.size > MAX_FILE_BYTES) {
@@ -124,9 +125,9 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
         </div>
 
         <div className="field">
-          <label htmlFor="proof">Proof of $50 USD deposit <span className="req">*</span></label>
-          <input type="file" id="proof" name="proof" accept="image/jpeg,image/png" required />
-          <span className="hint">JPG or PNG, max 10MB. Screenshot of your BingX deposit confirmation.</span>
+          <label htmlFor="proof">Proof of $50 USD deposit (optional)</label>
+          <input type="file" id="proof" name="proof" accept="image/jpeg,image/png" />
+          <span className="hint">Only needed for desk access. The workshop is free. JPG or PNG, max 10MB. Screenshot of your BingX deposit confirmation.</span>
           {errors.proof && (
             <span className="err">
               <ErrorIcon /> {errors.proof}
@@ -135,12 +136,11 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
         </div>
 
         <div className="field">
-          <label htmlFor="bingxUid">BingX UID <span className="req">*</span></label>
+          <label htmlFor="bingxUid">BingX UID (optional)</label>
           <input
             type="text"
             id="bingxUid"
             name="bingxUid"
-            required
             inputMode="numeric"
             pattern="[0-9]*"
             placeholder="Numbers only"
