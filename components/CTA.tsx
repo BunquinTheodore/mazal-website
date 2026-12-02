@@ -1,6 +1,6 @@
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
-import { CHECK_HREF, DISCORD_URL } from '@/components/funnel/links';
+import { checkHref, DISCORD_URL } from '@/components/funnel/links';
 
 export default function CTA() {
   return (
@@ -14,7 +14,7 @@ export default function CTA() {
             <span>Joining, lessons, workshops and events are free. Analyst setups and mentorship need a funded account.</span>
           </div>
           <div className="ctabtns">
-            <a className="btn" href={CHECK_HREF}>Take the Money Check</a>
+            <a className="btn" href={checkHref('home-cta')}>Take the Money Check</a>
             <a className="btn ghost" href={DISCORD_URL} target="_blank" rel="noopener">Join the Discord</a>
           </div>
         </div>

@@ -120,10 +120,10 @@ describe('money check actions', () => {
   it('creates the sheet with a header row, then appends the lead', () => {
     expect(call(lead)).toEqual({ ok: true, duplicate: false, status: 'subscribed', recentlyEmailed: false });
     const [header, row] = sheets['Money Check'].rows;
-    expect(header).toHaveLength(23);
-    expect(header.at(-1)).toBe('Confirmed');
+    expect(header).toHaveLength(24);
+    expect(header.slice(-2)).toEqual(['Confirmed', 'Source']);
     expect(header.slice(1, 5)).toEqual(['First name', 'Email', 'Currency', 'Result']);
-    expect(row.slice(1)).toEqual(['Ana', 'ana@example.com', 'USD', 'income', ...ANSWERS, 'pending', 'subscribed', 'no']);
+    expect(row.slice(1)).toEqual(['Ana', 'ana@example.com', 'USD', 'income', ...ANSWERS, 'pending', 'subscribed', 'no', 'direct']);
     expect(String(row[0])).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
@@ -134,7 +134,7 @@ describe('money check actions', () => {
     expect(again).toEqual({ ok: true, duplicate: true, status: 'subscribed', recentlyEmailed: false });
     const rows = sheets['Money Check'].rows;
     expect(rows).toHaveLength(2);
-    expect(rows[1].slice(1)).toEqual(['Anna', 'ana@example.com', 'PHP', 'invest', ...ANSWERS.map(() => 'D'), 'pending', 'subscribed', 'no']);
+    expect(rows[1].slice(1)).toEqual(['Anna', 'ana@example.com', 'PHP', 'invest', ...ANSWERS.map(() => 'D'), 'pending', 'subscribed', 'no', 'direct']);
     expect(rows[1][0]).not.toBe('2020-01-01T00:00:00.000Z');
   });
 
@@ -201,6 +201,7 @@ describe('checkConfirm', () => {
       firstName: 'Ana',
       result: 'income',
       answers: ANSWERS,
+      source: 'direct',
     });
     expect(confirmedCell()).toBe('yes');
     expect(confirm()).toMatchObject({ alreadyConfirmed: true });
@@ -253,6 +254,64 @@ describe('checkConfirm', () => {
     sheets['Money Check'] = fakeSheet([[...Array(22).fill('h')]]);
     call(lead);
     expect(sheets['Money Check'].rows[0][22]).toBe('Confirmed');
+    expect(sheets['Money Check'].rows[0][23]).toBe('Source');
+  });
+
+  it('stores a clean source tag, and direct for a bad or missing one', () => {
+    call({ ...lead, source: 'Home-Hero' });
+    call({ ...lead, email: 'b@example.com', source: '=cmd|x' });
+    call({ ...lead, email: 'c@example.com' });
+    expect(sheets['Money Check'].rows.slice(1).map((r) => r[23])).toEqual(['home-hero', 'direct', 'direct']);
+  });
+
+  it('keeps a real tag on a retake with none, and replaces it with another real tag', () => {
+    call({ ...lead, source: 'nav' });
+    call(lead);
+    expect(sheets['Money Check'].rows[1][23]).toBe('nav');
+    call({ ...lead, source: 'home-cta' });
+    expect(sheets['Money Check'].rows[1][23]).toBe('home-cta');
+    expect(sheets['Money Check'].rows).toHaveLength(2);
+  });
+
+  it('answers the stored source on confirm', () => {
+    call({ ...lead, source: 'home-path' });
+    expect(confirm()).toMatchObject({ source: 'home-path' });
+  });
+});
+
+describe('funnel action', () => {
+  const funnelRows = () => sheets.Funnel.rows;
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  it('creates the sheet with a header and counts per date, source and event', () => {
+    expect(call({ action: 'funnel', event: 'start', source: 'nav' })).toEqual({ ok: true });
+    call({ action: 'funnel', event: 'start', source: 'nav' });
+    call({ action: 'funnel', event: 'gate', source: 'nav' });
+    call({ action: 'funnel', event: 'start', source: 'Bad Tag' });
+    expect(funnelRows()).toEqual([
+      ['Date (UTC)', 'Source', 'Event', 'Count'],
+      [today(), 'nav', 'start', 2],
+      [today(), 'nav', 'gate', 1],
+      [today(), 'direct', 'start', 1],
+    ]);
+  });
+
+  it('needs no email, but needs the secret, checked before the lock', () => {
+    const before = lockWaits;
+    expect(call({ action: 'funnel', event: 'start', source: 'nav', secret: 'x' })).toEqual({ ok: false, error: 'forbidden' });
+    expect(lockWaits).toBe(before);
+    expect(sheets.Funnel).toBeUndefined();
+  });
+
+  it('rejects an unknown event without touching the sheet', () => {
+    expect(call({ action: 'funnel', event: '=1+1', source: 'nav' })).toEqual({ ok: false, error: 'unknown event' });
+    expect(sheets.Funnel).toBeUndefined();
+  });
+
+  it('writes the date as text and never a formula, even for odd input', () => {
+    call({ action: 'funnel', event: 'result', source: '=HYPERLINK("x")' });
+    expect(sheets.Funnel.raw.map((r) => String(r[0]))).toContain("'" + today());
+    expect(sheets.Funnel.raw.flat().filter((v) => typeof v === 'string' && /^[=+\-@]/.test(v))).toEqual([]);
   });
 });
 

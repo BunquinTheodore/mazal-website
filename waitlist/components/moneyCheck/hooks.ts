@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { readSourceTag } from './funnelEvents';
 
 /** Moves focus to the new heading on every screen change, but not on first load. */
 export function useStepFocus(key: string) {
@@ -28,4 +29,13 @@ export function useLeaveWarning(active: boolean) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [active]);
+}
+
+/** The page's ?src= tag, read on the client after load and held in memory only. */
+export function useSourceTag() {
+  const tag = useRef<string | null>(null);
+  useEffect(() => {
+    tag.current = readSourceTag(window.location.search);
+  }, []);
+  return tag;
 }

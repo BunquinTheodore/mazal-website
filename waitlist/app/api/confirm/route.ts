@@ -5,8 +5,10 @@
  * may include the address, the token or the body.
  */
 import { verifyConfirmToken } from '@/lib/confirmToken';
+import { countFunnel } from '@/lib/funnel';
 import type { ConfirmOutcome, ConfirmResponse } from '@/lib/moneyCheck/api';
 import { checkConfirmEmail, checkConfirmIp } from '@/lib/moneyCheck/limits';
+import { sanitizeSource } from '@/lib/moneyCheck/source';
 import { buildEmailResult, type ResultKind } from '@/lib/moneyCheck/score';
 import { sendResultEmail } from '@/lib/moneyCheck/sendResult';
 import { parseAnswers } from '@/lib/moneyCheck/validation';
@@ -95,7 +97,10 @@ export async function POST(req: Request) {
   if (reply.status === 'unsubscribed') return done('unsubscribed');
   if (reply.alreadyConfirmed === true) return done('already');
 
-  if (await sendResult(email, reply)) return done('sent');
+  if (await sendResult(email, reply)) {
+    await countFunnel('confirmed', sanitizeSource(reply.source));
+    return done('sent');
+  }
   await undoConfirmed(email);
   return fail(NOT_SENT, 502);
 }

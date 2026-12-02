@@ -4,6 +4,7 @@ import type { MoneyResult } from './score';
 
 export const CHECK_API_PATH = '/api/check';
 export const CONFIRM_API_PATH = '/api/confirm';
+export const EVENT_API_PATH = '/api/event';
 
 export type CheckRequest = {
   firstName: string;
@@ -14,6 +15,8 @@ export type CheckRequest = {
   answers: Letter[];
   /** Honeypot. Must stay empty. */
   company: string;
+  /** Where the visitor came from (the ?src= tag of the page). Optional, and cleaned up by the server. */
+  src?: string;
 };
 
 /** confirmationSent is true when a confirmation email went out, or one was sent in the last 30 minutes. */

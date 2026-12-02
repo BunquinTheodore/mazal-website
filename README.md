@@ -24,7 +24,7 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 | `/workshop` | `app/workshop/page.tsx` | Facebook-ad landing page for the free beginner trading workshop; full funnel: hero → key message → who it's for → what you'll learn → photo gallery → how it works → perks → sign-up form → FAQ → repeat CTA → risk disclaimer; sticky mobile "Join Now" bar. |
 | `/live` | `app/live/page.tsx` | Shorter landing page for the weekly Saturday live trading session; same funnel pattern minus "who it's for," "how it works," and "perks," plus a schedule block. |
 | `/api/workshop-signup` | `app/api/workshop-signup/route.ts` | `POST` handler for both sign-up forms — server-side validation + honeypot spam check, logs metadata, does not persist data (placeholder, see Stack). |
-| `/check`, `/api/check` | `next.config.mjs` rewrites | The Money Check quiz. It is built in `waitlist/` and served under this domain (assets come through `/early-assets`). Set `CHECK_ORIGIN` at build time for a deploy; development uses `http://localhost:3008`. Run both apps with `npm run dev`: this one on port 3001 (`npm run dev -- -p 3001`) and `waitlist/` on 3008. |
+| `/check`, `/api/check`, `/api/event` | `next.config.mjs` rewrites | The Money Check quiz. It is built in `waitlist/` and served under this domain (assets come through `/early-assets`). Set `CHECK_ORIGIN` at build time for a deploy; development uses `http://localhost:3008`. Run both apps with `npm run dev`: this one on port 3001 (`npm run dev -- -p 3001`) and `waitlist/` on 3008. |
 
 `app/layout.tsx` is the root layout (sets default `<title>`/`<meta description>`, renders the animated background orbs). `/gn-club`, `/workshop`, `/live` each override `metadata` in their own `page.tsx`.
 
@@ -100,14 +100,14 @@ Every call-to-action button/link on the site, by page. A CTA reused by a shared 
 | "Performance" | `/#performance` | Same as above |
 | "Partners" | `/#partners` | Same as above |
 | "How it works" | `/#access` | In-page anchor to the free and funded access section |
-| "Money Check" ("Check" on small screens) | `/check` | Plain link to the quiz app, served through the rewrite |
+| "Money Check" ("Check" on small screens) | `/check?src=nav` | Plain link to the quiz app, served through the rewrite, tagged `nav` for the funnel counts |
 
 ### Homepage (`/`)
 
 | Label | Section | Destination |
 |---|---|---|
 | "Join the Discord" | CTA section (`components/CTA.tsx`) | `https://discord.com/invite/joinmazal` (external, new tab) |
-| "Take the Money Check" | Hero (`components/Hero.tsx`), CTA section (`components/CTA.tsx`) and the first path card | `/check` (plain link to the quiz app) |
+| "Take the Money Check" | Hero (`components/Hero.tsx`), CTA section (`components/CTA.tsx`) and the first path card | `/check?src=home-hero`, `/check?src=home-cta` and `/check?src=home-path` (plain link to the quiz app, tagged so the funnel counts split by link) |
 | "Join the free Discord" | Hero and the "Working abroad" path card | `https://discord.com/invite/joinmazal` (external, new tab) |
 | "See how access works" | "Already trading" path card | `#access` (in-page anchor) |
 | "Discord" | Footer (`components/Footer.tsx`) | `https://discord.com/invite/joinmazal` (external, new tab) |

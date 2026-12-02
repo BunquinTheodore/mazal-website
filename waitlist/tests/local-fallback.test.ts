@@ -18,7 +18,7 @@ afterEach(() => env.cleanup());
 
 const add = (email: string) => callSheet({ action: 'add', email, source: 'test' });
 const checkAdd = (email: string, firstName = 'Ana') =>
-  callSheet({ action: 'checkUpsert', firstName, email, currency: 'USD', result: 'income', answers: ['A'] });
+  callSheet({ action: 'checkUpsert', firstName, email, currency: 'USD', result: 'income', answers: ['A'], source: 'direct' });
 
 describe('local sheet', () => {
   it('adds once and reports duplicates', async () => {
@@ -88,6 +88,7 @@ describe('local sheet', () => {
         firstName: 'Ana',
         result: 'income',
         answers: ['A'],
+        source: 'direct',
       });
       expect(await confirm('a@b.co')).toMatchObject({ alreadyConfirmed: true });
       expect((await readRows(env.dir, 'money-check.json')).map((r) => r.confirmed)).toEqual(['yes', 'no']);

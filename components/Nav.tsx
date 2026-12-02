@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { CHECK_HREF } from '@/components/funnel/links';
+import { checkHref } from '@/components/funnel/links';
 
 const NAV_LINKS = [
   { href: '/#about', label: 'About' },
@@ -57,7 +57,7 @@ export default function Nav() {
             </Link>
           ))}
         </div>
-        <a className="navbtn" href={CHECK_HREF}>
+        <a className="navbtn" href={checkHref('nav')}>
           <span className="navbtn-full">Money Check</span>
           <span className="navbtn-short">Check</span>
         </a>
@@ -92,7 +92,7 @@ export default function Nav() {
               {l.label}
             </Link>
           ))}
-          <a className="navbtn" href={CHECK_HREF} onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1}>
+          <a className="navbtn" href={checkHref('nav')} onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1}>
             Money Check
           </a>
         </div>

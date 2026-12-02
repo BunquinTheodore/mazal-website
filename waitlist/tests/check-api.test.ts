@@ -80,6 +80,7 @@ describe('POST /api/check with no secrets (local development)', () => {
       emailed: 'yes',
       status: 'subscribed',
       confirmed: 'no',
+      source: 'direct',
     });
 
     const outbox = (await dataFiles(env.dir)).filter(([name]) => name.startsWith('outbox/'));
@@ -124,6 +125,7 @@ describe('POST /api/check saving', () => {
       currency: 'USD',
       result: result.kind,
       answers: ANSWERS,
+      source: 'direct',
       secret: 'sheet-secret',
     });
     expect(JSON.parse(payloads[1])).toMatchObject({ action: 'checkMark', email: 'ana@example.com', emailed: true });
@@ -302,7 +304,7 @@ describe('POST /api/check repeat and unsubscribed addresses', () => {
   });
 
   it('sends nothing to an address that has unsubscribed, and keeps it unsubscribed', async () => {
-    await callSheet({ action: 'checkUpsert', firstName: 'Ana', email: good.email, currency: 'USD', result: 'income', answers: ['A'] });
+    await callSheet({ action: 'checkUpsert', firstName: 'Ana', email: good.email, currency: 'USD', result: 'income', answers: ['A'], source: 'direct' });
     await callSheet({ action: 'unsubscribe', email: good.email });
     const res = await post(good);
     expect(res.status).toBe(200);

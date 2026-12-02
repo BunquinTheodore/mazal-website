@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
-import { CHECK_HREF, DISCORD_URL } from '@/components/funnel/links';
+import { checkHref, DISCORD_URL } from '@/components/funnel/links';
 
 export default function Hero() {
   return (
@@ -11,7 +11,7 @@ export default function Hero() {
           <h1><Words>Is your money <span className="g">working,</span> or just sitting?</Words></h1>
           <p className="sub">Take the free Money Check. Fifteen questions, about three minutes, and you get your own numbers and one first step.</p>
           <div className="herobtns">
-            <a className="btn" href={CHECK_HREF}>Take the Money Check</a>
+            <a className="btn" href={checkHref('home-hero')}>Take the Money Check</a>
             <a className="btn dark" href={DISCORD_URL} target="_blank" rel="noopener">Join the free Discord</a>
           </div>
         </Reveal>

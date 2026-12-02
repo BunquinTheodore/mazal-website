@@ -9,13 +9,20 @@ export type Lead = {
   currency: string;
   result: ResultKind;
   answers: Letter[];
+  /** Which link the visitor came from, already sanitised. */
+  source: string;
 };
 
 /** Fields are copied one by one, never spread, so nothing else can slip into storage. */
-export const toLead = ({ firstName, email, currency, answers }: Submission, result: ResultKind): Lead => ({
+export const toLead = (
+  { firstName, email, currency, answers }: Submission,
+  result: ResultKind,
+  source: string,
+): Lead => ({
   firstName,
   email,
   currency,
   result,
   answers: [...answers],
+  source,
 });

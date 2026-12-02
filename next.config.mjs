@@ -32,6 +32,7 @@ const nextConfig = {
     return [
       { source: '/check', destination: `${origin}/check` },
       { source: '/api/check', destination: `${origin}/api/check` },
+      { source: '/api/event', destination: `${origin}/api/event` },
       { source: '/early-assets/:path*', destination: `${origin}/early-assets/:path*` },
       // The quiz page links its tab icons from the root, outside the asset prefix.
       // This site has no files at these two paths.

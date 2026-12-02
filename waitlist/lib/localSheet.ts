@@ -7,6 +7,7 @@ import type { SheetAction, SheetReply } from '@/lib/sheet';
 
 const WAITLIST_FILE = 'waitlist.json';
 const CHECK_FILE = 'money-check.json';
+const FUNNEL_FILE = 'funnel.json';
 
 type Status = 'subscribed' | 'unsubscribed';
 type Emailed = 'pending' | 'yes' | 'no';
@@ -14,9 +15,12 @@ type Confirmed = 'yes' | 'no';
 type Row = { date: string; email: string; emailed: Emailed; status: Status };
 type WaitlistRow = Row & { source: string };
 /** Rows saved before the confirm flow have no `confirmed`, which counts as 'no'. */
-type CheckRow = Row & { firstName: string; currency: string; result: string; answers: string[]; confirmed?: Confirmed };
+type CheckRow = Row & { firstName: string; currency: string; result: string; answers: string[]; confirmed?: Confirmed; source?: string };
+/** One counter per UTC date, source and event. No person is ever identified here. */
+type FunnelRow = { date: string; source: string; event: string; count: number };
 
 type State = { waitlist: WaitlistRow[]; checks: CheckRow[] };
+const DIRECT = 'direct';
 type Change = { state: State; reply: SheetReply };
 
 /** A confirmation email sent this recently is not sent again. Mirrors CONFIRMATION_WINDOW_MS in apps-script/Code.gs. */
@@ -53,6 +57,8 @@ const wasEmailedRecently = (row: CheckRow, now: number): boolean =>
 function upsertCheck(state: State, payload: Extract<SheetAction, { action: 'checkUpsert' }>, date: string): Change {
   const { checks } = state;
   const { firstName, email, currency, result, answers } = payload;
+  // A retake without a real tag keeps the tag the row already has.
+  const source = payload.source !== DIRECT ? payload.source : (checks[checks.map((r) => r.email).lastIndexOf(email)]?.source ?? DIRECT);
   const index = checks.map((row) => row.email).lastIndexOf(email);
   const existing = index >= 0 ? checks[index] : undefined;
   const recentlyEmailed = existing ? wasEmailedRecently(existing, Date.parse(date)) : false;
@@ -67,6 +73,7 @@ function upsertCheck(state: State, payload: Extract<SheetAction, { action: 'chec
     emailed: recentlyEmailed ? 'yes' : 'pending',
     status,
     confirmed: 'no',
+    source,
   };
   const next = existing ? checks.map((old, i) => (i === index ? row : old)) : [...checks, row];
   return {
@@ -96,6 +103,7 @@ function confirmCheck(state: State, payload: Extract<SheetAction, { action: 'che
       firstName: row.firstName,
       result: row.result,
       answers: [...row.answers],
+      source: row.source ?? DIRECT,
     },
   };
 }
@@ -103,6 +111,7 @@ function confirmCheck(state: State, payload: Extract<SheetAction, { action: 'che
 /** Pure: returns the next state, reusing the old list when it did not change. */
 function apply(state: State, payload: SheetAction, date: string): Change {
   const { waitlist, checks } = state;
+  if (payload.action === 'funnel') return { state, reply: { ok: true } };
   const email = payload.email;
   switch (payload.action) {
     case 'add': {
@@ -130,8 +139,21 @@ function apply(state: State, payload: SheetAction, date: string): Change {
   }
 }
 
+/** Adds one to the counter for the date, source and event, or starts it at one. */
+export const bumpFunnel = (rows: FunnelRow[], date: string, source: string, event: string): FunnelRow[] =>
+  rows.some((row) => row.date === date && row.source === source && row.event === event)
+    ? rows.map((row) => (row.date === date && row.source === source && row.event === event ? { ...row, count: row.count + 1 } : row))
+    : [...rows, { date, source, event, count: 1 }];
+
+async function countLocal(payload: Extract<SheetAction, { action: 'funnel' }>, now: string): Promise<SheetReply> {
+  const rows = await readRows<FunnelRow>(FUNNEL_FILE);
+  await writeRows(FUNNEL_FILE, bumpFunnel(rows, now.slice(0, 10), payload.source, payload.event));
+  return { ok: true };
+}
+
 export function callLocalSheet(payload: SheetAction): Promise<SheetReply> {
   return withLocalLock(async () => {
+    if (payload.action === 'funnel') return countLocal(payload, new Date().toISOString());
     const before: State = {
       waitlist: await readRows<WaitlistRow>(WAITLIST_FILE),
       checks: await readRows<CheckRow>(CHECK_FILE),

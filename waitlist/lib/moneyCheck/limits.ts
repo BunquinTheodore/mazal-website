@@ -19,6 +19,10 @@ export const PER_EMAIL_CONFIRM = 5;
 export const confirmIpLimiter = createRateLimiter(PER_IP_CONFIRM, WINDOW_MS);
 export const confirmEmailLimiter = createRateLimiter(PER_EMAIL_CONFIRM, WINDOW_MS);
 
+/** Funnel beacons: two per quiz, so this only stops a script from flooding the counters. */
+export const PER_IP_EVENT = 300;
+export const eventIpLimiter = createRateLimiter(PER_IP_EVENT, WINDOW_MS);
+
 const GMAIL_DOMAINS = new Set(['gmail.com', 'googlemail.com']);
 
 /**

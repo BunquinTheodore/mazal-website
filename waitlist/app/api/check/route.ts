@@ -4,11 +4,13 @@
  * or the result. The result is not emailed from here: a typed address only gets one short
  * confirmation email, and the result is mailed when the owner of the address confirms (/api/confirm).
  */
+import { countFunnel } from '@/lib/funnel';
 import type { CheckResponse } from '@/lib/moneyCheck/api';
 import { toLead, type Lead } from '@/lib/moneyCheck/lead';
 import { checkLimits } from '@/lib/moneyCheck/limits';
-import { buildResult } from '@/lib/moneyCheck/score';
+import { buildResult, type MoneyResult } from '@/lib/moneyCheck/score';
 import { sendConfirmationEmail } from '@/lib/moneyCheck/sendConfirmation';
+import { sanitizeSource } from '@/lib/moneyCheck/source';
 import { validateSubmission } from '@/lib/moneyCheck/validation';
 import { clientIp } from '@/lib/rateLimit';
 import { readJsonObject } from '@/lib/requestBody';
@@ -71,12 +73,20 @@ export async function POST(req: Request) {
   if (!limit.allowed) return fail(TOO_MANY, 429, { 'Retry-After': String(limit.retryAfterSec) });
 
   const result = buildResult({ answers, monthlyIncome, currency });
-  const saved = await saveLead(toLead(parsed.data, result.kind));
+  const source = sanitizeSource(body.data.src);
+  const saved = await saveLead(toLead(parsed.data, result.kind, source));
   if (!saved.ok) return saved.response;
 
+  // Counted once per successful request, alongside the email step, and never able to fail it.
+  const response = await respond(email, result, saved.reply);
+  await countFunnel('result', source);
+  return response;
+}
+
+async function respond(email: string, result: MoneyResult, reply: SheetReply): Promise<Response> {
   // Only an address known to be subscribed is mailed, and a confirmation sent within the window is not sent again.
-  if (saved.reply.status !== 'subscribed') return json({ ok: true, result, confirmationSent: false });
-  if (saved.reply.recentlyEmailed === true) return json({ ok: true, result, confirmationSent: true });
+  if (reply.status !== 'subscribed') return json({ ok: true, result, confirmationSent: false });
+  if (reply.recentlyEmailed === true) return json({ ok: true, result, confirmationSent: true });
 
   const confirmationSent = await sendConfirmationEmail(email);
   await markEmailed(email, confirmationSent);

@@ -5,6 +5,7 @@
  * Only when NODE_ENV is 'development' and neither variable is set do records go to .data/ instead.
  */
 import { isDevelopment } from '@/lib/env';
+import type { FunnelEvent } from '@/lib/funnel';
 import { callLocalSheet } from '@/lib/localSheet';
 import type { Lead } from '@/lib/moneyCheck/lead';
 
@@ -14,7 +15,8 @@ export type SheetAction =
   | ({ action: 'checkUpsert' } & Lead)
   | { action: 'checkMark'; email: string; emailed: boolean }
   | { action: 'checkConfirm'; email: string; confirmed: boolean }
-  | { action: 'unsubscribe'; email: string };
+  | { action: 'unsubscribe'; email: string }
+  | { action: 'funnel'; event: FunnelEvent; source: string };
 
 export type SheetStatus = 'subscribed' | 'unsubscribed';
 
@@ -32,6 +34,8 @@ export type SheetReply = {
   firstName?: string;
   result?: string;
   answers?: string[];
+  /** checkConfirm: the source tag stored on the lead. */
+  source?: string;
 };
 
 export class SheetNotConfiguredError extends Error {}

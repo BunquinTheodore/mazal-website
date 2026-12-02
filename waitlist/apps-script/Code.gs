@@ -14,21 +14,31 @@
  * "Waitlist" columns: A signed up (UTC), B email, C source, D welcome email sent, E status.
  * "Money Check" columns (created on first use): A date (UTC), B first name, C email,
  * D currency, E result, F to T answers 1 to 15, U confirmation email sent, V status, W confirmed
- * (yes or no, a missing value counts as no). One row per address.
+ * (yes or no, a missing value counts as no), X source (which link brought the visitor: a short tag
+ * like home-hero, or direct). One row per address. A retake with a real tag replaces the stored one,
+ * a retake with no tag keeps it. Columns W and X get their header automatically on an older sheet.
  * Income is never sent to this script and has no column.
+ * "Funnel" columns (created on first use): A date (UTC, YYYY-MM-DD, kept as text), B source,
+ * C event (start, gate, result or confirmed), D count. One row per date, source and event, anonymous:
+ * no address, income or person id is ever stored there.
  *
- * Actions: add, mark, checkUpsert, checkMark, checkConfirm, unsubscribe. checkConfirm is new with the
- * "show the result, email only on confirm" flow: redeploy as a new version after pasting this file.
+ * Actions: add, mark, checkUpsert, checkMark, checkConfirm, unsubscribe, funnel. funnel adds one to a
+ * counter and needs no email. Redeploy as a new version after pasting this file.
  */
 var SHEET_NAME = 'Waitlist';
 var CHECK_SHEET_NAME = 'Money Check';
+var FUNNEL_SHEET_NAME = 'Funnel';
+var FUNNEL_EVENTS = ['start', 'gate', 'result', 'confirmed'];
+var DIRECT_SOURCE = 'direct';
+/** Same rule as sanitizeSource in lib/moneyCheck/source.ts. */
+var SOURCE_PATTERN = /^[a-z0-9][a-z0-9_-]{0,29}$/;
 var QUESTION_COUNT = 15;
 /** A confirmation email sent this recently is not sent again. Mirrors CONFIRMATION_WINDOW_MS in lib/localSheet.ts. */
 var CONFIRMATION_WINDOW_MS = 30 * 60 * 1000;
 var GENERIC_ERROR = { ok: false, error: 'error' };
 
 var WAITLIST_COLUMNS = { email: 2, emailed: 4, status: 5 };
-var CHECK_COLUMNS = { email: 3, emailed: 6 + QUESTION_COUNT, status: 7 + QUESTION_COUNT, confirmed: 8 + QUESTION_COUNT };
+var CHECK_COLUMNS = { email: 3, emailed: 6 + QUESTION_COUNT, status: 7 + QUESTION_COUNT, confirmed: 8 + QUESTION_COUNT, source: 9 + QUESTION_COUNT };
 
 function doPost(e) {
   // Parse and check the secret before taking the lock, so a bad caller can never queue up behind real ones.
@@ -65,6 +75,8 @@ function doPost(e) {
 }
 
 function handle(data) {
+  // The funnel counter is anonymous and has no address, so it is handled before the address check.
+  if (data && data.action === 'funnel') return countFunnel(SpreadsheetApp.getActive(), data);
   var email = String(data.email || '').trim().toLowerCase();
   if (!email) return { ok: false, error: 'email required' };
 
@@ -113,17 +125,29 @@ function upsertCheck(book, email, data) {
   var status = hasUnsubscribed(book, email) ? 'unsubscribed' : 'subscribed';
   var sheet = checkSheet(book);
   var rows = findRows(sheet, CHECK_COLUMNS.email, email);
-  var existing = rows.length ? sheet.getRange(rows[rows.length - 1], 1, 1, CHECK_COLUMNS.status).getValues()[0] : null;
+  var existing = rows.length ? sheet.getRange(rows[rows.length - 1], 1, 1, CHECK_COLUMNS.source).getValues()[0] : null;
   var recentlyEmailed = existing !== null && wasEmailedRecently(existing);
 
   var answers = data.answers || [];
   var row = [new Date().toISOString(), safeCell(data.firstName), safeCell(email), safeCell(data.currency), safeCell(data.result)];
   for (var i = 0; i < QUESTION_COUNT; i++) row.push(safeCell(answers[i]));
-  row.push(recentlyEmailed ? 'yes' : 'pending', status, 'no');
+  row.push(recentlyEmailed ? 'yes' : 'pending', status, 'no', chooseSource(data.source, existing));
 
   if (existing) sheet.getRange(rows[rows.length - 1], 1, 1, row.length).setValues([row]);
   else sheet.appendRow(row);
   return { ok: true, duplicate: existing !== null, status: status, recentlyEmailed: recentlyEmailed };
+}
+
+/** A real tag from this request wins. Otherwise the tag already stored for the address stays. */
+function chooseSource(given, existing) {
+  var tag = cleanSource(given);
+  if (tag !== DIRECT_SOURCE || existing === null) return tag;
+  return cleanSource(existing[CHECK_COLUMNS.source - 1]);
+}
+
+function cleanSource(value) {
+  var text = typeof value === 'string' ? value.replace(/^'/, '').toLowerCase() : '';
+  return SOURCE_PATTERN.test(text) ? text : DIRECT_SOURCE;
 }
 
 function wasEmailedRecently(row) {
@@ -154,7 +178,7 @@ function confirmCheck(book, email, data) {
   if (!rows.length) return { ok: false, error: 'not found' };
   if (hasUnsubscribed(book, email)) return { ok: true, status: 'unsubscribed' };
   var rowNumber = rows[rows.length - 1];
-  var values = sheet.getRange(rowNumber, 1, 1, CHECK_COLUMNS.confirmed).getValues()[0];
+  var values = sheet.getRange(rowNumber, 1, 1, CHECK_COLUMNS.source).getValues()[0];
   var alreadyConfirmed = values[CHECK_COLUMNS.confirmed - 1] === 'yes';
   sheet.getRange(rowNumber, CHECK_COLUMNS.confirmed).setValue(data.confirmed ? 'yes' : 'no');
   return {
@@ -163,7 +187,8 @@ function confirmCheck(book, email, data) {
     alreadyConfirmed: alreadyConfirmed,
     firstName: String(values[1]).replace(/^'/, ''),
     result: String(values[4]),
-    answers: values.slice(5, 5 + QUESTION_COUNT).map(String)
+    answers: values.slice(5, 5 + QUESTION_COUNT).map(String),
+    source: cleanSource(values[CHECK_COLUMNS.source - 1])
   };
 }
 
@@ -200,16 +225,51 @@ function checkSheet(book) {
     sheet.appendRow(checkHeader());
     sheet.setFrozenRows(1);
   }
-  // A sheet made before the confirm flow has no header for the last column.
+  // A sheet made before the confirm flow or the source tag has no header for the newer columns.
   var confirmedHeader = sheet.getRange(1, CHECK_COLUMNS.confirmed, 1, 1);
   if (!confirmedHeader.getValues()[0][0]) confirmedHeader.setValue('Confirmed');
+  var sourceHeader = sheet.getRange(1, CHECK_COLUMNS.source, 1, 1);
+  if (!sourceHeader.getValues()[0][0]) sourceHeader.setValue('Source');
+  return sheet;
+}
+
+/**
+ * Adds one to the counter for today (UTC), the source and the event, or starts it at one.
+ * The event must be one of FUNNEL_EVENTS and the source is cleaned again here. The date is written
+ * as text with a leading apostrophe so Sheets does not turn it into a date value.
+ */
+function countFunnel(book, data) {
+  var event = String(data.event || '');
+  if (FUNNEL_EVENTS.indexOf(event) < 0) return { ok: false, error: 'unknown event' };
+  var source = cleanSource(data.source);
+  var day = new Date().toISOString().slice(0, 10);
+  var sheet = funnelSheet(book);
+  var last = sheet.getLastRow();
+  var values = last >= 2 ? sheet.getRange(2, 1, last - 1, 4).getValues() : [];
+  for (var i = 0; i < values.length; i++) {
+    var line = values[i];
+    if (String(line[0]).replace(/^'/, '') === day && String(line[1]).replace(/^'/, '') === source && line[2] === event) {
+      sheet.getRange(i + 2, 4).setValue((Number(line[3]) || 0) + 1);
+      return { ok: true };
+    }
+  }
+  sheet.appendRow(["'" + day, safeCell(source), event, 1]);
+  return { ok: true };
+}
+
+function funnelSheet(book) {
+  var sheet = book.getSheetByName(FUNNEL_SHEET_NAME) || book.insertSheet(FUNNEL_SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Date (UTC)', 'Source', 'Event', 'Count']);
+    sheet.setFrozenRows(1);
+  }
   return sheet;
 }
 
 function checkHeader() {
   var header = ['Date (UTC)', 'First name', 'Email', 'Currency', 'Result'];
   for (var i = 1; i <= QUESTION_COUNT; i++) header.push('Q' + i);
-  header.push('Confirmation email sent', 'Status', 'Confirmed');
+  header.push('Confirmation email sent', 'Status', 'Confirmed', 'Source');
   return header;
 }
 

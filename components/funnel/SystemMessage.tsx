@@ -1,6 +1,6 @@
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
-import { CHECK_HREF, DISCORD_URL } from './links';
+import { checkHref, DISCORD_URL } from './links';
 import './funnel.css';
 
 type Path = {
@@ -13,7 +13,7 @@ const PATHS: readonly Path[] = [
   {
     title: 'Starting out',
     body: 'You earn, and you are not sure what your money should do next. Begin with free lessons and people who answer when you ask.',
-    link: { href: CHECK_HREF, label: 'Take the Money Check' },
+    link: { href: checkHref('home-path'), label: 'Take the Money Check' },
   },
   {
     title: 'Working abroad',

@@ -132,7 +132,7 @@ describe('POST /api/check sends only a confirmation email', () => {
   });
 
   it('sends nothing to an unsubscribed address', async () => {
-    await callSheet({ action: 'checkUpsert', firstName: 'Ana', email: EMAIL, currency: 'USD', result: 'income', answers: ['A'] });
+    await callSheet({ action: 'checkUpsert', firstName: 'Ana', email: EMAIL, currency: 'USD', result: 'income', answers: ['A'], source: 'direct' });
     await callSheet({ action: 'unsubscribe', email: EMAIL });
     expect(await (await postCheck()).json()).toEqual({ ok: true, result, confirmationSent: false });
     expect(send).not.toHaveBeenCalled();
