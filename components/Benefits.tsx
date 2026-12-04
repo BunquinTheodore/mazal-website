@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
@@ -90,11 +90,10 @@ const BENEFIT_ROWS = chunk(BENEFITS, 3).map((row, rowIdx) =>
   row.map((item, i) => ({ item, index: rowIdx * 3 + i }))
 );
 
-function BenefitCard({ item, index, hidden }: { item: Benefit; index: number; hidden: boolean }) {
+function BenefitCard({ item, hidden }: { item: Benefit; hidden: boolean }) {
   return (
     <div
       className={`bcard${item.perk ? ' perk' : ''}`}
-      style={{ '--shine-delay': `${index * 0.4}s` } as CSSProperties}
       aria-hidden={hidden || undefined}
     >
       <div className="bimg-frame">
@@ -131,7 +130,7 @@ function BenefitMarqueeRow({ row, reverse }: { row: { item: Benefit; index: numb
         {[0, 1, 2].map((copy) => (
           <div className="bmarquee-copy" aria-hidden={copy !== 0} key={copy}>
             {row.map(({ item, index }) => (
-              <BenefitCard key={`${copy}-${index}`} item={item} index={index} hidden={copy !== 0} />
+              <BenefitCard key={`${copy}-${index}`} item={item} hidden={copy !== 0} />
             ))}
           </div>
         ))}

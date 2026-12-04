@@ -264,7 +264,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
 @media(max-width:900px){.vidrow{grid-template-columns:1fr}}
 .disc{margin-top:26px;font-size:12px;color:var(--t3);border-left:2px solid var(--gstroke);padding-left:16px;max-width:760px}
 @media(max-width:700px){.stats{grid-template-columns:1fr}}
-/* liquid glass: a slow moving sheen layered onto every frosted card, no markup changes needed */
+/* liquid glass: a static sheen layered onto every frosted card, no markup changes needed */
 .card,.bcard,.tcard,.stat,.q,.cta,.ana,.perf-card,.tm,
 #gnclub-page .gcard,#gnclub-page .gwhy-card{position:relative;isolation:isolate}
 .card::before,.bcard::before,.tcard::before,.stat::before,.q::before,.cta::before,.ana::before,.perf-card::before,.tm::before,
@@ -276,15 +276,6 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
 }
 .card>*,.bcard>*,.tcard>*,.stat>*,.q>*,.cta>*,.ana>*,.perf-card>*,.tm>*,
 #gnclub-page .gcard>*,#gnclub-page .gwhy-card>*{position:relative;z-index:1}
-@keyframes liquidSheen{0%,100%{background-position:0% 15%}50%{background-position:100% 85%}}
-@media(prefers-reduced-motion:reduce){
-  .card::before,.bcard::before,.tcard::before,.stat::before,.q::before,.cta::before,.ana::before,.perf-card::before,.tm::before,
-  #gnclub-page .gcard::before,#gnclub-page .gwhy-card::before{animation:none}
-}
-/* "What's inside" marquee rows: each card sets --shine-delay
-   inline (Benefits.tsx) so the shine still travels across the set in
-   reading order, now that the cards live inside scrolling marquee tracks
-   instead of a static grid where nth-child could reach them. */
 .pcloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:38px 54px;margin-top:52px}
 .pcloud.featured{gap:44px 70px;padding-bottom:14px;border-bottom:1px solid var(--stroke);margin-bottom:6px;padding-top:6px}
 .pcloud img{height:46px;width:auto;opacity:.92;transition:opacity .2s,transform .2s;filter:saturate(.95)}
