@@ -1,3 +1,4 @@
+import Onboarding from '@/components/onboarding/Onboarding';
 import Nav from '@/components/Nav';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
@@ -17,6 +18,7 @@ import AccessLevels from '@/components/funnel/AccessLevels';
 export default function Home() {
   return (
     <>
+      <Onboarding />
       <Nav />
       <Hero />
       <main>

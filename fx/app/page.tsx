@@ -1,3 +1,4 @@
+import Onboarding from '@/components/onboarding/Onboarding';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import ProofStrip from '@/components/ProofStrip';
@@ -14,6 +15,7 @@ import Footer from '@/components/Footer';
 export default function Home() {
   return (
     <>
+      <Onboarding />
       <Header />
       <main id="main">
         <Hero />

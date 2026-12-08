@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { EXPERIENCE_LEVELS, HEARD_FROM } from '@/lib/content';
 import { validateRegistration, type Registration } from '@/lib/validation';
+import { DONE_EVENT, STORAGE_KEY, parseRecord, type OnboardingRecord } from '@/lib/onboarding';
 import StepTwo from './StepTwo';
 import styles from './RegisterForm.module.css';
 
@@ -63,8 +64,28 @@ export default function RegisterForm() {
   const [savedEmail, setSavedEmail] = useState<string | null>(null);
   const step = savedEmail === null ? 1 : 2;
 
+  // True once the visitor picks a level in the form itself.
+  const pickedHere = useRef(false);
+
+  // Carries the level picked on the welcome screen into the form, without overriding a choice made here.
+  useEffect(() => {
+    const prefill = (record: OnboardingRecord | null) => {
+      const level = record?.answers.level;
+      if (level && !pickedHere.current) setValues((prev) => ({ ...prev, experience: level }));
+    };
+    try {
+      prefill(parseRecord(window.localStorage.getItem(STORAGE_KEY)));
+    } catch {
+      // Storage can be refused. The form simply starts empty.
+    }
+    const onDone = (e: Event) => prefill((e as CustomEvent<OnboardingRecord>).detail);
+    window.addEventListener(DONE_EVENT, onDone);
+    return () => window.removeEventListener(DONE_EVENT, onDone);
+  }, []);
+
   const set = (name: keyof Values) => (e: { target: { value: string } }) => {
     const value = e.target.value;
+    if (name === 'experience') pickedHere.current = true;
     setValues((prev) => ({ ...prev, [name]: value }));
     if (name !== 'company' && errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
