@@ -28,7 +28,7 @@ export default function Performance() {
           </div>
           <div className="perf-media-row">
             <div className="perf-vid-frame">
-              <AutoVideo src="/assets/images/asset-021.mp4" />
+              <AutoVideo src="/assets/images/asset-021.mp4" poster="/assets/images/asset-021-poster.jpg" />
             </div>
             <div className="perf-vid-frame">
               <Image

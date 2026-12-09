@@ -4,7 +4,7 @@
  */
 
 export type Choice = { id: string; label: string; short: string };
-export type Question = { id: 'goal' | 'level' | 'worry'; field: string; title: string; choices: readonly Choice[] };
+export type Question = { id: 'intro' | 'why' | 'goal'; field: string; title: string; choices: readonly Choice[] };
 export type Answers = Partial<Record<Question['id'], string>>;
 export type OnboardingRecord = { name: string; answers: Answers };
 
@@ -13,33 +13,33 @@ export const NAME_MAX = 30;
 
 export const QUESTIONS: readonly Question[] = [
   {
+    id: 'intro',
+    field: 'Introduced by',
+    title: 'How did you first hear about trading?',
+    choices: [
+      { id: 'people', label: 'From a friend or family', short: 'Friend or family' },
+      { id: 'online', label: 'On social media or YouTube', short: 'Online' },
+      { id: 'curious', label: 'I am just starting to look into it', short: 'Just curious' },
+    ],
+  },
+  {
+    id: 'why',
+    field: 'Why trade',
+    title: 'Why do you want to trade?',
+    choices: [
+      { id: 'income', label: 'To earn extra on top of my job', short: 'Extra income' },
+      { id: 'grow', label: 'To grow the savings I already have', short: 'Grow savings' },
+      { id: 'free', label: 'To have more freedom with my time', short: 'More freedom' },
+    ],
+  },
+  {
     id: 'goal',
-    field: 'First fix',
-    title: 'What do you want to fix first?',
+    field: 'Goal',
+    title: 'What is your goal?',
     choices: [
-      { id: 'money', label: 'Where my money goes', short: 'Money flow' },
-      { id: 'learn', label: 'Learning to trade properly', short: 'Trading skill' },
-      { id: 'keep', label: 'Keeping what I make from trades', short: 'Keeping gains' },
-    ],
-  },
-  {
-    id: 'level',
-    field: 'Level',
-    title: 'Where are you today?',
-    choices: [
-      { id: 'new', label: 'I have never traded', short: 'Brand new' },
-      { id: 'some', label: 'I have tried it a little', short: 'Tried it a little' },
-      { id: 'active', label: 'I trade already', short: 'Trading already' },
-    ],
-  },
-  {
-    id: 'worry',
-    field: 'Watch out',
-    title: 'What worries you most?',
-    choices: [
-      { id: 'loss', label: 'Losing my money', short: 'Losing money' },
-      { id: 'scams', label: 'Getting scammed', short: 'Scams' },
-      { id: 'start', label: 'Not knowing where to start', short: 'Where to start' },
+      { id: 'basics', label: 'Learn the basics properly', short: 'Learn the basics' },
+      { id: 'plan', label: 'Build my own plan and risk rules', short: 'Own system' },
+      { id: 'steady', label: 'Trade steadily without blowing up', short: 'Steady trading' },
     ],
   },
 ];

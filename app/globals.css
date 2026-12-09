@@ -288,19 +288,6 @@ nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:
 .pboxed img{height:46px;opacity:1}
 @media(max-width:900px){.pboxed img{height:36px}}
 .psub{text-align:center;margin-top:8px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--t3);font-weight:600}
-.pmrows{display:flex;flex-direction:column;gap:16px;margin-top:26px}
-.pmarquee{overflow:hidden;position:relative;contain:layout paint;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.ptrack{display:flex;gap:16px;width:max-content;animation:pglide 14s linear infinite}
-.ptrack.rev{animation-name:pglideRev}
-.pmarquee:hover .ptrack{animation-play-state:paused}
-@keyframes pglide{to{transform:translateX(-50%)}}
-@keyframes pglideRev{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.ptrack{animation:none}}
-.pchip{flex:0 0 auto;width:130px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:14px;background:var(--card);border:1px solid var(--stroke);border-radius:16px;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s ease,background .25s ease}
-.pchip:hover{transform:translateY(-3px);border-color:var(--gstroke);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(14,18,32,.9))}
-.pchip img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
-@media(max-width:900px){.pchip{width:96px;padding:10px;border-radius:12px}}
-@media(max-width:560px){.pchip{width:78px;padding:8px}}
 /* testimonials */
 .trows{display:flex;flex-direction:column;gap:20px;margin-top:44px}
 .tmarquee{overflow:hidden;position:relative;contain:layout paint;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -365,7 +352,7 @@ footer{border-top:1px solid var(--stroke);padding:56px 0 110px;color:var(--t3);f
 .powered img{height:22px;width:auto;aspect-ratio:1/1}
 @media(max-width:900px){footer{padding-bottom:130px}}
 /* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv{opacity:0;transform:translateY(20px);transition:opacity 1s cubic-bezier(.2,0,0,1),transform 1s cubic-bezier(.2,0,0,1)}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 
@@ -806,3 +793,24 @@ section.upbanner-sec{padding:0}
 /* perf: cards inside moving marquees would re-blur every frame, so they use a flat fill */
 .bcard-marquee .bcard,.ttrack .tcard{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--navy) 88%,transparent)}
 @media(prefers-reduced-motion:reduce){.bcard-marquee .bcard{backdrop-filter:blur(var(--blur-sm)) saturate(var(--sat-sm));-webkit-backdrop-filter:blur(var(--blur-sm)) saturate(var(--sat-sm));background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(14,18,32,.64))}}
+
+/* Lenis smooth scroll */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+
+
+/* Photo arc (About): cards bow toward the edges and the strip glides with the scroll. */
+.photoarc{overflow:hidden;margin-top:56px;padding:26px 0 40px}
+.photoarc-track{display:flex;gap:18px;width:max-content;will-change:transform}
+.photoarc-card{position:relative;flex:none;width:clamp(190px,22vw,280px);aspect-ratio:3/4;border-radius:20px;overflow:hidden;border:1px solid var(--stroke);transform-style:preserve-3d;will-change:transform;background:#000}
+.photoarc-card img{object-fit:cover}
+
+/* Partner tiles: slightly tilted, straighten on hover, name shown beneath. */
+.ptiles{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:22px 18px;margin-top:34px}
+.ptile{display:flex;flex-direction:column;align-items:center;gap:10px;transform:rotate(var(--r,0deg));transition:transform .45s cubic-bezier(.2,0,0,1)}
+.ptile img{width:100%;max-width:130px;height:auto;aspect-ratio:1;object-fit:contain;padding:18px;border-radius:20px;border:1px solid var(--stroke);background:color-mix(in srgb,var(--navy) 70%,transparent)}
+.ptile span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);opacity:.6;transition:opacity .3s ease}
+.ptile:hover{transform:rotate(0) translateY(-4px)}
+.ptile:hover span{opacity:1}
+@media(prefers-reduced-motion:reduce){.ptile{transform:none;transition:none}}

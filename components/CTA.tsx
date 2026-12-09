@@ -9,7 +9,7 @@ export default function CTA() {
         <div className="cta">
           <span className="eyebrow">Start today</span>
           <h2><Words>Good fortune favors<br /><span className="g">the prepared</span></Words></h2>
-          <p className="sub" style={{ margin: '14px auto 0' }}>Start with your own numbers, then join the community.</p>
+          <p className="sub" style={{ margin: '14px auto 0' }}>1:1 mentorship spots are limited and the community meets every week. Start with your own numbers, then join us.</p>
           <div className="ctafree">
             <span>Joining, lessons, workshops and events are free. Analyst setups and mentorship need a funded account.</span>
           </div>

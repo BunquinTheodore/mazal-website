@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { href: '/#about', label: 'About' },
   { href: '/#highlights', label: 'Highlights' },
   { href: '/#benefits', label: 'Benefits' },
-  { href: '/#access', label: 'How it works' },
+  { href: '/#how', label: 'How it works' },
   { href: '/#performance', label: 'Performance' },
   { href: '/upskill', label: 'Upskill' },
   { href: '/gn-club', label: 'Events', gn: true },

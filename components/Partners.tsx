@@ -1,6 +1,5 @@
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
-import { chunk } from '@/lib/utils';
 
 const COMMUNITY_PARTNERS = [
   { name: 'Comunicado', src: '/assets/images/partners/comunicado.png' },
@@ -29,20 +28,6 @@ const COMMUNITY_PARTNERS = [
   { name: 'Web3 Bulacan', src: '/assets/images/partners/web3-bulacan.png' },
 ];
 
-function PartnerRow({ direction, items }: { direction: 'left' | 'right'; items: typeof COMMUNITY_PARTNERS }) {
-  return (
-    <div className="pmarquee">
-      <div className={`ptrack${direction === 'right' ? ' rev' : ''}`}>
-        {[...items, ...items].map((p, i) => (
-          <div className="pchip" key={`${p.name}-${direction}-${i}`}>
-            <img src={p.src} alt={p.name} loading="lazy" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function Partners() {
   return (
     <section id="partners">
@@ -52,11 +37,14 @@ export default function Partners() {
       </Reveal>
       <Reveal as="div" className="wrap rv">
         <p className="psub">Community partners</p>
-        <div className="pmrows">
-          {chunk(COMMUNITY_PARTNERS, 6).map((row, i) => (
-            <PartnerRow key={i} direction={i % 2 === 0 ? 'right' : 'left'} items={row} />
+        <ul className="ptiles">
+          {COMMUNITY_PARTNERS.map((p, i) => (
+            <li className="ptile" key={`${p.name}-${i}`} style={{ ['--r' as string]: `${[-3, 2, -1.5, 3, -2.5, 1.5][i % 6]}deg` }}>
+              <img src={p.src} alt={p.name} loading="lazy" width={120} height={120} />
+              <span>{p.name}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </Reveal>
     </section>
   );

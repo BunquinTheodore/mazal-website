@@ -48,7 +48,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 22px;
-  max-width: 920px;
+  max-width:none;
   margin: 44px auto 0;
 }
 
@@ -82,7 +82,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 22px;
-  max-width: 920px;
+  max-width:none;
   margin: 22px auto 0;
 }
 
@@ -101,7 +101,7 @@
 }
 
 .fn-note {
-  max-width: 920px;
+  max-width:none;
   margin: 22px auto 0;
   padding: 20px 26px;
   border-radius: 18px;
@@ -139,3 +139,129 @@
   .card.fn-level-funded { background: color-mix(in srgb, var(--green) 10%, var(--navy)); }
   .card.fn-card::before { display: none; }
 }
+
+/* ---------- Funnel structure additions ---------- */
+
+.fn-wide { max-width: 760px; }
+
+.fn-btnrow { justify-content: center; margin-top: 28px; }
+
+.fn-small {
+  max-width:none;
+  margin: 18px auto 0;
+  color: var(--t3);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Ruled three column rows: problem and return. Plain type on hairlines. */
+.fn-rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width:none;
+  margin: 44px auto 0;
+  border-top: 1px solid var(--stroke);
+}
+
+.fn-rule {
+  padding: 28px 28px 8px 0;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.fn-rule + .fn-rule { padding-left: 28px; border-left: 1px solid var(--stroke); }
+
+.fn-rule h3 {
+  margin-bottom: 10px;
+  color: var(--green);
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.fn-rule p { color: var(--t2); font-size: 15px; padding-bottom: 24px; }
+
+/* Before and after table */
+.fn-shift { max-width:none; margin: 44px auto 0; border-top: 1px solid var(--stroke); }
+
+.fn-shift-head,
+.fn-shift-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.fn-shift-head span {
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.fn-shift-head span:last-child { color: var(--green); }
+
+.fn-shift-row p { color: var(--t3); font-size: 16px; }
+.fn-shift-row p:last-child { color: var(--t1); }
+
+/* Authority sits directly above the partner logos */
+.fn-authority-wrap { padding-top: 24px; }
+
+.fn-authority {
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.fn-authority h3 {
+  color: var(--green);
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.fn-authority p { color: var(--t2); font-size: 16px; }
+
+/* Steps */
+.fn-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  max-width:none;
+  margin: 44px auto 0;
+}
+
+.fn-step { padding-top: 18px; border-top: 1px solid var(--gstroke); }
+
+.fn-step-n {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--f-ui);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.fn-step h3 { font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+.fn-step p { color: var(--t2); font-size: 15px; }
+
+@media (max-width: 700px) {
+  .fn-rules,
+  .fn-steps { grid-template-columns: 1fr; }
+  .fn-rule,
+  .fn-rule + .fn-rule { padding: 22px 0 4px; border-left: 0; }
+  .fn-shift-head,
+  .fn-shift-row { gap: 16px; }
+}
+
+/* Tighter vertical rhythm on the homepage, and balanced headings everywhere. */
+main.home > section { padding: clamp(56px, 7vw, 80px) 0; }
+main.home > section h2 { text-wrap: balance; }
+main.home > section.upbanner-sec { padding: 0; }
+
+.fn-cta { display: flex; justify-content: center; margin-top: 26px; }
+.fn-reality { color: var(--t2); font-size: 16px; margin-top: 28px; }

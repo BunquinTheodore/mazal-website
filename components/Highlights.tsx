@@ -18,11 +18,11 @@ export default function Highlights() {
         <div className="vidrow">
           <div className="vitem">
             <span className="vtag">Bull vs Bear</span>
-            <AutoVideo src="/videos/bull-vs-bear.mp4" />
+            <AutoVideo src="/videos/bull-vs-bear-web.mp4" poster="/videos/bull-vs-bear-poster.jpg" />
           </div>
           <div className="vitem">
             <span className="vtag">Trading Battlegrounds 2026</span>
-            <AutoVideo src="/videos/trading-battlegrounds-2026.mp4" />
+            <AutoVideo src="/videos/trading-battlegrounds-2026-web.mp4" poster="/videos/trading-battlegrounds-2026-poster.jpg" />
           </div>
         </div>
       </Reveal>

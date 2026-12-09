@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Urbanist, Manrope, Poppins } from 'next/font/google';
 import './globals.css';
 import { ClickSoundProvider } from '@/components/ClickSoundProvider';
+import SmoothScroll from '@/components/SmoothScroll';
 
 const urbanist = Urbanist({ subsets: ['latin'], weight: ['300', '400', '500'], display: 'swap', variable: '--font-urbanist' });
 const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={`${urbanist.variable} ${manrope.variable} ${poppins.variable}`}>
       <body>
         <ClickSoundProvider />
+        <SmoothScroll />
         <div className="gn-splash" aria-hidden="true">
           <svg className="gn-splash-title" viewBox="0 0 572 100" role="img" aria-label="MAZAL" fill="currentColor" fillRule="evenodd">
             <defs>

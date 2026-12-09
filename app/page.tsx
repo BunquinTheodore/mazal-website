@@ -14,6 +14,13 @@ import PoweredChip from '@/components/PoweredChip';
 import UpskillBanner from '@/components/UpskillBanner';
 import SystemMessage from '@/components/funnel/SystemMessage';
 import AccessLevels from '@/components/funnel/AccessLevels';
+import WhyNow from '@/components/funnel/WhyNow';
+import Problem from '@/components/funnel/Problem';
+import Authority from '@/components/funnel/Authority';
+import Transformation from '@/components/funnel/Transformation';
+import Offer from '@/components/funnel/Offer';
+import Roi from '@/components/funnel/Roi';
+import HowItWorks from '@/components/funnel/HowItWorks';
 
 export default function Home() {
   return (
@@ -21,15 +28,22 @@ export default function Home() {
       <Onboarding />
       <Nav />
       <Hero />
-      <main>
+      <main className="home">
         <SystemMessage />
+        <WhyNow />
+        <Problem />
         <About />
-        <Highlights />
         <Benefits />
-        <AccessLevels />
-        <Performance />
-        <Partners />
         <Testimonials />
+        <Performance />
+        <Highlights />
+        <Authority />
+        <Partners />
+        <Transformation />
+        <AccessLevels />
+        <Offer />
+        <Roi />
+        <HowItWorks />
         <UpskillBanner />
         <FAQ />
         <CTA />

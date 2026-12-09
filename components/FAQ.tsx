@@ -6,6 +6,21 @@ import Words from '@/components/Words';
 
 const items = [
   {
+    question: 'Is MAZAL a signals group?',
+    answer:
+      'No. Analysts share setups with the reasoning and the reward to risk, so you learn why and build your own system instead of copying clicks.',
+  },
+  {
+    question: 'What if I only want to learn?',
+    answer:
+      'Join the Discord and start the free 8 part Beginner Trading Workshop. A funded account is only needed for analyst setups, live sessions and mentorship.',
+  },
+  {
+    question: 'Can I lose money?',
+    answer:
+      'Yes. Trading carries risk and any setup can lose. Nothing here is financial advice or a promise of results, so learn first and only trade what you can afford to lose.',
+  },
+  {
     question: 'Who is this community for?',
     answer:
       "Anyone curious about trading: complete beginners, experienced traders, students, creators, and brands. If you want to learn the markets with other people instead of alone, MAZAL is for you.",

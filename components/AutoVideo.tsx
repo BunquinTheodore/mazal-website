@@ -27,7 +27,21 @@ export default function AutoVideo({
       { threshold: 0.45 }
     );
     io.observe(el);
-    return () => io.disconnect();
+    // Start fetching a little before the clip scrolls into view, so it plays at once instead of after a wait.
+    const warm = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          el.preload = 'auto';
+          warm.disconnect();
+        }
+      },
+      { rootMargin: '700px 0px' }
+    );
+    warm.observe(el);
+    return () => {
+      io.disconnect();
+      warm.disconnect();
+    };
   }, []);
 
   return (

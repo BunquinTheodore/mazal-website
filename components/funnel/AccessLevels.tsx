@@ -29,24 +29,11 @@ const LEVELS: readonly Level[] = [
   },
 ];
 
-type Tier = { name: string; deposit: string; gets: string };
-
-/** Levels follow net deposit (deposits minus withdrawals), checked daily. */
-const TIERS: readonly Tier[] = [
-  { name: 'BingX Verified', deposit: '$50 to $499', gets: 'Analyst setups and group mentorship.' },
-  {
-    name: 'BingX+',
-    deposit: '$500 to $1,999',
-    gets: 'Everything above, plus focused 1:1 mentorship with our analysts, more crypto signals and more perks.',
-  },
-  { name: 'BingX+ VIP', deposit: '$2,000 and up', gets: 'Everything above, plus higher fee rebates.' },
-];
-
 export default function AccessLevels() {
   return (
     <section id="access">
       <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">How access works</span>
+        <span className="eyebrow">Everything included</span>
         <h2 className="fn-heading">
           <Words>
             Learning is free. <span className="g">Setups need a funded account.</span>
@@ -66,21 +53,6 @@ export default function AccessLevels() {
             </div>
           ))}
         </div>
-        <div className="fn-tiers">
-          {TIERS.map((tier) => (
-            <div className="card fn-card fn-tier" key={tier.name}>
-              <h3>{tier.name}</h3>
-              <p className="fn-tier-deposit">{tier.deposit} net deposit</p>
-              <p>{tier.gets}</p>
-            </div>
-          ))}
-        </div>
-        <p className="fn-note">
-          Funded access needs a BingX account opened with the MAZAL referral code JOINMAZAL, and a deposit of at
-          least $50 that stays in your own account. Your level follows your net deposit, which BingX checks every
-          day. 1:1 mentorship has limited spots. MAZAL earns a share of the trading fees from members who join that
-          way. Setups depend on analyst availability and the market, trading carries risk, and any setup can lose.
-        </p>
       </Reveal>
     </section>
   );

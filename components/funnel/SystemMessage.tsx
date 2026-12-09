@@ -29,12 +29,12 @@ const PATHS: readonly Path[] = [
 
 export default function SystemMessage() {
   return (
-    <section id="system">
+    <section id="who">
       <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">How MAZAL helps</span>
+        <span className="eyebrow">Who it&rsquo;s for</span>
         <h2 className="fn-heading">
           <Words>
-            Signals give you trades. <span className="g fn-line">MAZAL helps you build a system.</span>
+            Which of these <span className="g">is you?</span>
           </Words>
         </h2>
       </Reveal>
