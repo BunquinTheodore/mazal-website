@@ -134,13 +134,6 @@ export default function Proof() {
         </InView>
       </div>
 
-      <div className="wrap">
-        <p className="disc">
-          Disclaimer: Results shared by the community are for education only and are not typical or guaranteed. Trading
-          involves substantial risk of loss. Nothing in this community is financial advice, always do your own research
-          and never trade money you can&apos;t afford to lose.
-        </p>
-      </div>
     </section>
   );
 }

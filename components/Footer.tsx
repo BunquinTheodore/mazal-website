@@ -30,18 +30,9 @@ export default function Footer() {
           </div>
           <div>
             <h4>Legal</h4>
-            <a href="#risk">Risk Disclaimer</a>
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/terms">Terms of Service</Link>
           </div>
-        </div>
-        <div id="risk">
-          <strong style={{ color: 'var(--t2)' }}>Risk Disclaimer:</strong> Trading cryptocurrencies, gold, and
-          other financial instruments involves substantial risk and may result in the loss of your entire
-          capital. Content shared within the MAZAL community (including analysis, setups, recaps, and
-          workshop material) is for educational purposes only and does not constitute financial, investment,
-          or trading advice. Past performance does not guarantee future results. Always do your own research
-          and consult a licensed financial advisor before making investment decisions.
         </div>
         <div className="legal">
           <span>© 2026 Mazal Community. All rights reserved.</span>
