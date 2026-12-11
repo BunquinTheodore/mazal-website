@@ -2,26 +2,22 @@ import Onboarding from '@/components/onboarding/Onboarding';
 import Nav from '@/components/Nav';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
-import Highlights from '@/components/Highlights';
 import Benefits from '@/components/Benefits';
-import Performance from '@/components/Performance';
-import Partners from '@/components/Partners';
-import Testimonials from '@/components/Testimonials';
 import FAQ from '@/components/FAQ';
 import CTA from '@/components/CTA';
 import Footer from '@/components/Footer';
 import PoweredChip from '@/components/PoweredChip';
 import UpskillBanner from '@/components/UpskillBanner';
 import SystemMessage from '@/components/funnel/SystemMessage';
-import AccessLevels from '@/components/funnel/AccessLevels';
-import WhyNow from '@/components/funnel/WhyNow';
-import Problem from '@/components/funnel/Problem';
-import Authority from '@/components/funnel/Authority';
-import Transformation from '@/components/funnel/Transformation';
-import Offer from '@/components/funnel/Offer';
-import Roi from '@/components/funnel/Roi';
-import HowItWorks from '@/components/funnel/HowItWorks';
+import Shift from '@/components/home/Shift';
+import Proof from '@/components/home/Proof';
+import Join from '@/components/home/Join';
 
+/*
+ * Seven chapters instead of eighteen stacked sections. Each chapter has its own
+ * composition: ruled index, sticky split, photo wall with logo marquee, card
+ * marquee, numbers with a media bento, sticky offer with tables, split FAQ.
+ */
 export default function Home() {
   return (
     <>
@@ -30,20 +26,11 @@ export default function Home() {
       <Hero />
       <main className="home">
         <SystemMessage />
-        <WhyNow />
-        <Problem />
+        <Shift />
         <About />
         <Benefits />
-        <Testimonials />
-        <Performance />
-        <Highlights />
-        <Authority />
-        <Partners />
-        <Transformation />
-        <AccessLevels />
-        <Offer />
-        <Roi />
-        <HowItWorks />
+        <Proof />
+        <Join />
         <UpskillBanner />
         <FAQ />
         <CTA />

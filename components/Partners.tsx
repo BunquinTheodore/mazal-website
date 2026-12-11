@@ -1,5 +1,5 @@
-import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
+import InView from '@/components/home/InView';
+import '@/components/home/home.css';
 
 const COMMUNITY_PARTNERS = [
   { name: 'Comunicado', src: '/assets/images/partners/comunicado.png' },
@@ -28,24 +28,26 @@ const COMMUNITY_PARTNERS = [
   { name: 'Web3 Bulacan', src: '/assets/images/partners/web3-bulacan.png' },
 ];
 
+/** Community partner logos as one slow marquee that only runs while on screen. */
 export default function Partners() {
   return (
-    <section id="partners">
-      <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">Our partners</span>
-        <h2><Words>Communities &amp; brands<br /><span className="g">we work with</span></Words></h2>
-      </Reveal>
-      <Reveal as="div" className="wrap rv">
-        <p className="psub">Community partners</p>
-        <ul className="ptiles">
-          {COMMUNITY_PARTNERS.map((p, i) => (
-            <li className="ptile" key={`${p.name}-${i}`} style={{ ['--r' as string]: `${[-3, 2, -1.5, 3, -2.5, 1.5][i % 6]}deg` }}>
-              <img src={p.src} alt={p.name} loading="lazy" width={120} height={120} />
-              <span>{p.name}</span>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
-    </section>
+    <div id="partners" className="hx-partners">
+      <div className="wrap hx-partners-head">
+        <p className="hx-label">Communities and brands we work with</p>
+        <p className="hx-count">{COMMUNITY_PARTNERS.length} community partners</p>
+      </div>
+      <InView className="hx-marquee">
+        {[0, 1].map((copy) => (
+          <ul className="hx-marquee-track" aria-hidden={copy === 1 || undefined} key={copy}>
+            {COMMUNITY_PARTNERS.map((p, i) => (
+              <li className="hx-logo" key={`${p.name}-${i}`}>
+                <img src={p.src} alt={copy === 1 ? '' : p.name} loading="lazy" width={72} height={72} />
+                <span>{p.name}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </InView>
+    </div>
   );
 }

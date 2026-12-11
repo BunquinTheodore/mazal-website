@@ -24,7 +24,7 @@
 .lg-body { max-width: 820px; margin: 0 auto; display: grid; gap: 18px; }
 
 .lg-section {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(14, 18, 32, 0.6));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(15, 12, 31, 0.6));
   backdrop-filter: blur(var(--blur-sm)) saturate(var(--sat-sm));
   -webkit-backdrop-filter: blur(var(--blur-sm)) saturate(var(--sat-sm));
   border: 1px solid var(--stroke);

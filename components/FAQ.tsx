@@ -55,16 +55,19 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq">
-      <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">FAQ</span>
-        <h2>
-          <Words>
-            Questions, <span className="g">answered</span>
-          </Words>
-        </h2>
+    <section id="faq" className="hx-ink">
+      <div className="wrap hx-split hx-split-faq">
+      <Reveal as="div" className="rv hx-aside">
+        <div className="hx-sticky">
+          <p className="hx-label">FAQ</p>
+          <h2 className="hx-h2">
+            <Words>
+              Questions, <span className="g">answered</span>
+            </Words>
+          </h2>
+        </div>
       </Reveal>
-      <Reveal as="div" className="wrap faq rv">
+      <Reveal as="div" className="faq rv">
         {items.map((item, index) => {
           const isOpen = openIndex === index;
           return (
@@ -77,6 +80,7 @@ export default function FAQ() {
           );
         })}
       </Reveal>
+      </div>
     </section>
   );
 }

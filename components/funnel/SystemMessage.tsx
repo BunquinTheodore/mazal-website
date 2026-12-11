@@ -1,7 +1,7 @@
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
 import { checkHref, DISCORD_URL } from './links';
-import './funnel.css';
+import '@/components/home/home.css';
 
 type Path = {
   title: string;
@@ -27,32 +27,36 @@ const PATHS: readonly Path[] = [
   },
 ];
 
+/** Three reader paths as one ruled index row, directly under the hero. */
 export default function SystemMessage() {
   return (
-    <section id="who">
-      <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">Who it&rsquo;s for</span>
-        <h2 className="fn-heading">
-          <Words>
-            Which of these <span className="g">is you?</span>
-          </Words>
-        </h2>
-      </Reveal>
-      <Reveal as="div" className="wrap aboutgrid rv">
-        {PATHS.map((path) => (
-          <div className="card fn-card fn-path" key={path.title}>
-            <h3>{path.title}</h3>
-            <p>{path.body}</p>
-            <a
-              className="fn-link"
-              href={path.link.href}
-              {...(path.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            >
-              {path.link.label}
-            </a>
-          </div>
-        ))}
-      </Reveal>
+    <section id="who" className="hx-dark">
+      <div className="wrap">
+        <Reveal as="div" className="rv hx-head">
+          <p className="hx-label">Who it&rsquo;s for</p>
+          <h2 className="hx-h2">
+            <Words>
+              Which of these <span className="g">is you?</span>
+            </Words>
+          </h2>
+        </Reveal>
+        <Reveal as="ol" className="rv hx-paths hx-stagger">
+          {PATHS.map((path, i) => (
+            <li className="hx-path" key={path.title} style={{ ['--i' as string]: i }}>
+              <span className="hx-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{path.title}</h3>
+              <p>{path.body}</p>
+              <a
+                className="fn-link"
+                href={path.link.href}
+                {...(path.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {path.link.label}
+              </a>
+            </li>
+          ))}
+        </Reveal>
+      </div>
     </section>
   );
 }
