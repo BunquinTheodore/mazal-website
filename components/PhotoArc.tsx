@@ -74,7 +74,7 @@ export default function PhotoArc({ photos }: { photos: readonly Photo[] }) {
       <div className="photoarc-track" ref={track}>
         {doubled.map((photo, i) => (
           <div className="photoarc-card" key={`${photo.src}-${i}`}>
-            <Image src={photo.src} alt="" fill sizes="280px" loading="eager" />
+            <Image src={photo.src} alt="" fill sizes="660px" quality={90} loading="eager" />
           </div>
         ))}
       </div>

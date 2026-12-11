@@ -11,7 +11,7 @@ const PHOTOS = [
   { src: '/assets/images/asset-011.jpg' },
   { src: '/assets/images/asset-012.jpg' },
   { src: '/assets/images/asset-013.jpg' },
-  { src: '/assets/images/asset-014.jpg' },
+  { src: '/assets/images/community-pickleball.jpg' },
   { src: '/assets/images/asset-015.jpg' },
 ];
 
