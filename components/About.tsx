@@ -65,9 +65,9 @@ export default function About() {
           ))}
         </Reveal>
       </div>
-      <Reveal as="div" className="rv hx-arc">
+      <div className="hx-arc">
         <PhotoArc photos={PHOTOS} />
-      </Reveal>
+      </div>
       <Partners />
     </section>
   );

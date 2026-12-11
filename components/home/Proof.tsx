@@ -78,12 +78,12 @@ export default function Proof() {
 
         <Reveal as="div" id="highlights" className="rv hx-bento">
           <figure className="hx-tile hx-tile-a">
-            <AutoVideo src="/videos/bull-vs-bear-web.mp4" poster="/videos/bull-vs-bear-poster.jpg" />
+            <AutoVideo src="/videos/bull-vs-bear.mp4" poster="/videos/bull-vs-bear-poster.jpg" />
             <figcaption>Bull vs Bear</figcaption>
           </figure>
           <figure className="hx-tile hx-tile-b">
             <AutoVideo
-              src="/videos/trading-battlegrounds-2026-web.mp4"
+              src="/videos/trading-battlegrounds-2026.mp4"
               poster="/videos/trading-battlegrounds-2026-poster.jpg"
             />
             <figcaption>Trading Battlegrounds 2026</figcaption>

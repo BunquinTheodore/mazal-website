@@ -269,7 +269,8 @@ main.home .fn-cta { justify-content: flex-start; }
 
 .hx-voices { margin-top: clamp(56px, 7vw, 96px); }
 .hx-voices .hx-partners-head { margin-bottom: 0; }
-.hx-marquee-quotes .hx-marquee-track { animation-duration: 120s; gap: 24px; padding-right: 24px; align-items: stretch; }
+.hx-marquee-quotes:hover .hx-marquee-track { animation-play-state: running; }
+.hx-marquee-quotes .hx-marquee-track { animation-duration: 50s; gap: 24px; padding-right: 24px; align-items: stretch; }
 
 .hx-quote-card {
   display: flex;
@@ -369,7 +370,8 @@ main.home .fn-cta { justify-content: flex-start; }
 
 /* ---------- Benefits: one marquee row, slower because it is three times longer ---------- */
 
-#benefits .bcard-marquee { animation-duration: 90s; }
+#benefits .bcard-marquee { animation-duration: 38s; }
+#benefits .bmarquee-row:hover .bcard-marquee { animation-play-state: running; }
 
 /* ---------- FAQ split ---------- */
 

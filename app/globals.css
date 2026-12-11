@@ -804,8 +804,10 @@ html.lenis,html.lenis body{height:auto}
 
 
 /* Photo arc (About): cards bow toward the edges and the strip glides with the scroll. */
-.photoarc{overflow:hidden;margin-top:56px;padding:26px 0 40px}
-.photoarc-track{display:flex;gap:18px;width:max-content;will-change:transform}
+.photoarc{margin-top:56px}
+.photoarc-pin{position:sticky;top:max(90px,calc(50vh - 220px));padding:26px 0 40px;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.photoarc-pin{position:static;overflow-x:auto}}
+.photoarc-track{display:flex;flex:none;gap:18px;width:max-content;padding:0 max(24px,6vw);will-change:transform}
 .photoarc-card{position:relative;flex:none;width:clamp(190px,22vw,280px);aspect-ratio:3/4;border-radius:20px;overflow:hidden;border:1px solid var(--stroke);transform-style:preserve-3d;will-change:transform;background:#000}
 .photoarc-card img{object-fit:cover}
 
@@ -829,3 +831,14 @@ html.lenis,html.lenis body{height:auto}
 .metal-slot .btn.metal:hover,.herobtns .metal-slot .btn.metal:hover{background:var(--mc-lime);color:var(--mc-bg);transform:translateY(-1px);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 48px rgba(194,240,50,.55),0 18px 36px rgba(0,0,0,.4)}
 .metal-slot .btn.metal:focus-visible{outline:2px solid var(--mc-lime);outline-offset:5px}
 .herobtns .metal-slot .btn.metal::after{display:none}
+
+/* Bold headings across the site (all page stylesheets). */
+h1,h2,h3,.upbanner-title,.jp-value-title,.jp-guarantee-title,.jp-signup-title{font-weight:700!important}
+
+/* Hero sits in the vertical middle of the first screen on desktop. */
+@media (min-width:901px){.hero{display:flex;align-items:center;min-height:calc(100svh - 82px);padding:48px 0}.hero>.herogrid{width:100%;align-items:center}}
+
+/* Gradient key phrases shimmer. The gradient starts and ends on mint so the loop has no seam. */
+.g,.g .word{background-image:linear-gradient(90deg,var(--mc-mint),var(--mc-sky),var(--mc-purple),var(--mc-pink),var(--mc-purple),var(--mc-sky),var(--mc-mint));background-size:200% 100%}
+@media (prefers-reduced-motion:no-preference){.g,.g .word{animation:g-shine 3.5s linear infinite}}
+@keyframes g-shine{to{background-position:200% 0}}
