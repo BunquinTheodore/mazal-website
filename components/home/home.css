@@ -269,7 +269,7 @@ main.home .fn-cta { justify-content: flex-start; }
 
 .hx-voices { margin-top: clamp(56px, 7vw, 96px); }
 .hx-voices .hx-partners-head { margin-bottom: 0; }
-.hx-marquee-quotes .hx-marquee-track { animation-duration: 60s; gap: 24px; padding-right: 24px; align-items: stretch; }
+.hx-marquee-quotes .hx-marquee-track { animation-duration: 120s; gap: 24px; padding-right: 24px; align-items: stretch; }
 
 .hx-quote-card {
   display: flex;
@@ -400,11 +400,9 @@ main.home .fn-cta { justify-content: flex-start; }
 @media (max-width: 600px) {
   .hx-compare { grid-template-columns: 1fr; }
   .hx-compare > div + div { padding-left: 0; border-left: 0; margin-top: 18px; }
-  .hx-tr,
+  .hx-tr { gap: 16px; }
   .hx-tiers .hx-tr { grid-template-columns: 1fr; gap: 6px; }
   .hx-tiers .hx-th { display: none; }
-  .hx-tr .hx-th,
-  .hx-th { grid-template-columns: 1fr 1fr; }
   .hx-index li { grid-template-columns: 40px 1fr; }
 }
 
@@ -415,7 +413,8 @@ main.home .fn-cta { justify-content: flex-start; }
   .hx-calm-node { opacity: 1; transition: none; }
   .hx-marquee { overflow-x: auto; }
   .hx-marquee-track { animation: none; }
-  .hx-marquee-track[aria-hidden="true"] { display: none; }
+  .hx-marquee-track[aria-hidden="true"],
+  .hx-quote-repeat { display: none; }
   .hx-tile video,
   .hx-tile img { transition: none; }
   .hx-tile:hover video,

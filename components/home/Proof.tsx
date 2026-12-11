@@ -113,8 +113,12 @@ export default function Proof() {
         <InView className="hx-marquee hx-marquee-quotes">
           {[0, 1].map((copy) => (
             <ul className="hx-marquee-track" aria-hidden={copy === 1 || undefined} key={copy}>
-              {TESTIMONIALS.map((t) => (
-                <li className="hx-quote-card" key={`${t.name}-${copy}`}>
+              {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
+                <li
+                  className={i < TESTIMONIALS.length ? 'hx-quote-card' : 'hx-quote-card hx-quote-repeat'}
+                  aria-hidden={i >= TESTIMONIALS.length || undefined}
+                  key={`${t.name}-${copy}-${i}`}
+                >
                   <blockquote>{t.quote}</blockquote>
                   <p className="hx-who">
                     <span className="hx-avatar" aria-hidden="true">{t.initials}</span>

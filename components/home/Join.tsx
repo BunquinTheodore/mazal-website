@@ -62,7 +62,7 @@ export default function Join() {
   return (
     <section id="offer" className="hx-dark hx-join">
       <div className="wrap hx-split">
-        <div className="hx-aside">
+        <div id="how" className="hx-aside">
           <Reveal as="div" className="rv hx-sticky">
             <p className="hx-label">The offer</p>
             <h2 className="hx-h2 hx-h2-xl">
@@ -75,7 +75,7 @@ export default function Join() {
               account when you are ready. 1:1 mentorship has limited spots.
             </p>
             <InView className="hx-steps-wrap">
-              <ol id="how" className="hx-steps">
+              <ol className="hx-steps">
                 {STEPS.map((step, i) => (
                   <li key={step.title} style={{ ['--i' as string]: i }}>
                     <span className="hx-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
