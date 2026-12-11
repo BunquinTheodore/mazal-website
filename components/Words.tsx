@@ -21,7 +21,7 @@ function splitNode(node: ReactNode, counter: { i: number }, keyPrefix: string): 
     const children = Children.map(el.props.children, (c, idx) =>
       splitNode(c, counter, `${keyPrefix}-c${idx}`)
     );
-    return cloneElement(el, undefined, children);
+    return cloneElement(el, { key: keyPrefix }, children);
   }
   return node;
 }

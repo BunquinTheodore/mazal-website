@@ -4,20 +4,25 @@
    depend on app/globals.css beyond browser defaults. */
 
 .jp-page {
-  --jp-bg: #050505;
+  --jp-bg: #06050f;
   --jp-ink: #f2f2f2;
   --jp-ink-2: #8c8c8c;
   --jp-ink-3: #9a9a9a;
-  --jp-line: #2a2a2a;
-  --jp-line-2: #1a1a1a;
-  --jp-card: #0d0d0d;
-  --jp-card-2: #0b0b0b;
+  --jp-line: #2c2840;
+  --jp-line-2: #1b1830;
+  --jp-card: #0f0c1f;
+  --jp-card-2: #0d0a1b;
   --jp-white: #ffffff;
 
   width: 100%;
   min-height: 100vh;
   box-sizing: border-box;
-  background: var(--jp-bg);
+  /* Money Check palette: static plum, violet and blue glows over near black navy. */
+  background:
+    radial-gradient(60% 40% at 0% 30%, rgba(206, 70, 128, 0.22), transparent 70%),
+    radial-gradient(50% 36% at 50% 0%, rgba(104, 62, 224, 0.26), transparent 70%),
+    radial-gradient(55% 40% at 100% 45%, rgba(24, 134, 196, 0.22), transparent 70%),
+    var(--jp-bg);
   color: var(--jp-ink);
   display: flex;
   flex-direction: column;
@@ -135,7 +140,7 @@
 .jp-hero-duotone {
   position: absolute;
   inset: 0;
-  background: #12100c;
+  background: #0f0c1f;
   mix-blend-mode: color;
   opacity: 0.6;
 }
@@ -475,7 +480,7 @@ a.jp-sticky-btn:active,
 .jp-photo-strip-duotone {
   position: absolute;
   inset: 0;
-  background: #12100c;
+  background: #0f0c1f;
   mix-blend-mode: color;
   opacity: 0.55;
 }

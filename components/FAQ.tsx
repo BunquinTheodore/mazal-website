@@ -6,6 +6,21 @@ import Words from '@/components/Words';
 
 const items = [
   {
+    question: 'Is MAZAL a signals group?',
+    answer:
+      'No. Analysts share setups with the reasoning and the reward to risk, so you learn why and build your own system instead of copying clicks.',
+  },
+  {
+    question: 'What if I only want to learn?',
+    answer:
+      'Join the Discord and start the free 8 part Beginner Trading Workshop. A funded account is only needed for analyst setups, live sessions and mentorship.',
+  },
+  {
+    question: 'Can I lose money?',
+    answer:
+      'Yes. Trading carries risk and any setup can lose. Nothing here is financial advice or a promise of results, so learn first and only trade what you can afford to lose.',
+  },
+  {
     question: 'Who is this community for?',
     answer:
       "Anyone curious about trading: complete beginners, experienced traders, students, creators, and brands. If you want to learn the markets with other people instead of alone, MAZAL is for you.",
@@ -40,16 +55,19 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq">
-      <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">FAQ</span>
-        <h2>
-          <Words>
-            Questions, <span className="g">answered</span>
-          </Words>
-        </h2>
+    <section id="faq" className="hx-ink">
+      <div className="wrap hx-split hx-split-faq">
+      <Reveal as="div" className="rv hx-aside">
+        <div className="hx-sticky">
+          <p className="hx-label">FAQ</p>
+          <h2 className="hx-h2">
+            <Words>
+              Questions, <span className="g">answered</span>
+            </Words>
+          </h2>
+        </div>
       </Reveal>
-      <Reveal as="div" className="wrap faq rv">
+      <Reveal as="div" className="faq rv">
         {items.map((item, index) => {
           const isOpen = openIndex === index;
           return (
@@ -62,6 +80,7 @@ export default function FAQ() {
           );
         })}
       </Reveal>
+      </div>
     </section>
   );
 }

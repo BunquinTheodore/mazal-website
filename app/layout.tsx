@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { Urbanist, Manrope, Poppins } from 'next/font/google';
+import { Urbanist, Poppins } from 'next/font/google';
 import './globals.css';
 import { ClickSoundProvider } from '@/components/ClickSoundProvider';
+import SmoothScroll from '@/components/SmoothScroll';
 
-const urbanist = Urbanist({ subsets: ['latin'], weight: ['300', '400', '500'], display: 'swap', variable: '--font-urbanist' });
-const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
-const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap', preload: false, variable: '--font-poppins' });
+// Urbanist for headings and display text, Poppins for body, labels, nav, buttons and forms.
+const urbanist = Urbanist({ subsets: ['latin'], weight: ['300', '400', '500', '700'], display: 'swap', variable: '--font-urbanist' });
+const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-poppins' });
 
 const SITE_TITLE = 'MAZAL: Build a system for your money and trades';
 const SITE_DESCRIPTION =
@@ -31,9 +32,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${urbanist.variable} ${manrope.variable} ${poppins.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${urbanist.variable} ${poppins.variable}`}>
       <body>
         <ClickSoundProvider />
+        <SmoothScroll />
         <div className="gn-splash" aria-hidden="true">
           <svg className="gn-splash-title" viewBox="0 0 572 100" role="img" aria-label="MAZAL" fill="currentColor" fillRule="evenodd">
             <defs>

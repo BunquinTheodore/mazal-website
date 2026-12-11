@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
-import { chunk } from '@/lib/utils';
 
 type Benefit = {
   img: string;
@@ -85,10 +84,8 @@ const BENEFITS: Benefit[] = [
   },
 ];
 
-/** The nine benefit cards, chunked into the three rows the marquee scrolls. */
-const BENEFIT_ROWS = chunk(BENEFITS, 3).map((row, rowIdx) =>
-  row.map((item, i) => ({ item, index: rowIdx * 3 + i }))
-);
+/** All nine benefit cards in the one row the marquee scrolls. */
+const BENEFIT_ROW = BENEFITS.map((item, index) => ({ item, index }));
 
 function BenefitCard({ item, hidden }: { item: Benefit; hidden: boolean }) {
   return (
@@ -141,20 +138,23 @@ function BenefitMarqueeRow({ row, reverse }: { row: { item: Benefit; index: numb
 
 export default function Benefits() {
   return (
-    <section id="benefits">
-      <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">What you&rsquo;ll get</span>
-        <h2><Words>What&rsquo;s <span className="g">inside</span></Words></h2>
+    <section id="benefits" className="hx-dark">
+      <Reveal as="div" className="wrap rv hx-intro">
+        <div>
+          <p className="hx-label">What you&rsquo;ll get</p>
+          <h2 className="hx-h2"><Words>What&rsquo;s <span className="g">inside</span></Words></h2>
+        </div>
+        <p className="hx-lede hx-intro-side">
+          From the free 8 part workshop to analyst setups, meetups and partner perks. Hover to pause.
+        </p>
       </Reveal>
-      <Reveal as="div" className="wrap bmarquee-wrap rv">
-        {BENEFIT_ROWS.map((row, ri) => (
-          <BenefitMarqueeRow row={row} reverse={ri % 2 === 1} key={ri} />
-        ))}
+      <Reveal as="div" className="bmarquee-wrap rv">
+        <BenefitMarqueeRow row={BENEFIT_ROW} reverse={false} />
       </Reveal>
       <Reveal as="div" className="wrap rv">
         <div className="ana">
           <div>
-            <span className="eyebrow">Sample analysis</span>
+            <p className="hx-label">Sample analysis</p>
             <h3 className="ana-title" style={{ margin: '16px 0 10px', letterSpacing: '.02em' }}>This is what analysis looks like inside</h3>
             <p style={{ color: 'var(--t2)', fontSize: '15px', maxWidth: '400px' }}>MAZAL research notes break a move down in plain language: the catalyst, the price context, and the numbers that matter. Posted for members, free.</p>
           </div>
