@@ -261,7 +261,7 @@
 /* Tighter vertical rhythm on the homepage, and balanced headings everywhere. */
 main.home > section { padding: clamp(56px, 7vw, 80px) 0; }
 main.home > section h2 { text-wrap: balance; }
-main.home > section.upbanner-sec { padding: 0; }
+main.home > section.upbanner-sec { padding: 0 0 clamp(56px, 7vw, 96px); }
 
 .fn-cta { display: flex; justify-content: center; margin-top: 26px; }
 .fn-reality { color: var(--t2); font-size: 16px; margin-top: 28px; }
