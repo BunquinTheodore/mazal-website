@@ -7,14 +7,13 @@ import { usePathname } from 'next/navigation';
 import { checkHref } from '@/components/funnel/links';
 
 const NAV_LINKS = [
-  { href: '/#about', label: 'About' },
-  { href: '/#partners', label: 'Partners' },
-  { href: '/#benefits', label: 'Benefits' },
-  { href: '/#performance', label: 'Performance' },
-  { href: '/#highlights', label: 'Highlights' },
-  { href: '/#how', label: 'How it works' },
+  // The homepage is a static page (public/brand), so links into it are full page loads.
+  { href: '/#home', label: 'Home', page: true },
+  { href: '/#who', label: 'Proof', page: true },
+  { href: '/#events', label: 'Events', page: true },
+  { href: '/#live', label: 'Live', page: true },
   { href: '/upskill', label: 'Upskill' },
-  { href: '/gn-club', label: 'Events', gn: true },
+  { href: '/gn-club', label: 'GN Club', gn: true },
 ];
 
 export default function Nav() {
@@ -42,12 +41,14 @@ export default function Nav() {
     <>
     <nav>
       <div className="navin">
-        <Link className="brand" href="/">
-          <Image src="/assets/images/asset-006.png" alt="MAZAL logo" width={130} height={120} />
+        <a className="brand" href="/#home">
+          <Image src="/brand/mark.svg" alt="MAZAL logo" width={130} height={120} unoptimized />
           MAZAL
-        </Link>
+        </a>
         <div className="navlinks">
-          {NAV_LINKS.map((l) => (
+          {NAV_LINKS.map((l) => l.page ? (
+            <a key={l.href} href={l.href}>{l.label}</a>
+          ) : (
             <Link
               key={l.href}
               href={l.href}
@@ -81,7 +82,11 @@ export default function Nav() {
         aria-hidden={!isOpen}
       >
         <div className="navdrawer-links">
-          {NAV_LINKS.map((l) => (
+          {NAV_LINKS.map((l) => l.page ? (
+            <a key={l.href} href={l.href} onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1}>
+              {l.label}
+            </a>
+          ) : (
             <Link
               key={l.href}
               href={l.href}

@@ -1,0 +1,61 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseSignup, rateKey, visitorMail, teamMail, SESSIONS } from '../lib/mazalSignup.ts';
+
+const pkg = { kind: 'package', email: ' You@Example.com ' };
+
+test('accepts a package signup and normalises the email', () => {
+  const r = parseSignup(pkg);
+  assert.equal(r.ok, true);
+  assert.equal(r.value.email, 'you@example.com');
+  assert.equal(r.value.session, '');
+});
+
+test('accepts every session offered on the page', () => {
+  for (const s of Object.keys(SESSIONS)) {
+    assert.equal(parseSignup({ kind: 'booking', email: 'a@b.co', session: s }).ok, true);
+  }
+});
+
+test('rejects forged session names, including prototype keys', () => {
+  for (const s of ['', 'free money', 'toString', '__proto__', '<b>x</b>']) {
+    assert.equal(parseSignup({ kind: 'booking', email: 'a@b.co', session: s }).ok, false);
+  }
+});
+
+test('rejects bad kinds, bad emails and non objects', () => {
+  for (const b of [null, 'x', { kind: 'other', email: 'a@b.co' }, { kind: 'package', email: 'nope' }, { kind: 'package', email: 'a@b.co,c@d.co' }, { kind: 'package', email: 'a@b.co\nbcc:x@y.co' }]) {
+    assert.equal(parseSignup(b).ok, false);
+  }
+});
+
+test('flags the honeypot', () => {
+  assert.equal(parseSignup({ ...pkg, mz_trap: 'spam' }).value.bot, true);
+  assert.equal(parseSignup({ ...pkg, website: 'https://autofilled.example' }).value.bot, false);
+});
+
+test('address variants of one inbox share a rate limit bucket', () => {
+  assert.equal(rateKey('vic.tim+1@gmail.com'), rateKey('victim@gmail.com'));
+  assert.equal(rateKey('a+9@work.ph'), 'a@work.ph');
+  assert.notEqual(rateKey('a.b@work.ph'), rateKey('ab@work.ph'));
+});
+
+test('answers outside the quiz options never reach an email', () => {
+  const r = parseSignup({ ...pkg, experience: '<script>x</script>', holding_back: 'i keep losing', commitment: 'http://evil.test' });
+  const html = teamMail(r.value).html;
+  assert.match(html, /i keep losing/);
+  assert.doesNotMatch(html, /script|evil/);
+});
+
+test('the team email escapes the visitor address', () => {
+  const r = parseSignup({ kind: 'package', email: 'a"&b@ex.co' });
+  assert.match(teamMail(r.value).html, /a&quot;&amp;b@ex.co/);
+});
+
+test('visitor emails carry the Discord invite and the right subject', () => {
+  const a = visitorMail(parseSignup(pkg).value);
+  assert.match(a.html, /discord\.com\/invite\/joinmazal/);
+  const b = visitorMail(parseSignup({ kind: 'booking', email: 'a@b.co', session: '2027 kickoff, january 9' }).value);
+  assert.match(b.subject, /2027 kickoff/);
+  assert.match(b.text, /venue on January 2/);
+});

@@ -96,8 +96,7 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
             Thanks for signing up. Our team will review your submission and reach out with your workshop slot
             details soon. In the meantime, join the community so you don&rsquo;t miss anything.
           </p>
-          {/* TODO: link */}
-          <a className="btn" href="#" target="_blank" rel="noopener">Join our Discord / FB group</a>
+<a className="btn" href="https://discord.com/invite/joinmazal" target="_blank" rel="noopener">Join our Discord</a>
         </div>
       </div>
     );
