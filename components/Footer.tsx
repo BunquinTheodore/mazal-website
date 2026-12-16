@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="fgrid">
           <div>
             <div className="fbrand">
-              <Image src="/assets/images/asset-006.png" alt="" width={130} height={120} />
+              <Image src="/brand/mark.svg" alt="" width={130} height={120} unoptimized />
               MAZAL
             </div>
             <p>A trading community where all communities unite and meet. Free to join. Good fortune, shared.</p>

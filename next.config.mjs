@@ -29,16 +29,20 @@ const nextConfig = {
   },
   async rewrites() {
     const origin = resolveCheckOrigin();
-    return [
-      { source: '/check', destination: `${origin}/check` },
-      { source: '/api/check', destination: `${origin}/api/check` },
-      { source: '/api/event', destination: `${origin}/api/event` },
-      { source: '/early-assets/:path*', destination: `${origin}/early-assets/:path*` },
-      // The quiz page links its tab icons from the root, outside the asset prefix.
-      // This site has no files at these two paths.
-      { source: '/icon.svg', destination: `${origin}/icon.svg` },
-      { source: '/apple-icon.png', destination: `${origin}/apple-icon.png` },
-    ];
+    return {
+      // The homepage is the static page in public/brand. Remove this to get app/page.tsx back.
+      beforeFiles: [{ source: '/', destination: '/brand/index.html' }],
+      afterFiles: [
+        { source: '/check', destination: `${origin}/check` },
+        { source: '/api/check', destination: `${origin}/api/check` },
+        { source: '/api/event', destination: `${origin}/api/event` },
+        { source: '/early-assets/:path*', destination: `${origin}/early-assets/:path*` },
+        // The quiz page links its tab icons from the root, outside the asset prefix.
+        // This site has no files at these two paths.
+        { source: '/icon.svg', destination: `${origin}/icon.svg` },
+        { source: '/apple-icon.png', destination: `${origin}/apple-icon.png` },
+      ],
+    };
   },
 };
 

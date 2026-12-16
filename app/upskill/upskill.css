@@ -53,7 +53,7 @@
   overflow: hidden;
   border-radius: 26px;
   border: 1px solid var(--stroke);
-  box-shadow: 0 1px 0 var(--glass-hi), 0 30px 60px rgba(0, 0, 0, 0.4), 0 0 50px rgba(192, 240, 48, 0.08);
+  box-shadow: 0 1px 0 var(--glass-hi), 0 30px 60px rgba(0, 0, 0, 0.4), 0 0 50px rgba(255,255,255, 0.08);
 }
 
 .up-hero-photo { aspect-ratio: 5 / 4; }
@@ -208,8 +208,8 @@
   align-items: center;
   justify-content: center;
   color: var(--ink);
-  background: linear-gradient(160deg, rgba(222, 255, 120, 0.9), var(--green2));
-  box-shadow: 0 0 20px rgba(192, 240, 48, 0.35);
+  background: linear-gradient(160deg, rgba(255,255,255, 0.9), var(--green2));
+  box-shadow: 0 0 20px rgba(255,255,255, 0.35);
 }
 
 .up-page .card.up-perks {
@@ -266,7 +266,7 @@
 .up-page .card.up-option-best {
   border-color: var(--gstroke);
   background: linear-gradient(160deg, color-mix(in srgb, var(--green) 16%, transparent), color-mix(in srgb, var(--blue) 22%, transparent));
-  box-shadow: 0 1px 0 var(--glass-hi), 0 0 44px rgba(192, 240, 48, 0.16), 0 24px 50px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 0 var(--glass-hi), 0 0 44px rgba(255,255,255, 0.16), 0 24px 50px rgba(0, 0, 0, 0.35);
 }
 
 .up-option-best .up-option-num,
