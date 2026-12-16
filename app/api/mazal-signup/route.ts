@@ -25,6 +25,8 @@ function allow(key: string, max: number, now: number): boolean {
 }
 
 function sameOrigin(req: NextRequest): boolean {
+  const site = req.headers.get('sec-fetch-site');
+  if (site) return site === 'same-origin';
   const origin = req.headers.get('origin');
   try {
     return origin !== null && new URL(origin).host === req.headers.get('host');
@@ -38,6 +40,8 @@ const fail = (status: number) => NextResponse.json({ ok: false }, { status });
 /** Package and live session forms on the homepage (public/brand/index.html). */
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return fail(403);
+
+  if (Number(req.headers.get('content-length') ?? '0') > 4096) return fail(413);
 
   let body: unknown;
   try {

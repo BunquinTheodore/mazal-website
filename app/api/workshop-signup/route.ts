@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { allow, idempotencyKey, imageExtension, isSameOrigin, MAX_BODY_BYTES, MAX_FILE_BYTES } from '@/lib/signupGuard';
 
 export const runtime = 'nodejs';
 
-const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
 const NOTIFY_EMAIL = 'gnclub.contactus@gmail.com';
 
@@ -24,11 +24,19 @@ const WORKSHOP_LABELS: Record<string, string> = {
  * database/storage backend in this repo (see PLAN.md "open items"), so the
  * proof screenshot is delivered as an email attachment rather than a stored
  * link -- it stays under the 10MB cap enforced below, well within Resend's
- * attachment limits. If RESEND_API_KEY is a placeholder/unset, the email
- * send is skipped and the response says so instead of falsely claiming
- * delivery -- nothing is faked.
+ * attachment limits. The email is the only record, so a missing RESEND_API_KEY
+ * or a failed send is answered with an error.
  */
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-real-ip') ?? 'unknown';
+  if (!isSameOrigin(req.headers)) {
+    console.warn('[workshop-signup] cross-origin request refused', { ip, origin: req.headers.get('origin') });
+    return NextResponse.json({ ok: false, error: 'Invalid form submission.' }, { status: 403 });
+  }
+  if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: 'File must be 10MB or smaller.' }, { status: 413 });
+  }
+
   let formData: FormData;
   try {
     formData = await req.formData();
@@ -40,6 +48,7 @@ export async function POST(req: NextRequest) {
   // every field on the form trips it, and we silently reject.
   const honeypot = String(formData.get('mz_trap') || '').trim();
   if (honeypot) {
+    console.warn('[workshop-signup] honeypot filled, submission dropped', { ip });
     // Respond as if successful so the bot doesn't learn the honeypot worked,
     // but do not process or log the submission as real.
     return NextResponse.json({ ok: true });
@@ -57,15 +66,19 @@ export async function POST(req: NextRequest) {
     errors.workshopType = 'Unknown workshop type.';
   }
   if (!fullName) errors.fullName = 'Full name is required.';
+  else if (fullName.length > 200) errors.fullName = 'Full name is too long.';
   // The workshop is free: the deposit proof and BingX UID are only for desk access,
   // so both are optional. A proof needs a UID so the team can match it to the account.
   const hasProof = proof instanceof File && proof.size > 0;
-  if (bingxUid && !/^[0-9]+$/.test(bingxUid)) {
+  if (bingxUid.length > 40) {
+    errors.bingxUid = 'BingX UID is too long.';
+  } else if (bingxUid && !/^[0-9]+$/.test(bingxUid)) {
     errors.bingxUid = 'BingX UID must contain numbers only.';
   } else if (hasProof && !bingxUid) {
     errors.bingxUid = 'BingX UID is required with a deposit proof.';
   }
   if (!message) errors.message = 'A message is required.';
+  else if (message.length > 5000) errors.message = 'Message is too long.';
 
   let proofFile: File | null = null;
   if (proof instanceof File && hasProof) {
@@ -82,24 +95,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Validation failed.', errors }, { status: 400 });
   }
 
-  console.log('[workshop-signup] new submission', {
-    workshopType,
-    fullName,
-    bingxUid,
-    messageLength: message.length,
-    proof: proofFile ? { name: proofFile.name, type: proofFile.type, size: proofFile.size } : null,
-    receivedAt: new Date().toISOString(),
-  });
+  if (!allow(ip)) {
+    console.warn('[workshop-signup] rate limited', { ip });
+    return NextResponse.json({ ok: false, error: 'Too many attempts. Try again later.' }, { status: 429 });
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
-  let emailSent = false;
+  if (!apiKey) {
+    console.error('[workshop-signup] RESEND_API_KEY is not set');
+    return NextResponse.json(UNAVAILABLE, { status: 503 });
+  }
 
-  if (apiKey) {
+  const proofBuffer = proofFile ? Buffer.from(await proofFile.arrayBuffer()) : null;
+  const proofExt = proofBuffer ? imageExtension(proofBuffer) : null;
+  if (proofBuffer && !proofExt) {
+    console.warn('[workshop-signup] upload is not a PNG or JPEG', { ip });
+    return NextResponse.json(
+      { ok: false, error: 'Validation failed.', errors: { proof: 'Only JPG or PNG images are accepted.' } },
+      { status: 400 },
+    );
+  }
+
+  {
     try {
       const resend = new Resend(apiKey);
-      const attachments = proofFile
-        ? [{ filename: proofFile.name || 'deposit-proof.jpg', content: Buffer.from(await proofFile.arrayBuffer()) }]
-        : [];
+      const attachments = proofBuffer ? [{ filename: `deposit-proof.${proofExt}`, content: proofBuffer }] : [];
       const innerCircle = proofFile ? 'Desk access request, deposit proof attached' : 'Workshop only, no deposit proof';
       const workshopLabel = WORKSHOP_LABELS[workshopType] || workshopType;
 
@@ -111,7 +131,6 @@ export async function POST(req: NextRequest) {
           <p style="margin:4px 0"><strong>BingX UID:</strong> ${bingxUid ? escapeHtml(bingxUid) : 'not given'}</p>
           <p style="margin:12px 0 4px"><strong>Message:</strong></p>
           <p style="margin:0 0 12px;white-space:pre-wrap">${escapeHtml(message)}</p>
-          <p style="margin:16px 0 0;color:#5a6b82;font-size:13px">Received ${new Date().toISOString()}.</p>
         </div>
       `;
 
@@ -121,19 +140,21 @@ export async function POST(req: NextRequest) {
         subject: `New workshop sign-up - ${workshopLabel} - ${fullName}${proofFile ? ' - desk access' : ''}`,
         html,
         attachments,
-      });
+      }, { idempotencyKey: idempotencyKey('workshop-signup', { workshopType, fullName, bingxUid, message }, proofBuffer) });
       if (error) {
-        console.error('[workshop-signup] Resend API returned an error', error);
-      } else {
-        emailSent = true;
+        console.error('[workshop-signup] Resend API returned an error', { name: error.name, message: error.message });
+        return NextResponse.json(UNAVAILABLE, { status: 502 });
       }
     } catch (err) {
-      console.error('[workshop-signup] Resend send failed', err);
+      console.error('[workshop-signup] Resend send failed', err instanceof Error ? err.message : err);
+      return NextResponse.json(UNAVAILABLE, { status: 502 });
     }
   }
 
-  return NextResponse.json({ ok: true, emailSent });
+  return NextResponse.json({ ok: true, emailSent: true });
 }
+
+const UNAVAILABLE = { ok: false, error: 'We could not send your submission. Please try again.' };
 
 function escapeHtml(value: string): string {
   return value
