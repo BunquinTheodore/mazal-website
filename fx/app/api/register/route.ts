@@ -42,6 +42,9 @@ const hostOf = (url: string | undefined | null): string | null => {
 function isSameOrigin(req: Request): boolean {
   const origin = req.headers.get('origin');
   if (!origin) return true;
+  // Set by the browser and not settable by page scripts. It holds on any host this app is served from
+  // (preview deploys, aliases, the main site's rewrite), which a list of hosts cannot.
+  if (req.headers.get('sec-fetch-site') === 'same-origin') return true;
   const originHost = hostOf(origin);
   if (!originHost) return false;
   const allowed = [hostOf(req.url), req.headers.get('host'), hostOf(process.env.NEXT_PUBLIC_SITE_URL)];
