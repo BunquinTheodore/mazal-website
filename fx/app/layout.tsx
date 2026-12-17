@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Montserrat } from 'next/font/google';
 import { SITE } from '@/lib/site';
 import './globals.css';
+import { SmoothScroll } from "@/components/SmoothScroll";
 
 const display = Montserrat({
   subsets: ['latin'],
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <body>
+        <SmoothScroll />
         <a href="#main" className="skip-link">Skip to content</a>
         {children}
       </body>
