@@ -150,3 +150,15 @@ Every call-to-action button/link on the site, by page. A CTA reused by a shared 
 | "Join Now" | Sticky mobile bar (`StickyJoinBar`) | `#signup` (in-page anchor) |
 
 **3 broken CTAs total** (all `href="#"` with no real destination): the `PoweredChip` on the homepage, "Book a Meeting" on `/gn-club`, and "Join our Discord / FB group" on both landing pages' sign-up success screens.
+
+## Changelog
+
+### 2026-12-17: Security, email and link previews ([PR #1](https://github.com/BunquinTheodore/mazal-website/pull/1))
+
+- `waitlist/` and `fx/` accept same-origin submissions that were wrongly answered with "Request rejected."
+- Join and workshop signup endpoints: origin check, rate limit, magic-byte upload checks, length caps, and a real error when Resend fails instead of a false success.
+- Security headers on the main site. Next.js 14.2.15 to 14.2.35.
+- Per-page link preview metadata and a new sharing image.
+- Deploy note: `waitlist/` (early.joinmazal.org) is a separate Vercel project that does not deploy on merge to `main`. It needs its own deploy.
+- Open: upload forms advertise 10 MB, but Vercel rejects request bodies over 4.5 MB.
+- Open: the signup rate limit is 30 per IP per 10 minutes, which a room on one venue wifi could hit during a live workshop.
