@@ -7,7 +7,7 @@ import SmoothScroll from '@/components/SmoothScroll';
 // Inter for headings and body, matching the homepage in public/brand.
 const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], display: 'swap', variable: '--font-inter' });
 
-const SITE_TITLE = 'MAZAL: Build a system for your money and trades';
+const SITE_TITLE = 'MAZAL: Build a System for Your Money and Trades';
 const SITE_DESCRIPTION =
   'Signals give you trades. MAZAL helps you build a system. Take the free Money Check, then join the community. Powered by GN Club.';
 
