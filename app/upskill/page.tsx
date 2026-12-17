@@ -22,9 +22,10 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: 'https://www.joinmazal.org/upskill',
     siteName: 'MAZAL',
+    images: [{ url: '/opengraph-image.png', width: 1200, height: 630 }],
     type: 'website',
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/opengraph-image.png'] },
 };
 
 export default function UpskillPage() {

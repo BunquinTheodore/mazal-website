@@ -36,6 +36,9 @@ export function mainSiteOrigins(): string[] {
 export function isAllowedOrigin(req: Request, trustedOrigins: readonly string[] = []): boolean {
   const header = req.headers.get('origin');
   if (!header) return true;
+  // Set by the browser and not settable by page scripts. It holds on any host this app is served from
+  // (preview deploys, aliases, the main site's rewrite), which a list of hosts cannot.
+  if (req.headers.get('sec-fetch-site') === 'same-origin') return true;
   const origin = parseUrl(header);
   if (!origin) return false;
   if (trustedOrigins.includes(origin.origin)) return true;

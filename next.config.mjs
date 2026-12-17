@@ -19,6 +19,7 @@ function resolveCheckOrigin() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   experimental: {
     // The /check rewrites are proxied to another origin; allow slow quiz responses.
     proxyTimeout: 45000,
@@ -26,6 +27,21 @@ const nextConfig = {
   images: {
     // AVIF first, WebP fallback: noticeably smaller hero and card photos on phones.
     formats: ['image/avif', 'image/webp'],
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          // Only directives that cannot affect how the pages render. No script-src: the pages use inline scripts.
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+        ],
+      },
+    ];
   },
   async rewrites() {
     const origin = resolveCheckOrigin();

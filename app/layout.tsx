@@ -15,17 +15,14 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.joinmazal.org'),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  // No title or description here, so each page's own are used. './' resolves to the page's own URL.
   openGraph: {
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    url: 'https://www.joinmazal.org',
+    url: './',
     siteName: 'MAZAL',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
   },
 };
 

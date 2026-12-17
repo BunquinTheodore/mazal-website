@@ -286,3 +286,26 @@ describe('POST /api/register', () => {
     });
   });
 });
+
+describe('POST /api/register from a host that is not on the list', () => {
+  beforeEach(() => {
+    registerLimiter.reset();
+    sendMock.mockReset();
+    sendMock.mockResolvedValue({ data: { id: 'email_1' }, error: null });
+    vi.stubEnv('RESEND_API_KEY', 're_test');
+    vi.stubEnv('NODE_ENV', 'production');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  const origin = 'https://mazal-fx-git-preview.vercel.app';
+
+  it('accepts a request the browser marks as same-origin', async () => {
+    const res = await POST(makeRequest(validBody, { origin, 'sec-fetch-site': 'same-origin' }));
+    expect(res.status).toBe(200);
+  });
+
+  it.each(['cross-site', 'same-site', 'none'])('still refuses one the browser marks as %s', async (site) => {
+    const res = await POST(makeRequest(validBody, { origin, 'sec-fetch-site': site }));
+    expect(res.status).toBe(403);
+  });
+});

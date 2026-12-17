@@ -491,3 +491,15 @@ describe('POST /api/check rate limits', () => {
     expect((await post({ ...good, email: 'last@example.com' }, { 'x-real-ip': '10.1.1.2' })).status).toBe(200);
   });
 });
+
+describe('POST /api/check from a host that is not on the list', () => {
+  const origin = 'https://mazal-website-git-preview.vercel.app';
+
+  it('accepts a request the browser marks as same-origin', async () => {
+    expect((await post(good, { origin, 'sec-fetch-site': 'same-origin' })).status).toBe(200);
+  });
+
+  it.each(['cross-site', 'same-site', 'none'])('still refuses one the browser marks as %s', async (site) => {
+    expect((await post(good, { origin, 'sec-fetch-site': site })).status).toBe(403);
+  });
+});
