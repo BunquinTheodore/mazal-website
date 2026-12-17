@@ -5,6 +5,7 @@ import { checkHref, DISCORD_URL } from '@/components/funnel/links';
 import MetalLink from '@/components/metal/MetalLink';
 import InView from './InView';
 import './home.css';
+import './home-sections.css';
 
 const STEPS = [
   {
@@ -57,118 +58,133 @@ const RETURNS = [
   },
 ] as const;
 
-/** The offer, what each level includes, how to start and what waiting costs, as one sticky split chapter. */
+const Check = () => (
+  <svg className="hz-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="M3 8.5l3 3 7-7" />
+  </svg>
+);
+
+/**
+ * The offer, in four different shapes: a wide headline with the three steps
+ * as a horizontal track, free versus funded as two plan cards, the funded
+ * levels as stepped cards, and what waiting costs as ruled columns.
+ */
 export default function Join() {
   return (
     <section id="offer" className="hx-dark hx-join">
-      <div className="wrap hx-split">
-        <div id="how" className="hx-aside">
-          <Reveal as="div" className="rv hx-sticky">
-            <p className="hx-label">The offer</p>
-            <h2 className="hx-h2 hx-h2-xl">
-              <Words>
-                Start for <span className="g">₱0</span>
-              </Words>
-            </h2>
+      <div className="wrap">
+        <Reveal as="div" id="how" className="rv hz-offer">
+          <div className="hx-intro hz-offer-head">
+            <div>
+              <p className="hx-label">The offer</p>
+              <h2 className="hx-h2 hz-offer-title">
+                <Words>
+                  Start for <span className="g">₱0</span>
+                </Words>
+              </h2>
+            </div>
             <p className="hx-lede">
               Joining, the 8 part Beginner Trading Workshop, lessons and events are free. Go further with a funded
               account when you are ready. 1:1 mentorship has limited spots.
             </p>
-            <InView className="hx-steps-wrap">
-              <ol className="hx-steps">
-                {STEPS.map((step, i) => (
-                  <li key={step.title} style={{ ['--i' as string]: i }}>
-                    <span className="hx-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                    <div>
-                      <h3>{step.title}</h3>
-                      <p>{step.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </InView>
-            <div className="hx-btns">
-              <MetalLink href={checkHref('home-offer')}>Take the Money Check</MetalLink>
-              <a className="fn-link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
-                Join the free Discord
-              </a>
-            </div>
-          </Reveal>
-        </div>
-
-        <div className="hx-main">
-          <Reveal as="div" id="access" className="rv hx-block">
-            <p className="hx-label">Everything included</p>
-            <h3 className="hx-h3">
-              <Words>
-                Learning is free. <span className="g">Setups need a funded account.</span>
-              </Words>
-            </h3>
-            <div className="hx-compare">
-              <div>
-                <h4>Free</h4>
-                <ul>
-                  {FREE.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="hx-compare-funded">
-                <h4>With a funded account</h4>
-                <ul>
-                  {FUNDED.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal as="div" className="rv hx-block">
-            <p className="hx-label">Funded levels</p>
-            <div className="hx-table hx-tiers hx-stagger" role="table" aria-label="Funded account levels">
-              <div className="hx-tr hx-th" role="row">
-                <span role="columnheader">Level</span>
-                <span role="columnheader">Net deposit</span>
-                <span role="columnheader">What you get</span>
-              </div>
-              {TIERS.map((tier, i) => (
-                <div className="hx-tr" role="row" key={tier.name} style={{ ['--i' as string]: i + 1 }}>
-                  <p role="cell" className="hx-tier-name">{tier.name}</p>
-                  <p role="cell" className="hx-tier-dep">{tier.deposit}</p>
-                  <p role="cell">{tier.gets}</p>
-                </div>
-              ))}
-            </div>
-            <p className="hx-fine">
-              Funded access needs a BingX account opened with the MAZAL referral code JOINMAZAL, and a deposit of at
-              least $50 that stays in your own account. Your level follows your net deposit, which BingX checks every
-              day. MAZAL earns a share of the trading fees from members who join that way. Setups depend on analyst
-              availability and the market, trading carries risk, and any setup can lose.
-            </p>
-          </Reveal>
-
-          <Reveal as="div" id="return" className="rv hx-block">
-            <p className="hx-label">The return</p>
-            <h3 className="hx-h3">
-              <Words>
-                What waiting <span className="g">costs you</span>
-              </Words>
-            </h3>
-            <ol className="hx-index hx-stagger">
-              {RETURNS.map((item, i) => (
-                <li key={item.title} style={{ ['--i' as string]: i }}>
-                  <span className="hx-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h4>{item.title}</h4>
-                    <p>{item.body}</p>
-                  </div>
+          </div>
+          <InView className="hz-track-wrap">
+            <ol className="hz-track">
+              {STEPS.map((step, i) => (
+                <li key={step.title} style={{ ['--i' as string]: i }}>
+                  <span className="hz-track-dot" aria-hidden="true">{i + 1}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
                 </li>
               ))}
             </ol>
-            <SectionCta label="Start with three minutes" src="home-return" />
-          </Reveal>
-        </div>
+          </InView>
+          <div className="hx-btns">
+            <MetalLink href={checkHref('home-offer')}>Take the Money Check</MetalLink>
+            <a className="fn-link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+              Join the free Discord
+            </a>
+          </div>
+        </Reveal>
+
+        <Reveal as="div" id="access" className="rv hz-block">
+          <p className="hx-label">Everything included</p>
+          <h3 className="hx-h3">
+            <Words>
+              Learning is free. <span className="g">Setups need a funded account.</span>
+            </Words>
+          </h3>
+          <div className="hz-plans">
+            <div className="hz-plan">
+              <p className="hz-plan-tag">Free</p>
+              <p className="hz-plan-price">₱0</p>
+              <p className="hz-plan-note">Join today, nothing to deposit</p>
+              <ul>
+                {FREE.map((item) => (
+                  <li key={item}>
+                    <Check />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="hz-plan hz-plan-funded">
+              <p className="hz-plan-tag">With a funded account</p>
+              <p className="hz-plan-price">From $50</p>
+              <p className="hz-plan-note">Stays in your own BingX account</p>
+              <ul>
+                <li className="hz-plan-plus">Everything in Free, plus:</li>
+                {FUNDED.map((item) => (
+                  <li key={item}>
+                    <Check />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal as="div" className="rv hz-block">
+          <p className="hx-label">Funded levels</p>
+          <ol className="hz-tiers hx-stagger" aria-label="Funded account levels">
+            {TIERS.map((tier, i) => (
+              <li key={tier.name} className="hz-tier" style={{ ['--i' as string]: i }}>
+                <span className="hz-tier-step" aria-hidden="true">Level {i + 1}</span>
+                <h4>{tier.name}</h4>
+                <p className="hz-tier-dep">
+                  <span className="sr-only">Net deposit: </span>
+                  {tier.deposit}
+                </p>
+                <p>{tier.gets}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="hx-fine">
+            Funded access needs a BingX account opened with the MAZAL referral code JOINMAZAL, and a deposit of at
+            least $50 that stays in your own account. Your level follows your net deposit, which BingX checks every
+            day. MAZAL earns a share of the trading fees from members who join that way. Setups depend on analyst
+            availability and the market, trading carries risk, and any setup can lose.
+          </p>
+        </Reveal>
+
+        <Reveal as="div" id="return" className="rv hz-block">
+          <p className="hx-label">The return</p>
+          <h3 className="hx-h3">
+            <Words>
+              What waiting <span className="g">costs you</span>
+            </Words>
+          </h3>
+          <ul className="hx-cols hz-return hx-stagger">
+            {RETURNS.map((item, i) => (
+              <li key={item.title} style={{ ['--i' as string]: i }}>
+                <span className="hz-return-word">{item.title}</span>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
+          <SectionCta label="Start with three minutes" src="home-return" />
+        </Reveal>
       </div>
     </section>
   );
