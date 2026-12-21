@@ -55,9 +55,8 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
   - `components/workshop/WhatYoullLearn.tsx` (lines 13, 19) — "TODO: course program from Julia," plus a literal list item reading "Placeholder topic, final program pending."
   - `components/workshop/Perks.tsx` (line 13) — "TODO: perk details" for the merch giveaway/VIP perks.
   - `app/live/page.tsx` (line 63) — "TODO: time and venue/online link" for the Saturday session schedule; the day/time/venue fields all currently read "To be confirmed."
-- **Two broken/placeholder CTA links (`href="#"`, go nowhere):**
+- **One broken/placeholder CTA link (`href="#"`, goes nowhere):**
   - `components/PoweredChip.tsx` (line 3) — the "Powered by GN Ventures" chip shown on every MAZAL homepage view links to `#` instead of the GN Ventures site.
-  - `components/workshop/SignupForm.tsx` (line 82) — the post-submit success screen's "Join our Discord / FB group" link is `href="#"` with an inline `{/* TODO: link */}` comment, despite a working Discord invite (`discord.gg/joinmazal`) being used everywhere else on the site.
 - **Footer legal links are mislabeled placeholders.** `components/Footer.tsx` (lines 27–29): "Risk Disclaimer," "Privacy Policy," and "Terms of Service" all point to the same `#risk` anchor, which contains only the risk-disclaimer text — there is no actual Privacy Policy or Terms of Service content anywhere in the site.
 - **No mobile navigation menu.** `app/globals.css` line 59 (`@media(max-width:900px){.navlinks{display:none}}`) hides the entire desktop nav link row (About/Highlights/Benefits/Events/Performance/Partners/FAQ) below 900px with no hamburger menu or other mobile replacement — on phones, `Nav.tsx` only exposes the logo and the "Join the community" button; in-page anchor navigation is effectively unreachable from the nav bar on mobile.
 - **GN Club portfolio item 11/11 ("Tech Run 2026") is explicitly "Coming Soon"** (`components/gn/GNPortfolio.tsx` lines 166–171) with no real photos/copy yet — an implied future event with no content behind it.
@@ -136,7 +135,7 @@ Every call-to-action button/link on the site, by page. A CTA reused by a shared 
 |---|---|---|
 | "Join Now" | Hero (`WorkshopHero`) | `#signup` (in-page anchor) |
 | "Reserve my spot" | Sign-up form (`SignupForm`) | Form submit → `POST /api/workshop-signup` |
-| "Join our Discord / FB group" | Sign-up form success state | `#` — **broken/TODO, no link set** |
+| "Join our Discord / FB group" | Sign-up form success state | `https://discord.com/invite/joinmazal` (external, new tab) |
 | "Join Now" | Repeat CTA section (`#cta-repeat`, inline in `app/workshop/page.tsx`) | `#signup` (in-page anchor) |
 | "Join Now" | Sticky mobile bar (`StickyJoinBar`) | `#signup` (in-page anchor) |
 
@@ -146,11 +145,11 @@ Every call-to-action button/link on the site, by page. A CTA reused by a shared 
 |---|---|---|
 | "Join Now" | Hero (`WorkshopHero`) | `#signup` (in-page anchor) |
 | "Reserve my spot" | Sign-up form (`SignupForm`) | Form submit → `POST /api/workshop-signup` |
-| "Join our Discord / FB group" | Sign-up form success state | `#` — **broken/TODO, no link set** (shared component with `/workshop`) |
+| "Join our Discord / FB group" | Sign-up form success state | `https://discord.com/invite/joinmazal` (external, new tab) (shared component with `/workshop`) |
 | "Join Now" | Repeat CTA section (`#cta-repeat`, inline in `app/live/page.tsx`) | `#signup` (in-page anchor) |
 | "Join Now" | Sticky mobile bar (`StickyJoinBar`) | `#signup` (in-page anchor) |
 
-**2 broken CTAs total** (all `href="#"` with no real destination): the `PoweredChip` on the homepage, and "Join our Discord / FB group" on both landing pages' sign-up success screens.
+**1 broken CTA total** (`href="#"` with no real destination): the `PoweredChip` on the homepage.
 
 ## Changelog
 
