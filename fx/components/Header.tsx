@@ -74,7 +74,7 @@ export default function Header() {
         <div className={styles.actions}>
           <NextClass className={styles.nextDesktop} />
           <a href={tg} className={`btn btn-primary shine ${styles.cta}`} {...externalProps(tg)}>
-            <span className={styles.ctaLead}>Join </span>Telegram
+            <span><span className={styles.ctaLead}>Join </span>Telegram</span>
           </a>
           <button
             type="button"
