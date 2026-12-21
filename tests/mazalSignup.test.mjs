@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseSignup, rateKey, visitorMail, teamMail, SESSIONS } from '../lib/mazalSignup.ts';
+import { turnstileKeys, verifyTurnstile } from '../lib/turnstile.ts';
 
 const pkg = { kind: 'package', email: ' You@Example.com ' };
 
@@ -58,4 +59,18 @@ test('visitor emails carry the Discord invite and the right subject', () => {
   const b = visitorMail(parseSignup({ kind: 'booking', email: 'a@b.co', session: '2027 kickoff, january 9' }).value);
   assert.match(b.subject, /2027 kickoff/);
   assert.match(b.text, /venue on January 2/);
+});
+
+test('the human check is on only when both keys are set', () => {
+  assert.equal(turnstileKeys({}), null);
+  assert.equal(turnstileKeys({ TURNSTILE_SITE_KEY: 'a' }), null);
+  assert.deepEqual(turnstileKeys({ TURNSTILE_SITE_KEY: 'a', TURNSTILE_SECRET_KEY: 'b' }), { siteKey: 'a', secret: 'b' });
+});
+
+test('the human check fails closed', async () => {
+  const reply = (success) => async () => Response.json({ success });
+  assert.equal(await verifyTurnstile('t', 's', null, reply(true)), true);
+  assert.equal(await verifyTurnstile('t', 's', null, reply(false)), false);
+  assert.equal(await verifyTurnstile(undefined, 's', null, reply(true)), false);
+  assert.equal(await verifyTurnstile('t', 's', null, async () => { throw new Error('offline'); }), false);
 });

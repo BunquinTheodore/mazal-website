@@ -34,7 +34,7 @@ function Card({ name, answers, done }: { name: string; answers: Answers; done: b
 }
 
 /** Makes the page behind the welcome screen unreachable while it is open. */
-function useInertBackground(root: React.RefObject<HTMLDivElement>, active: boolean) {
+function useInertBackground(root: React.RefObject<HTMLDivElement | null>, active: boolean) {
   useEffect(() => {
     const el = root.current;
     if (!active || !el?.parentElement) return;

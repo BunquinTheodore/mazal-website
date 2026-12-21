@@ -27,6 +27,8 @@ const nextConfig = {
   images: {
     // AVIF first, WebP fallback: noticeably smaller hero and card photos on phones.
     formats: ['image/avif', 'image/webp'],
+    // Next 16 only serves listed qualities. PhotoArc asks for 90.
+    qualities: [75, 90],
   },
   async headers() {
     return [

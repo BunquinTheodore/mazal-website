@@ -8,7 +8,7 @@ import TextField from './TextField';
 
 type Props = {
   fields: Fields;
-  headingRef: RefObject<HTMLHeadingElement>;
+  headingRef: RefObject<HTMLHeadingElement | null>;
   onEdit: (field: keyof Fields, value: string) => void;
   onStart: (at: number) => void;
 };

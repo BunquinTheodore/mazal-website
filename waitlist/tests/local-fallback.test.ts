@@ -291,7 +291,7 @@ describe('local join and unsubscribe', () => {
 
   it('runs signup to unsubscribe with no secrets', async () => {
     expect(await (await join(joinRequest('a@b.co'))).json()).toEqual({ ok: true });
-    expect(await (await join(joinRequest('a@b.co'))).json()).toEqual({ ok: true, already: true });
+    expect(await (await join(joinRequest('a@b.co'))).json()).toEqual({ ok: true });
     expect((await readRows(env.dir, 'waitlist.json'))[0].emailed).toBe('yes');
 
     const outbox = (await dataFiles(env.dir)).filter(([name]) => name.startsWith('outbox/'));

@@ -7,7 +7,7 @@ type Props = {
   firstName: string;
   result: MoneyResult;
   confirmationSent: boolean;
-  headingRef: RefObject<HTMLHeadingElement>;
+  headingRef: RefObject<HTMLHeadingElement | null>;
   onRestart: (at: number) => void;
 };
 

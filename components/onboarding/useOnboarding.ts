@@ -25,7 +25,7 @@ export function useOnboarding() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [answers, setAnswers] = useState<Answers>({});
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   // Once the screen is on its way out, further taps and keys are ignored so the close timer survives.
   const leaving = useRef(false);
 

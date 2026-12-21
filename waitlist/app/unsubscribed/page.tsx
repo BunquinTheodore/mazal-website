@@ -2,8 +2,8 @@ import Mark from '@/components/Mark';
 
 export const metadata = { title: 'Unsubscribed | MAZAL', robots: { index: false, follow: false } };
 
-export default function Unsubscribed({ searchParams }: { searchParams: { error?: string } }) {
-  const failed = Boolean(searchParams.error);
+export default async function Unsubscribed({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const failed = Boolean((await searchParams).error);
   return (
     <main className="page plain">
       <div className="aurora" aria-hidden="true" />

@@ -18,6 +18,7 @@ describe('next config', () => {
       'Referrer-Policy',
       'X-Frame-Options',
       'Permissions-Policy',
+      'Content-Security-Policy',
     ]);
   });
 });

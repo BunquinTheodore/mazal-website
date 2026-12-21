@@ -4,7 +4,7 @@ import { LETTERS, QUESTIONS, type Letter } from '@/lib/moneyCheck/questions';
 type Props = {
   index: number;
   selected: Letter | undefined;
-  headingRef: RefObject<HTMLHeadingElement>;
+  headingRef: RefObject<HTMLHeadingElement | null>;
   onAnswer: (index: number, letter: Letter, at: number) => void;
   onBack: (at: number) => void;
 };

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { parseSignup, rateKey, teamMail, visitorMail, type Mail } from '@/lib/mazalSignup';
+import { idempotencyKey } from '@/lib/signupGuard';
+import { turnstileKeys, verifyTurnstile } from '@/lib/turnstile';
 
 export const runtime = 'nodejs';
 
@@ -10,6 +12,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 const PER_IP = 60;
 const PER_ADDRESS = 3;
 const ALL_SENDS = 300;
+const MAX_BODY_BYTES = 4096;
 
 // Best effort, per server instance. Held in memory only.
 const hits = new Map<string, number[]>();
@@ -37,15 +40,39 @@ function sameOrigin(req: NextRequest): boolean {
 
 const fail = (status: number) => NextResponse.json({ ok: false }, { status });
 
+/** Stops at the cap even when the request declares no length. */
+async function readCapped(req: NextRequest): Promise<string | null> {
+  if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY_BYTES) return null;
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks).toString('utf8');
+    bytes += value.byteLength;
+    if (bytes > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+}
+
+/** Tells the homepage whether to run the human check before posting. The site key is public. */
+export function GET() {
+  return NextResponse.json({ siteKey: turnstileKeys()?.siteKey ?? '' }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
 /** Package and live session forms on the homepage (public/brand/index.html). */
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return fail(403);
 
-  if (Number(req.headers.get('content-length') ?? '0') > 4096) return fail(413);
-
   let body: unknown;
   try {
-    body = JSON.parse(await req.text());
+    const text = await readCapped(req);
+    if (text === null) return fail(413);
+    body = JSON.parse(text);
   } catch {
     return fail(400);
   }
@@ -65,14 +92,22 @@ export async function POST(req: NextRequest) {
     return fail(503);
   }
 
+  const realIp = req.headers.get('x-real-ip');
+  const turnstile = turnstileKeys();
+  // parseSignup has already refused anything that is not an object.
+  if (turnstile && !(await verifyTurnstile((body as Record<string, unknown>).turnstile, turnstile.secret, realIp))) {
+    return fail(403);
+  }
+
   const now = Date.now();
-  const ip = req.headers.get('x-real-ip') ?? 'unknown';
+  const ip = realIp ?? 'unknown';
   if (!allow(`ip:${ip}`, PER_IP, now) || !allow(`to:${rateKey(signup.email)}`, PER_ADDRESS, now) || !allow('all', ALL_SENDS, now)) return fail(429);
 
   const resend = new Resend(apiKey);
-  const send = async (label: string, to: string, mail: Mail): Promise<boolean> => {
+  // The keys are held by Resend for 24 hours and shared by every server instance, unlike the limits above.
+  const send = async (label: string, to: string, mail: Mail, key: string): Promise<boolean> => {
     try {
-      const { error } = await resend.emails.send({ from, to, replyTo: NOTIFY_EMAIL, ...mail });
+      const { error } = await resend.emails.send({ from, to, replyTo: NOTIFY_EMAIL, ...mail }, { idempotencyKey: key });
       if (error) throw new Error(`${error.name}: ${error.message}`);
       return true;
     } catch (err) {
@@ -83,8 +118,10 @@ export async function POST(req: NextRequest) {
 
   // There is no database: the team email is the record, so it goes first and must succeed
   // before the visitor is told anything was saved.
-  if (!(await send('team', NOTIFY_EMAIL, teamMail(signup)))) return fail(502);
+  if (!(await send('team', NOTIFY_EMAIL, teamMail(signup), idempotencyKey('mazal-team', signup)))) return fail(502);
   // From here the signup is recorded, so a failed confirmation must not read as "not saved".
-  const mailed = await send('visitor', signup.email, visitorMail(signup));
+  // One confirmation per inbox and session a day, however the address is written.
+  const visitorKey = idempotencyKey('mazal-visitor', [rateKey(signup.email), signup.kind, signup.session]);
+  const mailed = await send('visitor', signup.email, visitorMail(signup), visitorKey);
   return NextResponse.json({ ok: true, mailed });
 }

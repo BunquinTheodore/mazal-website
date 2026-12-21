@@ -93,12 +93,12 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Always mounted so it can fold shut; inert keeps closed links out of tab order (React 18 has no inert prop type). */}
+      {/* Always mounted so it can fold shut; inert keeps closed links out of tab order. */}
       <div
         id="mobile-menu"
         className={`gn-sheet ${styles.panel}`}
         data-open={open}
-        {...({ inert: open ? undefined : '' } as Record<string, string | undefined>)}
+        inert={!open}
       >
         <div>
           <nav className={`wrap ${styles.panelInner}`} aria-label="Mobile">
