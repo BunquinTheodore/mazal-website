@@ -19,7 +19,7 @@ const inter = localFont({
   adjustFontFallback: 'Arial',
 });
 
-const SITE_TITLE = 'MAZAL: Build a system for your money and trades';
+const SITE_TITLE = 'MAZAL: Build a System for Your Money and Trades';
 const SITE_DESCRIPTION =
   'Signals give you trades. MAZAL helps you build a system. Take the free Money Check, then join the community. Powered by GN Club.';
 

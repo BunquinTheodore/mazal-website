@@ -1,0 +1,297 @@
+/* Why now, the offer and the FAQ. Each chapter has its own composition so
+   they stop reading as the same sticky split three times. Existing tokens only. */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Why now: wide statement, full-width signal line ---------- */
+
+.hz-why {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: clamp(24px, 5vw, 80px);
+  align-items: end;
+}
+
+main.home .hz-why-title { max-width: 16ch; font-size: clamp(36px, 5.2vw, 76px); }
+.hz-why .hx-lede { margin-top: 0; }
+
+.hz-calm { grid-column: 1 / -1; max-width: none; margin-top: clamp(28px, 4vw, 48px); }
+.hz-calm svg { height: clamp(56px, 7vw, 96px); }
+.hz-calm-tags {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.hz-calm-tags span:first-child { color: var(--t3); }
+.hz-calm-tags span:last-child { color: var(--green); }
+
+/* ---------- The problem: three numbered glass cards ---------- */
+
+.hz-problem { margin-top: clamp(72px, 9vw, 128px); }
+.hz-problem-head { max-width: 640px; }
+
+.hz-cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 32px;
+}
+
+.hz-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px 30px;
+  border: var(--wglass-border, 1px solid var(--stroke));
+  border-radius: 22px;
+  background: var(--wglass-bg, var(--card));
+  box-shadow: var(--wglass-shadow-sm, none);
+  transition: border-color 0.3s ease, translate 0.3s ease;
+}
+
+.hz-card:hover { border-color: var(--gstroke); translate: 0 -3px; }
+
+.hz-card-num {
+  font-family: var(--f-display);
+  font-size: clamp(48px, 5vw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: transparent;
+  background-image: var(--mc-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.hz-card h4 { margin-top: 28px; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; }
+.hz-card p { margin-top: 10px; color: var(--t2); font-size: 15px; line-height: 1.6; }
+
+.hz-pull {
+  margin: clamp(32px, 4vw, 48px) 0 0;
+  max-width: 34ch;
+  padding-left: 24px;
+  border-left: 2px solid var(--green);
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(22px, 2.4vw, 32px);
+  line-height: 1.3;
+  color: var(--t1);
+}
+
+/* ---------- The change: before to after rows ---------- */
+
+.hz-change {
+  display: grid;
+  grid-template-columns: 4fr 8fr;
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+  margin-top: clamp(72px, 9vw, 128px);
+}
+
+.hz-shifts { list-style: none; display: grid; gap: 10px; }
+
+.hz-shifts li {
+  display: grid;
+  grid-template-columns: 1fr 28px 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.hz-shifts li:hover { border-color: var(--gstroke); background: rgba(255, 255, 255, 0.03); }
+.hz-before { color: var(--t3); font-size: 15px; text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, 0.25); }
+.hz-after { color: var(--t1); font-size: 15px; font-weight: 500; }
+.hz-arrow { width: 22px; height: 22px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- The offer: wide head, horizontal step track ---------- */
+
+main.home .hz-offer-title { font-size: clamp(56px, 9vw, 128px); max-width: none; }
+.hz-offer-head { margin-bottom: clamp(28px, 4vw, 48px); }
+
+.hz-track { list-style: none; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+
+.hz-track::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: 20px;
+  right: 20px;
+  height: 1px;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.4s cubic-bezier(0.2, 0, 0, 1) 0.2s;
+}
+
+.seen .hz-track::before { transform: scaleX(1); }
+
+.hz-track li { position: relative; }
+
+.hz-track-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--gstroke);
+  background: var(--ink);
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--green);
+}
+
+.hz-track li:first-child .hz-track-dot { background: var(--green); color: var(--ink); border-color: transparent; }
+.hz-track h3 { margin-top: 18px; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+.hz-track p { margin-top: 6px; color: var(--t2); font-size: 14px; line-height: 1.6; max-width: 34ch; }
+
+.hz-block { margin-top: clamp(72px, 9vw, 120px); }
+
+/* ---------- Free versus funded: two plan cards ---------- */
+
+.hz-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 32px; }
+
+.hz-plan {
+  display: flex;
+  flex-direction: column;
+  padding: 30px 30px 26px;
+  border: 1px solid var(--stroke);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.hz-plan-funded {
+  border: var(--wglass-border, 1px solid var(--gstroke));
+  border-color: var(--gstroke);
+  background: var(--wglass-bg, var(--card));
+  box-shadow: var(--wglass-shadow, none);
+}
+
+.hz-plan-tag { font-family: var(--f-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--t3); }
+.hz-plan-funded .hz-plan-tag { color: var(--green); }
+.hz-plan-price { margin-top: 14px; font-family: var(--f-display); font-size: clamp(36px, 4vw, 52px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.hz-plan-note { margin-top: 8px; color: var(--t3); font-size: 14px; }
+.hz-plan ul { list-style: none; margin-top: 22px; border-top: 1px solid var(--stroke); }
+.hz-plan li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; color: var(--t2); font-size: 15px; }
+.hz-plan-funded li { color: var(--t1); }
+.hz-plan li.hz-plan-plus { color: var(--t3); font-size: 13px; letter-spacing: 0.04em; }
+.hz-check { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 3px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Funded levels: stepped cards ---------- */
+
+.hz-tiers { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: end; margin-top: 28px; }
+
+.hz-tier {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 26px;
+  border: 1px solid var(--stroke);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Each level sits higher than the one before it, like a staircase. */
+.hz-tier:nth-child(1) { min-height: 220px; }
+.hz-tier:nth-child(2) { min-height: 260px; border-color: var(--gstroke); }
+.hz-tier:nth-child(3) { min-height: 300px; border-color: var(--gstroke); background: var(--wglass-bg, var(--card)); box-shadow: var(--wglass-shadow-sm, none); }
+
+.hz-tier-step { font-family: var(--f-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--t3); }
+.hz-tier h4 { margin-top: 14px; font-family: var(--f-display); font-size: 22px; }
+.hz-tier .hz-tier-dep { margin-top: 6px; color: var(--green); font-variant-numeric: tabular-nums; font-weight: 600; }
+.hz-tier p:last-child { margin-top: auto; padding-top: 18px; color: var(--t2); font-size: 14px; line-height: 1.6; }
+
+/* ---------- What waiting costs: big words over ruled columns ---------- */
+
+.hz-return { margin-top: 28px; }
+.hz-return-word { font-family: var(--f-display); font-size: clamp(28px, 3vw, 40px); font-weight: 700; letter-spacing: -0.02em; }
+.hz-return p { margin-top: 12px; }
+
+/* ---------- FAQ: centered head, two columns of cards ---------- */
+
+.hz-faq-head { max-width: 720px; margin: 0 auto; text-align: center; }
+main.home .hz-faq-head .hx-h2 { max-width: none; text-align: center; }
+.hz-faq-head .hx-lede { margin: 18px auto 0; }
+
+.hz-faq-grid.faq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: none;
+  margin: clamp(32px, 4vw, 56px) 0 0;
+  align-items: start;
+}
+
+.hz-faq-col { display: grid; gap: 14px; }
+.hz-faq-grid .q { margin-bottom: 0; }
+
+.hz-faq-ask {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 22px 26px;
+  border: 1px dashed var(--gstroke);
+  border-radius: 18px;
+  color: var(--t1);
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 16px;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.hz-faq-ask span { grid-column: 1; color: var(--t3); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; }
+.hz-faq-ask svg { grid-column: 2; grid-row: 1 / span 2; width: 22px; height: 22px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.3s ease; }
+.hz-faq-ask:hover { border-style: solid; background: rgba(255, 255, 255, 0.03); }
+.hz-faq-ask:hover svg { translate: 4px 0; }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .hz-why,
+  .hz-change,
+  .hz-plans,
+  .hz-faq-grid.faq { grid-template-columns: 1fr; }
+  .hz-cards,
+  .hz-tiers { grid-template-columns: 1fr; }
+  .hz-tier:nth-child(n) { min-height: 0; }
+  .hz-track { grid-template-columns: 1fr; gap: 22px; }
+  .hz-track::before { top: 20px; bottom: 20px; left: 20px; right: auto; width: 1px; height: auto; transform: scaleY(0); transform-origin: top; }
+  .seen .hz-track::before { transform: scaleY(1); }
+  .hz-track li { display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; }
+  .hz-track h3 { margin-top: 8px; }
+  .hz-track p { grid-column: 2; }
+  .hz-track-dot { grid-row: 1 / span 2; }
+}
+
+@media (max-width: 600px) {
+  .hz-shifts li { grid-template-columns: 1fr; gap: 6px; border-radius: 18px; }
+  .hz-arrow { rotate: 90deg; }
+  .hz-calm-tags { font-size: 10px; letter-spacing: 0.14em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hz-track::before { transform: none; transition: none; }
+  .hz-card,
+  .hz-faq-ask svg { transition: none; }
+  .hz-card:hover { translate: none; }
+}

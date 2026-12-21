@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
+import { DISCORD_URL } from '@/components/funnel/links';
+import '@/components/home/home.css';
+import '@/components/home/home-sections.css';
 
 const items = [
   {
@@ -47,6 +50,8 @@ const items = [
   },
 ];
 
+const half = Math.ceil(items.length / 2);
+
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -54,32 +59,45 @@ export default function FAQ() {
     setOpenIndex(openIndex === index ? null : index);
   };
 
+  const renderItem = (item: (typeof items)[number], index: number) => {
+    const isOpen = openIndex === index;
+    return (
+      <div className={'q' + (isOpen ? ' open' : '')} key={item.question}>
+        <button aria-expanded={isOpen} onClick={() => handleClick(index)}>
+          {item.question}
+        </button>
+        <div className="a">{item.answer}</div>
+      </div>
+    );
+  };
+
+  // Centered heading over two columns of question cards, so the FAQ does not
+  // repeat the sticky split the two chapters above it use.
   return (
     <section id="faq" className="hx-ink">
-      <div className="wrap hx-split hx-split-faq">
-      <Reveal as="div" className="rv hx-aside">
-        <div className="hx-sticky">
+      <div className="wrap">
+        <Reveal as="div" className="rv hz-faq-head">
           <p className="hx-label">FAQ</p>
           <h2 className="hx-h2">
             <Words>
               Questions, <span className="g">answered</span>
             </Words>
           </h2>
-        </div>
-      </Reveal>
-      <Reveal as="div" className="faq rv">
-        {items.map((item, index) => {
-          const isOpen = openIndex === index;
-          return (
-            <div className={'q' + (isOpen ? ' open' : '')} key={index}>
-              <button aria-expanded={isOpen} onClick={() => handleClick(index)}>
-                {item.question}
-              </button>
-              <div className="a">{item.answer}</div>
-            </div>
-          );
-        })}
-      </Reveal>
+          <p className="hx-lede">Eight short answers. Anything else, ask us on Discord.</p>
+        </Reveal>
+        <Reveal as="div" className="faq rv hz-faq-grid">
+          <div className="hz-faq-col">{items.slice(0, half).map((item, i) => renderItem(item, i))}</div>
+          <div className="hz-faq-col">
+            {items.slice(half).map((item, i) => renderItem(item, i + half))}
+            <a className="hz-faq-ask" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+              <span>Still unsure?</span>
+              Ask in the free Discord
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 12h15M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
