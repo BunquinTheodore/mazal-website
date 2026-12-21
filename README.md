@@ -80,7 +80,9 @@ Then open:
 - `http://localhost:3000/workshop` — Beginner workshop landing page
 - `http://localhost:3000/live` — Live Saturday workshop landing page
 
-Other scripts (`package.json`): `npm run build` (production build), `npm run start` (serve the production build), `npm run lint` (Next's ESLint check). No custom dev port is configured anywhere (`next.config.mjs` is empty aside from the default export) — `next dev` uses Next's default port **3000**.
+Other scripts (`package.json`): `npm run build` (production build), `npm run start` (serve the production build). No custom dev port is configured anywhere (`next.config.mjs` is empty aside from the default export) — `next dev` uses Next's default port **3000**.
+
+Homepage form protection (optional but recommended): create a Cloudflare Turnstile widget for the site's domains, then set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. `/api/mazal-signup` then requires a passed check before it sends any email. With either value unset the check is off.
 
 ---
 

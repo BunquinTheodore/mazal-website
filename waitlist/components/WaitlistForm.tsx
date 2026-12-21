@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { SITE } from '@/lib/site';
 
-type Status = 'idle' | 'sending' | 'done' | 'already' | 'error';
+type Status = 'idle' | 'sending' | 'done' | 'error';
 
 export default function WaitlistForm() {
   const [email, setEmail] = useState('');
@@ -22,9 +22,9 @@ export default function WaitlistForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, company }),
       });
-      const data: { ok?: boolean; error?: string; already?: boolean } = await res.json().catch(() => ({}));
+      const data: { ok?: boolean; error?: string } = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
-        setStatus(data.already ? 'already' : 'done');
+        setStatus('done');
         return;
       }
       setStatus('error');
@@ -35,15 +35,11 @@ export default function WaitlistForm() {
     }
   }
 
-  if (status === 'done' || status === 'already') {
+  if (status === 'done') {
     return (
       <div className="success" role="status">
-        <p className="success-title">{status === 'done' ? "you're on the list." : "you're already on the list."}</p>
-        <p className="success-sub">
-          {status === 'done'
-            ? 'check your inbox. a welcome email is on its way.'
-            : 'we have your email. you will hear from us first.'}
-        </p>
+        <p className="success-title">you&apos;re on the list.</p>
+        <p className="success-sub">check your inbox for our welcome email. if you signed up before, we already have you.</p>
         <a className="pill-btn" href={SITE.discord} target="_blank" rel="noopener noreferrer">
           join the discord
         </a>

@@ -1,3 +1,4 @@
+import { sendKey } from '@/lib/sendKey';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { validateEmail } from '@/lib/validation';
 import { signEmail, verifyEmailToken } from '@/lib/unsubscribeToken';
@@ -39,5 +40,13 @@ describe('welcome email', () => {
   });
   it('uses no dash punctuation in copy', () => {
     expect(welcomeText(url)).not.toMatch(/[\u2013\u2014]/);
+  });
+});
+
+describe('send keys', () => {
+  it('gives every spelling of one mailbox the same key, per kind of email', () => {
+    expect(sendKey('welcome', 'a.b+1@gmail.com')).toBe(sendKey('welcome', 'ab@googlemail.com'));
+    expect(sendKey('welcome', 'ab@gmail.com')).not.toBe(sendKey('welcome', 'cd@gmail.com'));
+    expect(sendKey('welcome', 'ab@gmail.com')).not.toBe(sendKey('other', 'ab@gmail.com'));
   });
 });

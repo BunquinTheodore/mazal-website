@@ -1,10 +1,13 @@
 import { confirmUrlOrNull } from '@/lib/confirmToken';
 import { sendEmail } from '@/lib/mailer';
+import { sendKey } from '@/lib/sendKey';
 import { unsubscribeUrlOrNull } from '@/lib/unsubscribeToken';
 import { CONFIRMATION_SUBJECT, confirmationHtml, confirmationText, type ConfirmationEmail } from './confirmationEmail';
 
 const DEFAULT_SENDER = 'The MAZAL team';
 const LOG_TAG = '[api/check]';
+/** Matches the thirty minutes the sheet waits before mailing the same address again. */
+const REPEAT_WINDOW_MS = 30 * 60 * 1000;
 
 /**
  * Sends the one fixed confirmation email. Returns true when it was accepted for delivery.
@@ -29,6 +32,7 @@ export async function sendConfirmationEmail(to: string): Promise<boolean> {
     html,
     text: confirmationText(content),
     unsubscribeUrl,
+    idempotencyKey: sendKey(`confirm-${Math.floor(Date.now() / REPEAT_WINDOW_MS)}`, to),
     localHtml: html,
     isPrivate: true,
   });

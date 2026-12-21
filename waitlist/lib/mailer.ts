@@ -16,6 +16,8 @@ export type OutgoingEmail = {
   html: string;
   text: string;
   unsubscribeUrl: string;
+  /** Resend drops a repeat with the same key for 24 hours, on every server instance. */
+  idempotencyKey?: string;
   /** The version written to .data/outbox/ in development. It must hold nothing that may not be stored. */
   localHtml: string;
   /**
@@ -71,7 +73,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
         'List-Unsubscribe': `<${unsubscribeUrl}>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
       },
-    });
+    }, email.idempotencyKey ? { idempotencyKey: email.idempotencyKey } : undefined);
     const { error } = await withTimeout(sending, SEND_TIMEOUT_MS);
     if (error) {
       console.error(`${logTag} Resend rejected the email`, describe(error, isPrivate));

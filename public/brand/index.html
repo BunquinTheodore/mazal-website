@@ -372,8 +372,17 @@ $$('[role=tablist]').forEach(l=>{const ts=$$('[role=tab]',l);
 // sign-up and booking
 const cfg=window.MAZAL||{};let dbp;
 const getDb=()=>dbp||(dbp=window.claude&&claude.use?Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null):Promise.resolve(null));
-async function send(d){
-  if(cfg.endpoint){const r=await fetch(cfg.endpoint,{method:'POST',body:JSON.stringify(d)});const j=await r.json();if(!j.ok)throw Error('refused');return j.mailed===false?'saved':'mailed'}
+// human check before posting. the server sends a site key only when the check is switched on
+let guard;
+const loadGuard=()=>guard||(guard=fetch(cfg.endpoint).then(r=>r.json()).then(({siteKey})=>siteKey?new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=()=>ok(siteKey);s.onerror=()=>{s.remove();no(Error('blocked'))};document.head.append(s)}):'').catch(x=>{guard=null;throw x}));
+async function human(form){
+  const key=await loadGuard();if(!key)return'';
+  const box=document.createElement('div');form.append(box);let id;
+  try{return await new Promise((ok,no)=>{const fail=()=>no(Error('unverified'));id=turnstile.render(box,{sitekey:key,appearance:'interaction-only',callback:ok,'error-callback':fail,'timeout-callback':fail})})}
+  finally{if(id!==undefined)turnstile.remove(id);box.remove()}
+}
+async function send(d,form){
+  if(cfg.endpoint){d.turnstile=await human(form);const r=await fetch(cfg.endpoint,{method:'POST',body:JSON.stringify(d)});const j=await r.json();if(!j.ok)throw Error('refused');return j.mailed===false?'saved':'mailed'}
   const db=await getDb();if(!db)throw Error('off');
   await db.collection('signups').add(d);return 'saved';
 }
@@ -386,7 +395,7 @@ $$('form[data-kind]').forEach(f=>f.addEventListener('submit',async e=>{
   const book=f.dataset.kind==='booking',s=book?$('.ss input:checked').value:'';
   const d={kind:f.dataset.kind,email:m,session:s,experience:ans.exp||'',holding_back:ans.stop||'',commitment:ans.go||'',mz_trap:f.mz_trap.value,at:new Date().toISOString()};
   const t=b.textContent;b.disabled=true;b.textContent='sending...';
-  try{const how=await send(d),o=$('#'+f.id+'-done');
+  try{const how=await send(d,f),o=$('#'+f.id+'-done');
     $('h3',o).textContent=book?'seat saved.':"you're in.";
     $('p',o).textContent=book?(how==='mailed'?`We emailed ${m} about: ${s}.`:`We saved ${m} for: ${s}.`):(how==='mailed'?`We emailed your Discord invite to ${m}. Check spam too.`:`We saved ${m} for the starter package.`);
     f.hidden=true;o.hidden=false;o.focus({preventScroll:true});o.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})

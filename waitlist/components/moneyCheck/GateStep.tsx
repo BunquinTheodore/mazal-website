@@ -11,7 +11,7 @@ import TextField from './TextField';
 
 type Props = {
   fields: Fields;
-  headingRef: RefObject<HTMLHeadingElement>;
+  headingRef: RefObject<HTMLHeadingElement | null>;
   onEdit: (field: keyof Fields, value: string) => void;
   onBack: (at: number) => void;
   /** Null when something needed for the result is missing. */

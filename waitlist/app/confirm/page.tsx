@@ -40,8 +40,8 @@ function BadLink() {
   );
 }
 
-export default function ConfirmPage({ searchParams }: { searchParams: Params }) {
-  const link = readLink(searchParams);
+export default async function ConfirmPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const link = readLink(await searchParams);
   return (
     <main className="page mc-page">
       <div className="aurora" aria-hidden="true"><i /></div>

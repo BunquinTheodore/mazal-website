@@ -2,6 +2,7 @@ import { sendEmail } from '@/lib/mailer';
 import { clientIp, registerLimiter } from '@/lib/rateLimit';
 import { readJsonObject } from '@/lib/requestBody';
 import { isAllowedOrigin } from '@/lib/requestOrigin';
+import { sendKey } from '@/lib/sendKey';
 import { callSheet, SheetNotConfiguredError } from '@/lib/sheet';
 import { unsubscribeUrlOrNull } from '@/lib/unsubscribeToken';
 import { validateEmail } from '@/lib/validation';
@@ -14,7 +15,7 @@ const MAX_BODY_BYTES = 2 * 1024;
 const SOURCE = 'waitlist teaser';
 const UNAVAILABLE = 'We could not save your spot right now. Please try again in a moment.';
 
-type Envelope = { ok: boolean; error?: string; already?: boolean };
+type Envelope = { ok: boolean; error?: string };
 const json = (body: Envelope, status = 200, headers?: Record<string, string>) =>
   Response.json(body, { status, headers });
 
@@ -31,6 +32,7 @@ async function sendWelcome(email: string): Promise<boolean> {
     html,
     text: welcomeText(link),
     unsubscribeUrl: link,
+    idempotencyKey: sendKey('welcome', email),
     localHtml: html,
   });
 }
@@ -59,7 +61,8 @@ export async function POST(req: Request) {
 
   try {
     const saved = await callSheet({ action: 'add', email: parsed.email, source: SOURCE });
-    if (saved.duplicate) return json({ ok: true, already: true });
+    // Answered like a new signup, so the form does not reveal who is already on the list.
+    if (saved.duplicate) return json({ ok: true });
   } catch (err) {
     // The sheet is the only record of the signup, so log the address to recover it from the server logs.
     console.error('[api/join] sheet write failed, signup not stored', {
