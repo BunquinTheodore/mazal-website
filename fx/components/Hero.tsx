@@ -5,6 +5,7 @@ import styles from './Hero.module.css';
 
 export default function Hero() {
   return (
+    <>
     <section id="top" className={styles.hero} aria-labelledby="hero-title">
       <div className={`wrap ${styles.grid}`}>
         <div className={styles.copy}>
@@ -13,8 +14,9 @@ export default function Hero() {
             {HERO.titleLead} <span className="accent-orange">{HERO.titleAccent}</span>
           </h1>
           <p className={`lead ${styles.sub}`}>{HERO.sub}</p>
-          <div id="register" className={styles.register}>
-            <RegisterForm />
+          <div className={styles.actions}>
+            <a href="#register" className="btn btn-primary shine">Save your free seat</a>
+            <a href="#path" className="btn btn-outline">See the 7 days</a>
           </div>
         </div>
 
@@ -41,5 +43,15 @@ export default function Hero() {
         </figure>
       </div>
     </section>
+
+    {/* The form sits just below the fold so the hero fits one screen; every "Join" link targets #register. */}
+    <section className={styles.registerBand} aria-label="Save your free seat">
+      <div className="wrap">
+        <div id="register" className={styles.register}>
+          <RegisterForm />
+        </div>
+      </div>
+    </section>
+    </>
   );
 }

@@ -27,6 +27,14 @@ export default function Nav() {
     setIsOpen(false);
   }, [pathname]);
 
+  // Escape closes the drawer, the same as every GN site menu.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen]);
+
   // Prevent background scroll while the mobile drawer is open.
   useEffect(() => {
     if (!isOpen) return;
@@ -64,15 +72,17 @@ export default function Nav() {
         </a>
         <button
           type="button"
-          className={`navburger${isOpen ? ' open' : ''}`}
+          className={`navburger gn-burger-btn${isOpen ? ' open' : ''}`}
           aria-label={isOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={isOpen}
           aria-controls="mobile-nav-drawer"
           onClick={() => setIsOpen((v) => !v)}
         >
-          <span />
-          <span />
-          <span />
+          <span className="gn-burger" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
         </button>
       </div>
     </nav>
@@ -82,22 +92,23 @@ export default function Nav() {
         aria-hidden={!isOpen}
       >
         <div className="navdrawer-links">
-          {NAV_LINKS.map((l) => l.page ? (
-            <a key={l.href} href={l.href} onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1}>
+          {NAV_LINKS.map((l, i) => l.page ? (
+            <a key={l.href} href={l.href} onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1} className="gn-sheet-item" style={{ '--i': i } as React.CSSProperties}>
               {l.label}
             </a>
           ) : (
             <Link
               key={l.href}
               href={l.href}
-              className={l.gn && onGN ? 'active' : ''}
+              className={`gn-sheet-item${l.gn && onGN ? ' active' : ''}`}
+              style={{ '--i': i } as React.CSSProperties}
               onClick={() => setIsOpen(false)}
               tabIndex={isOpen ? 0 : -1}
             >
               {l.label}
             </Link>
           ))}
-          <a className="navbtn" href={checkHref('nav')} onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1}>
+          <a className="navbtn gn-sheet-item" style={{ '--i': NAV_LINKS.length } as React.CSSProperties} href={checkHref('nav')} onClick={() => setIsOpen(false)} tabIndex={isOpen ? 0 : -1}>
             Money Check
           </a>
         </div>

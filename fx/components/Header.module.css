@@ -93,33 +93,17 @@
   justify-content: center;
 }
 
-.burger,
-.burger::before,
-.burger::after {
-  display: block;
-  width: 20px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--white);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.burger { position: relative; }
-.burger::before,
-.burger::after { content: ''; position: absolute; left: 0; }
-.burger::before { top: -6px; }
-.burger::after { top: 6px; }
-
-.burgerOpen { background: transparent; }
-.burgerOpen::before { transform: translateY(6px) rotate(45deg); }
-.burgerOpen::after { transform: translateY(-6px) rotate(-45deg); }
-
+/* Overlays the page. A panel in the flow pushes every section down while open, so menu links land past their target once it folds. */
 .panel {
-  border-top: 1px solid var(--stroke);
-  padding: 12px 0 20px;
+  --gn-sheet-top: var(--header-h);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--navy-900);
 }
-
-.panel[hidden] { display: none; }
+.panel[data-open="true"] { border-top: 1px solid var(--stroke); }
+.panelInner { padding-top: 12px; padding-bottom: 20px; }
 
 .panelLinks { list-style: none; display: grid; gap: 4px; }
 
@@ -148,10 +132,15 @@
   .menuBtn { width: 42px; height: 42px; flex-shrink: 0; }
 }
 
+@media (max-width: 374px) {
+  /* "Join Telegram" clipped inside the bar on 320px phones; the short label fits. */
+  .ctaLead { display: none; }
+}
+
 @media (max-width: 360px) {
   .cta { padding: 9px 11px; font-size: 11px; letter-spacing: 0.04em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header, .burger, .burger::before, .burger::after { transition: none; }
+  .header { transition: none; }
 }

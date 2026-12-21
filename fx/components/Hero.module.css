@@ -2,7 +2,12 @@
   position: relative;
   /* Slide under the transparent sticky header so the glow has no seam at its edge. */
   margin-top: calc(-1 * var(--header-h));
-  padding: calc(var(--header-h) + clamp(40px, 6vw, 88px)) 0 clamp(64px, 8vw, 112px);
+  /* One screen tall: content scales with the viewport height so nothing below peeks in. */
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--header-h) + clamp(16px, 4svh, 56px)) 0 clamp(24px, 5svh, 64px);
   background:
     radial-gradient(60% 50% at 85% 10%, color-mix(in srgb, var(--blue) 26%, transparent), transparent 70%),
     radial-gradient(40% 40% at 0% 100%, color-mix(in srgb, var(--orange) 10%, transparent), transparent 70%),
@@ -14,36 +19,50 @@
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
   gap: clamp(32px, 5vw, 72px);
-  align-items: start;
+  align-items: center;
+  width: 100%;
 }
 
 .copy { min-width: 0; }
 
-.title {
-  margin: 28px 0 24px;
+.hero .title {
+  margin: min(28px, 3svh) 0 min(24px, 2.6svh);
+  font-size: min(clamp(48px, 9vw, 116px), 12.5svh);
 }
 
-.sub { margin-bottom: 36px; }
+.hero .sub {
+  margin-bottom: min(36px, 4svh);
+  font-size: min(clamp(17px, 1.6vw, 20px), max(15px, 2.4svh));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.registerBand {
+  padding: clamp(48px, 7vw, 96px) 0;
+  background: var(--navy);
+}
 
 .register {
-  max-width: 620px;
+  max-width: 680px;
+  margin: 0 auto;
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
 .visual {
   margin: 0;
-  position: sticky;
-  top: calc(var(--header-h) + 24px);
-  align-self: start;
-  height: min(820px, calc(100vh - var(--header-h) - 48px));
-  min-height: 560px;
-  padding-bottom: 72px;
+  position: relative;
+  height: min(760px, calc(100svh - var(--header-h) - 2 * clamp(24px, 5svh, 64px)));
+  min-height: 420px;
+  padding-bottom: 56px;
 }
 
 .photoFrame {
   position: relative;
   height: 100%;
-  min-height: 520px;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--navy-700);
@@ -127,7 +146,8 @@
 @media (max-width: 960px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .register { max-width: none; }
-  .visual { position: relative; top: auto; height: auto; min-height: 0; padding-bottom: 0; }
+  .hero { display: block; }
+  .visual { height: auto; min-height: 0; padding-bottom: 0; }
   .photoFrame { min-height: 0; height: auto; aspect-ratio: 16 / 10; }
   .visual .photoCard { position: relative; left: auto; right: auto; margin: -56px 16px 0; }
 }
@@ -139,3 +159,6 @@
   .cardTitle { font-size: 16px; }
   .cardBody { font-size: 14px; }
 }
+
+/* Keep "7 days." on one line so the accent never splits from its number. */
+.title :global(.accent-orange) { white-space: nowrap; }
