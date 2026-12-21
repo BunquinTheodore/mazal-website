@@ -93,7 +93,15 @@
   justify-content: center;
 }
 
-.panel { --gn-sheet-top: var(--header-h); }
+/* Overlays the page. A panel in the flow pushes every section down while open, so menu links land past their target once it folds. */
+.panel {
+  --gn-sheet-top: var(--header-h);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--navy-900);
+}
 .panel[data-open="true"] { border-top: 1px solid var(--stroke); }
 .panelInner { padding-top: 12px; padding-bottom: 20px; }
 
