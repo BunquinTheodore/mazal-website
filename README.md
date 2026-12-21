@@ -57,7 +57,6 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
   - `app/live/page.tsx` (line 63) — "TODO: time and venue/online link" for the Saturday session schedule; the day/time/venue fields all currently read "To be confirmed."
 - **Two broken/placeholder CTA links (`href="#"`, go nowhere):**
   - `components/PoweredChip.tsx` (line 3) — the "Powered by GN Ventures" chip shown on every MAZAL homepage view links to `#` instead of the GN Ventures site.
-  - `components/gn/GNPartnerCTA.tsx` (line 10) — the GN Club page's primary "Book a Meeting ↗" CTA (`id="gnBookBtn"`) links to `#`; no Calendly/booking link has been wired in (also called out as a known TODO in the pre-existing README carried into this rewrite).
   - `components/workshop/SignupForm.tsx` (line 82) — the post-submit success screen's "Join our Discord / FB group" link is `href="#"` with an inline `{/* TODO: link */}` comment, despite a working Discord invite (`discord.gg/joinmazal`) being used everywhere else on the site.
 - **Footer legal links are mislabeled placeholders.** `components/Footer.tsx` (lines 27–29): "Risk Disclaimer," "Privacy Policy," and "Terms of Service" all point to the same `#risk` anchor, which contains only the risk-disclaimer text — there is no actual Privacy Policy or Terms of Service content anywhere in the site.
 - **No mobile navigation menu.** `app/globals.css` line 59 (`@media(max-width:900px){.navlinks{display:none}}`) hides the entire desktop nav link row (About/Highlights/Benefits/Events/Performance/Partners/FAQ) below 900px with no hamburger menu or other mobile replacement — on phones, `Nav.tsx` only exposes the logo and the "Join the community" button; in-page anchor navigation is effectively unreachable from the nav bar on mobile.
@@ -129,7 +128,7 @@ Every call-to-action button/link on the site, by page. A CTA reused by a shared 
 |---|---|---|
 | "Partner with us ↗" | Hero (`components/gn/GNHero.tsx`) | `#gn-partner` (in-page anchor, scrolls to partner CTA section) |
 | "View portfolio ↓" | Hero | `#gn-portfolio` (in-page anchor, scrolls to portfolio section) |
-| "Book a Meeting ↗" | Partner CTA (`components/gn/GNPartnerCTA.tsx`, `id="gnBookBtn"`) | `#` — **broken, no booking link wired in** |
+| "Book a Meeting ↗" | Partner CTA (`components/gn/GNPartnerCTA.tsx`, `id="gnBookBtn"`) | `https://calendar.app.google/FEY9QLxYfq7FTqNp6` (Google Calendar booking page, external, new tab) |
 
 ### Workshop landing page (`/workshop`)
 
@@ -151,7 +150,7 @@ Every call-to-action button/link on the site, by page. A CTA reused by a shared 
 | "Join Now" | Repeat CTA section (`#cta-repeat`, inline in `app/live/page.tsx`) | `#signup` (in-page anchor) |
 | "Join Now" | Sticky mobile bar (`StickyJoinBar`) | `#signup` (in-page anchor) |
 
-**3 broken CTAs total** (all `href="#"` with no real destination): the `PoweredChip` on the homepage, "Book a Meeting" on `/gn-club`, and "Join our Discord / FB group" on both landing pages' sign-up success screens.
+**2 broken CTAs total** (all `href="#"` with no real destination): the `PoweredChip` on the homepage, and "Join our Discord / FB group" on both landing pages' sign-up success screens.
 
 ## Changelog
 
