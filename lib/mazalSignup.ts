@@ -102,7 +102,7 @@ export function visitorMail(s: Signup): Mail {
   }
   return {
     subject: 'your free starter mazal package',
-    html: shell("you're in.", `<p style="margin:0 0 22px">Start by joining the community. That is where the signals, the live sessions and the giveaways are posted.</p>${button}`),
+    html: shell("you're in.", `<p style="margin:0 0 22px">Start by joining the community. That is where the live sessions and the giveaways are posted.</p>${button}`),
     text: `You're in.\n\nJoin the Discord: ${DISCORD_URL}\n\n${STOP}`,
   };
 }

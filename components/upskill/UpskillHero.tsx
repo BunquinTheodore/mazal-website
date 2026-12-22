@@ -2,16 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import Words from '@/components/Words';
-import Counter from '@/components/Counter';
 import { JOIN_HREF } from './links';
 
-// Counter only animates whole numbers, so 1.5K is rendered as static text.
-type Stat = { label: string } & ({ text: string } | { to: number; suffix?: string });
-const STATS: Stat[] = [
-  { text: '1.5K', label: 'members' },
-  { to: 500, suffix: '+', label: 'crypto signals' },
-  { to: 100, label: 'TP hits' },
-];
+const STATS = [{ text: '1.5K', label: 'members' }];
 
 export default function UpskillHero() {
   return (
@@ -51,7 +44,7 @@ export default function UpskillHero() {
         <div className="up-stats">
           {STATS.map((s) => (
             <div className="stat up-stat" key={s.label}>
-              <b>{'text' in s ? s.text : <Counter to={s.to} suffix={s.suffix} />}</b>
+              <b>{s.text}</b>
               <span className="up-stat-label">{s.label}</span>
             </div>
           ))}

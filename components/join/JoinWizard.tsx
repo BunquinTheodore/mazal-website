@@ -23,7 +23,6 @@ const GOALS = [
 ];
 
 const EXCLUSIVE_PERKS = [
-  'Premium winning trade signals',
   'Access to elite traders',
   'Job opportunities & remote work referrals',
   'Premium training and 1-on-1 tips',
