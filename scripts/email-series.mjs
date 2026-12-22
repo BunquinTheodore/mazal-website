@@ -6,11 +6,11 @@
  *   npm run emails on       start the emails for new sign-ups
  *   npm run emails off      stop them for everyone. People who are halfway cannot be started again
  *
- * The Resend key comes from .env.local. REPLY_TO is the inbox that answers replies:
- * without it the emails cannot be switched on.
+ * The Resend key comes from .env.local. Replies go to CONTACT_EMAIL, the team inbox.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { CONTACT_EMAIL } from '../components/legal/contact.ts';
 import { SENDER, SITE, mailPage } from '../lib/kitMail.ts';
 import { SERIES_EVENT } from '../lib/mailingList.ts';
 
@@ -78,8 +78,8 @@ export async function resend(method, path, body) {
   return res.ok ? answer : null;
 }
 
-export async function saveTemplate(e, replyTo) {
-  const template = { name: e.name, alias: e.alias, from: SENDER, subject: e.subject, html: e.html, ...(replyTo && { reply_to: replyTo }) };
+export async function saveTemplate(e) {
+  const template = { name: e.name, alias: e.alias, from: SENDER, subject: e.subject, html: e.html, reply_to: CONTACT_EMAIL };
   const old = await resend('GET', `/templates/${e.alias}`);
   if (old) await resend('PATCH', `/templates/${old.id}`, template);
   const { id } = old ?? (await resend('POST', '/templates', template));
@@ -100,7 +100,7 @@ async function main(command) {
 
   const old = await findAutomation();
   if (command === 'save') {
-    for (const e of emails) await saveTemplate(e, process.env.REPLY_TO);
+    for (const e of emails) await saveTemplate(e);
     // Resend does not let the days change while the automation runs. Texts can.
     if (old && old.status !== 'disabled') return console.log(`\nTexts saved. The automation is ${old.status}, so its days did not change.`);
     await (old ? resend('PATCH', `/automations/${old.id}`, workflow(emails)) : resend('POST', '/automations', { name: NAME, status: 'disabled', ...workflow(emails) }));
@@ -108,10 +108,6 @@ async function main(command) {
   }
   if (!old) throw new Error('Nothing is saved in Resend yet. Run "save" first.');
   if (command === 'on') {
-    for (const e of emails) {
-      const saved = await resend('GET', `/templates/${e.alias}`);
-      if (!saved?.reply_to?.length) throw new Error(`Day ${e.day} has no reply address. Run "save" with REPLY_TO set, because the emails ask people to reply.`);
-    }
     await resend('PATCH', `/automations/${old.id}`, { status: 'enabled' });
     return console.log('\nOn. New sign-ups get these emails from now on.');
   }

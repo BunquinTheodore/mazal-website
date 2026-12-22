@@ -4,7 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { kitMail } from '../lib/kitMail.ts';
 import { isListId, joinList, leaveList, retry } from '../lib/mailingList.ts';
 import { TOPICS } from '../lib/lessons.ts';
-import { problems, readSeries, workflow } from '../scripts/email-series.mjs';
+import { problems, readSeries, saveTemplate, workflow } from '../scripts/email-series.mjs';
 
 const ID = '520784e2-887d-4c25-b53c-4ad46ad38100';
 const lessons = TOPICS.flatMap((t) => t.lessons);
@@ -97,6 +97,16 @@ test('the emails after the kit are ready to send', () => {
     assert.equal(email.html.match(/\/mail\/\d\.\d-\d\d-[\w-]+\.jpg/g).length, 2, `${file} needs two slides`);
   }
   assert.ok(existsSync('public/mail/logo.png'));
+});
+
+test('replies to the emails after the kit go to the team inbox', async (t) => {
+  const saved = [];
+  process.env.RESEND_API_KEY ??= 'test';
+  t.mock.method(globalThis, 'fetch', async (url, { method, body }) => (method === 'PATCH' && saved.push(JSON.parse(body)), Response.json({ id: 'x' })));
+  await saveTemplate(readSeries()[0]);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].reply_to, 'gnclub.contactus@gmail.com');
+  assert.equal(saved[0].from, 'MAZAL <hello@joinmazal.org>');
 });
 
 test('the check catches mistakes', () => {
