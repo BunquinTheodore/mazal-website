@@ -2,7 +2,7 @@
 
 **What it does.** Someone comments **KIT** on the "everyone here started as a beginner." post. ManyChat replies under the comment and sends one DM with the link to joinmazal.org.
 
-**Before you switch it on:** the DM promises the kit by email. The live site does not send the kit yet, only a welcome email. Set everything up now, but go live after the kit email works.
+The DM promises the kit by email. The site sends that email as soon as someone signs up: [what it says](email-automation.md).
 
 **Who can do it:** someone with full control of the Mazal Facebook Page and the login of the Mazal Instagram account. About 30 minutes. ManyChat's button names can differ a little from the ones here.
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSignup, rateKey, visitorMail, teamMail, SESSIONS } from '../lib/mazalSignup.ts';
+import { parseSignup, rateKey, seatMail, teamMail, SESSIONS } from '../lib/mazalSignup.ts';
 import { turnstileKeys, verifyTurnstile } from '../lib/turnstile.ts';
 
 const pkg = { kind: 'package', email: ' You@Example.com ' };
@@ -53,12 +53,11 @@ test('the team email escapes the visitor address', () => {
   assert.match(teamMail(r.value).html, /a&quot;&amp;b@ex.co/);
 });
 
-test('visitor emails carry the Discord invite and the right subject', () => {
-  const a = visitorMail(parseSignup(pkg).value);
-  assert.match(a.html, /discord\.com\/invite\/joinmazal/);
-  const b = visitorMail(parseSignup({ kind: 'booking', email: 'a@b.co', session: '2027 kickoff, january 9' }).value);
-  assert.match(b.subject, /2027 kickoff/);
-  assert.match(b.text, /venue on January 2/);
+test('the seat email carries the Discord invite and the right subject', () => {
+  const mail = seatMail(parseSignup({ kind: 'booking', email: 'a@b.co', session: '2027 kickoff, january 9' }).value);
+  assert.match(mail.html, /discord\.com\/invite\/joinmazal/);
+  assert.match(mail.subject, /2027 kickoff/);
+  assert.match(mail.text, /venue on January 2/);
 });
 
 test('the human check is on only when both keys are set', () => {

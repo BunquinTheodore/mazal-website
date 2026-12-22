@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
+import GlassPage from '@/components/GlassPage';
 import { INVITE_URL, RESULTS, joinConfig, type JoinResult } from '@/lib/discordJoin';
-import './discord.css';
 
 // The bot's settings are read when the page is opened, not when the site is built.
 export const dynamic = 'force-dynamic';
@@ -36,25 +36,16 @@ export default async function DiscordPage({ searchParams }: { searchParams: Prom
   const button = !config || copy?.next === 'invite' ? invite : copy?.next === 'open' ? open : copy?.next === 'none' ? null : login;
 
   return (
-    <main className="dj">
-      <a className="dj-logo" href="/" aria-label="Mazal, home">
-        <svg viewBox="0 0 626 577" aria-hidden="true"><polygon points="0,0 183,0 313,380 441,0 626,0 626,214 581,214 581,330 626,330 626,577 0,577 0,330 44,330 44,214 0,214" fill="currentColor" /></svg>
-        <span>mazal</span>
-      </a>
-      <div className="dj-body">
-        <img className="dj-glass" src="/brand/img/g_m.webp" width="984" height="1200" alt="" />
-        <div className="dj-copy">
-          <h1>{copy?.title ?? 'join the mazal discord.'}</h1>
-          <p className="dj-lead">
-            {copy?.text ?? (config ? 'this adds you to the mazal discord server. nothing else.' : 'open the invite, then follow the welcome steps in discord.')}
-          </p>
-          {button && <a className="dj-btn" href={button.href}>{button.label}</a>}
-          {button === login && !copy && (
-            <p className="dj-note">you press authorize on discord&apos;s own page. we don&apos;t see your password, email or messages.</p>
-          )}
-          {button === login && <a className="dj-alt" href={INVITE_URL}>or use the normal invite</a>}
-        </div>
-      </div>
-    </main>
+    <GlassPage>
+      <h1>{copy?.title ?? 'join the mazal discord.'}</h1>
+      <p className="dj-lead">
+        {copy?.text ?? (config ? 'this adds you to the mazal discord server. nothing else.' : 'open the invite, then follow the welcome steps in discord.')}
+      </p>
+      {button && <a className="dj-btn" href={button.href}>{button.label}</a>}
+      {button === login && !copy && (
+        <p className="dj-note">you press authorize on discord&apos;s own page. we don&apos;t see your password, email or messages.</p>
+      )}
+      {button === login && <a className="dj-alt" href={INVITE_URL}>or use the normal invite</a>}
+    </GlassPage>
   );
 }

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { parseSignup, rateKey, teamMail, visitorMail, type Mail } from '@/lib/mazalSignup';
+import { kitMail } from '@/lib/kitMail';
+import { joinList, orNull, startSeries } from '@/lib/mailingList';
+import { parseSignup, rateKey, seatMail, teamMail, type Mail } from '@/lib/mazalSignup';
 import { idempotencyKey } from '@/lib/signupGuard';
 import { turnstileKeys, verifyTurnstile } from '@/lib/turnstile';
 
@@ -105,7 +107,7 @@ export async function POST(req: NextRequest) {
 
   const resend = new Resend(apiKey);
   // The keys are held by Resend for 24 hours and shared by every server instance, unlike the limits above.
-  const send = async (label: string, to: string, mail: Mail, key: string): Promise<boolean> => {
+  const send = async (label: string, to: string, mail: Mail & { from?: string; headers?: Record<string, string> }, key: string): Promise<boolean> => {
     try {
       const { error } = await resend.emails.send({ from, to, replyTo: NOTIFY_EMAIL, ...mail }, { idempotencyKey: key });
       if (error) throw new Error(`${error.name}: ${error.message}`);
@@ -116,12 +118,21 @@ export async function POST(req: NextRequest) {
     }
   };
 
-  // There is no database: the team email is the record, so it goes first and must succeed
-  // before the visitor is told anything was saved.
-  if (!(await send('team', NOTIFY_EMAIL, teamMail(signup), idempotencyKey('mazal-team', signup)))) return fail(502);
+  // There is no database. The team email and, for the kit, the mailing list are the record,
+  // so one of them must succeed before the visitor is told anything was saved.
+  const wantsKit = signup.kind === 'package';
+  const [told, listId] = await Promise.all([
+    send('team', NOTIFY_EMAIL, teamMail(signup), idempotencyKey('mazal-team', signup)),
+    wantsKit ? orNull(joinList(resend.contacts, signup.email)) : null,
+  ]);
+  if (!told && !listId) return fail(502);
   // From here the signup is recorded, so a failed confirmation must not read as "not saved".
   // One confirmation per inbox and session a day, however the address is written.
-  const visitorKey = idempotencyKey('mazal-visitor', [rateKey(signup.email), signup.kind, signup.session]);
-  const mailed = await send('visitor', signup.email, visitorMail(signup), visitorKey);
+  const visitorKey = idempotencyKey(wantsKit ? 'mazal-kit' : 'mazal-visitor', [rateKey(signup.email), signup.kind, signup.session]);
+  const [mailed] = await Promise.all([
+    send('visitor', signup.email, wantsKit ? kitMail(listId) : seatMail(signup), visitorKey),
+    // Starts the lesson emails, when they are switched on in Resend (docs/email-automation.md).
+    wantsKit ? orNull(startSeries(resend.events, signup.email)) : null,
+  ]);
   return NextResponse.json({ ok: true, mailed });
 }
