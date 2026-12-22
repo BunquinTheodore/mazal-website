@@ -6,9 +6,11 @@
 
 **Who can do it:** someone with full control of the Mazal Facebook Page and the login of the Mazal Instagram account. About 30 minutes. ManyChat's button names can differ a little from the ones here.
 
-## 1. Pick a plan
+## 1. Use the free plan
 
-The free plan covers about 25 people a month. For a real post, use Pro: about $39 a month for 2,500 people, or $29 a month paid yearly. Check [manychat.com/pricing](https://manychat.com/pricing) first.
+The [free plan](https://help.manychat.com/hc/en-us/articles/25800197498652-Free-plan) is enough to start. It covers Instagram and Facebook together, up to 4 automations (you need two) and **25 people a month**. Messages may carry ManyChat's name.
+
+After 25 people, [new ones get no answer](https://help.manychat.com/hc/en-us/articles/26788419978780-Mobile-Subscriptions) until the next month starts. That is why the caption in step 6 also names the website. When you need more, [Essential](https://help.manychat.com/hc/en-us/articles/25800276116508-Essential-plan) covers 250 people for $17 a month.
 
 ## 2. Connect the accounts
 
@@ -22,7 +24,7 @@ Help: [connect Instagram](https://help.manychat.com/hc/en-us/articles/1428129092
 
 1. **Automations > New Automation > Start from scratch.**
 2. Trigger: Instagram, **comments on a post or reel**. Choose **a specific post** and pick the "everyone here started as a beginner." post.
-3. Comments must include the keyword `KIT`. To answer every comment instead, leave the keyword filter off.
+3. Comments must include the keyword `KIT`. To answer every comment instead, leave the keyword filter off, but that uses up the 25 people faster.
 4. Turn the **public reply** on and add all three, so they rotate:
    ```
    sent! check your messages.
@@ -78,10 +80,10 @@ Use an old post with few comments. Comment from an account that is not an admin.
 - [ ] The button opens joinmazal.org on a phone.
 - [ ] It works on both Instagram and Facebook.
 
-Then point both automations at the main post, press **Set Live**, and add this line to the post's caption so people know the word:
+Then point both automations at the main post, press **Set Live**, and add this line to the post's caption:
 
 ```
-comment KIT for the free trading/investing kit (tools + guides).
+comment KIT for the free trading/investing kit (tools + guides), or get it at joinmazal.org.
 ```
 
 To stop, switch the automation off in ManyChat.
