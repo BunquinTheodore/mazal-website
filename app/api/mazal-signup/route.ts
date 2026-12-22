@@ -130,7 +130,8 @@ export async function POST(req: NextRequest) {
   if (!told && !listId) return fail(502);
   // From here the signup is recorded, so a failed confirmation must not read as "not saved".
   // One confirmation per inbox and session a day, however the address is written.
-  const visitorKey = idempotencyKey(wantsKit ? 'mazal-kit' : 'mazal-visitor', [rateKey(signup.email), signup.kind, signup.session]);
+  // The kit with a stop link differs from the one without, and Resend refuses a used key with new content.
+  const visitorKey = idempotencyKey(wantsKit ? 'mazal-kit' : 'mazal-visitor', [rateKey(signup.email), signup.kind, signup.session, ...(listId ? ['listed'] : [])]);
   const [mailed] = await Promise.all([
     send('visitor', signup.email, wantsKit ? kitMail(listId) : seatMail(signup), visitorKey),
     // Starts the lesson emails, when they are switched on in Resend (docs/email-automation.md).

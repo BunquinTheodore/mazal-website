@@ -5,7 +5,8 @@ import type { Resend } from 'resend';
 export const SERIES_EVENT = 'mazal.kit_claimed';
 
 const LIST_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const WAIT_MS = 8000;
+// Two calls in a row can spend 12 seconds on retries. Twice this limit still fits the sign-up route's maxDuration.
+const WAIT_MS = 13_000;
 const RETRIES = 3;
 
 export function isListId(value: unknown): value is string {
