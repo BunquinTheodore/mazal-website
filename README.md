@@ -24,6 +24,9 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 | `/workshop` | `app/workshop/page.tsx` | Facebook-ad landing page for the free beginner trading workshop; full funnel: hero → key message → who it's for → what you'll learn → photo gallery → how it works → perks → sign-up form → FAQ → repeat CTA → risk disclaimer; sticky mobile "Join Now" bar. |
 | `/live` | `app/live/page.tsx` | Shorter landing page for the weekly Saturday live trading session; same funnel pattern minus "who it's for," "how it works," and "perks," plus a schedule block. |
 | `/discord`, `/api/discord/*` | `app/discord/page.tsx`, `lib/discordJoin.ts` | "join with discord": adds a visitor to the Mazal server after they press Authorize. Shows the normal invite until its keys are set. Set-up: `docs/discord-bot-setup.md`. |
+| `/lessons` | `app/lessons/page.tsx`, `lib/lessons.ts` | The 14 free lessons of the kit. The PDFs are in `public/lessons/`. |
+| `/stop`, `/api/stop` | `app/stop/page.tsx`, `app/api/stop/route.ts` | Takes someone off the mailing list, from the link in the kit email. |
+| `/api/mazal-signup` | `app/api/mazal-signup/route.ts` | The homepage forms. Claiming the kit saves the person in Resend and sends the kit email. The emails after it: `docs/email-automation.md`. |
 | `/api/workshop-signup` | `app/api/workshop-signup/route.ts` | `POST` handler for both sign-up forms — server-side validation + honeypot spam check, logs metadata, does not persist data (placeholder, see Stack). |
 | `/check`, `/api/check`, `/api/event` | `next.config.mjs` rewrites | The Money Check quiz. It is built in `waitlist/` and served under this domain (assets come through `/early-assets`). Set `CHECK_ORIGIN` at build time for a deploy; development uses `http://localhost:3008`. Run both apps with `npm run dev`: this one on port 3001 (`npm run dev -- -p 3001`) and `waitlist/` on 3008. |
 

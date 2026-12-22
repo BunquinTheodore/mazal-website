@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import LegalPage, { type LegalSection } from '@/components/legal/LegalPage';
-import { CONTACT_EMAIL, LEGAL_UPDATED } from '@/components/legal/contact';
+import { CONTACT_EMAIL } from '@/components/legal/contact';
 
 const TITLE = 'Privacy Policy | MAZAL';
 const DESCRIPTION =
@@ -40,7 +40,7 @@ const SECTIONS: readonly LegalSection[] = [
       'Money Check: your first name, your email, your currency, your answers to the quiz, your result type, the date you took it, and where you came from, as a short tag on the link you clicked.',
       'Waitlist: your email, the date you signed up and which page you signed up from.',
       'Workshop and join forms: your name, your BingX UID, your message or your reasons and goals, and the deposit screenshot you upload.',
-      'Starter package and live session forms: your email, the session you picked if you booked one, and your answers to the three questions on the homepage if you answered them. These are emailed to the team through Resend and are not stored in a database.',
+      'Starter package and live session forms: your email, the session you picked if you booked one, and your answers to the three questions on the homepage if you answered them. These are emailed to the team through Resend. If you ask for the package, your email is also kept on our mailing list at Resend, so we can send you the kit and the free lessons.',
       'MAZAL FX registration: your name, email, Philippine mobile number, trading experience, and where you heard about us (optional).',
       'Messages you send us by email or on social media, if you contact us.',
     ],
@@ -87,7 +87,7 @@ const SECTIONS: readonly LegalSection[] = [
     paragraphs: ['We use these services to run the sites. Each one handles your data under its own terms and privacy policy.'],
     items: [
       'Google Sheets, through Google Apps Script, holds the Money Check and waitlist records.',
-      'Resend sends our emails. For the workshop, join and FX forms, Resend also delivers each submission, including any screenshot you attach, to the team inbox.',
+      'Resend sends our emails and holds the mailing list for the free kit. For the workshop, join and FX forms, Resend also delivers each submission, including any screenshot you attach, to the team inbox.',
       'Vercel hosts the websites and keeps the usual server logs.',
       'Google Fonts serves the typeface on our homepage, so your browser contacts Google when the page loads.',
       'Discord, when you choose to join our server. Discord has its own policy for your account and messages.',
@@ -159,7 +159,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       intro="What we collect, why, who handles it, and how to take it back. Plain English, no tricks."
-      updated={LEGAL_UPDATED}
+      updated="23 December 2026"
       sections={SECTIONS}
     />
   );

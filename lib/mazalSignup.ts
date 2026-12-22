@@ -91,19 +91,13 @@ function shell(heading: string, body: string): string {
 const button = `<a href="${DISCORD_URL}" style="${FONT}display:block;background:#000;color:#fff;text-align:center;text-decoration:none;font-weight:700;font-size:18px;padding:19px 20px;border-radius:14px">join the discord</a>`;
 const STOP = 'Reply "stop" and we take you off the list. Education only, not financial advice.';
 
-export function visitorMail(s: Signup): Mail {
-  if (s.kind === 'booking') {
-    const when = SESSIONS[s.session];
-    return {
-      subject: `your seat: ${s.session}`,
-      html: shell('your seat is saved.', `<p style="margin:0 0 6px;font-size:22px;font-weight:700">${escapeHtml(s.session)}</p><p style="margin:0 0 22px">${when}</p>${button}`),
-      text: `Your seat is saved: ${s.session}\n${when}\n\nDiscord: ${DISCORD_URL}\n\n${STOP}`,
-    };
-  }
+/** Confirms a booked seat. The kit email is in lib/kitMail.ts. */
+export function seatMail(s: Signup): Mail {
+  const when = SESSIONS[s.session];
   return {
-    subject: 'your free starter mazal package',
-    html: shell("you're in.", `<p style="margin:0 0 22px">Start by joining the community. That is where the signals, the live sessions and the giveaways are posted.</p>${button}`),
-    text: `You're in.\n\nJoin the Discord: ${DISCORD_URL}\n\n${STOP}`,
+    subject: `your seat: ${s.session}`,
+    html: shell('your seat is saved.', `<p style="margin:0 0 6px;font-size:22px;font-weight:700">${escapeHtml(s.session)}</p><p style="margin:0 0 22px">${when}</p>${button}`),
+    text: `Your seat is saved: ${s.session}\n${when}\n\nDiscord: ${DISCORD_URL}\n\n${STOP}`,
   };
 }
 
