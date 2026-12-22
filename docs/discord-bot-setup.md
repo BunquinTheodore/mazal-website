@@ -46,6 +46,8 @@ In Vercel, open `mazal-website` > **Settings > Environment Variables** and add t
 
 ## 4. Test
 
+This step works only after pull request #6 is merged, because the page is not on the live site before that. Steps 1 to 3 can be done now.
+
 Start with a private test server: add the bot there (step 2) and use that server's ID. Then switch `DISCORD_GUILD_ID` to the Mazal server and repeat with five team accounts.
 
 | Do this at `joinmazal.org/discord` | You should see |

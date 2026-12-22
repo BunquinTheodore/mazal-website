@@ -22,7 +22,7 @@ Help: [connect Instagram](https://help.manychat.com/hc/en-us/articles/1428129092
 
 1. **Automations > New Automation > Start from scratch.**
 2. Trigger: Instagram, **comments on a post or reel**. Choose **a specific post** and pick the "everyone here started as a beginner." post.
-3. Comments must include the keyword `KIT`.
+3. Comments must include the keyword `KIT`. To answer every comment instead, leave the keyword filter off.
 4. Turn the **public reply** on and add all three, so they rotate:
    ```
    sent! check your messages.
@@ -78,4 +78,10 @@ Use an old post with few comments. Comment from an account that is not an admin.
 - [ ] The button opens joinmazal.org on a phone.
 - [ ] It works on both Instagram and Facebook.
 
-Then point both automations at the main post and press **Set Live**. To stop, switch the automation off in ManyChat.
+Then point both automations at the main post, press **Set Live**, and add this line to the post's caption so people know the word:
+
+```
+comment KIT for the free trading/investing kit (tools + guides).
+```
+
+To stop, switch the automation off in ManyChat.
