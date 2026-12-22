@@ -1,0 +1,69 @@
+/* /discord: the step after sign-up. Dark glass look: black ground, one glass object, lowercase headline, white button. */
+.dj {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 32px 32px;
+  background: #000;
+  color: #fafafa;
+}
+
+.dj-logo {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.dj-logo svg { width: 36px; }
+
+.dj-body {
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  align-items: center;
+  gap: 32px;
+}
+
+.dj-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+.dj-glass { order: 1; justify-self: center; width: min(100%, 340px); height: auto; }
+
+.dj h1 { font-size: clamp(44px, 6.6vw, 88px); line-height: 1.02; text-wrap: balance; }
+.dj-lead { max-width: 480px; font-size: 21px; line-height: 1.45; color: #d4d4d8; text-wrap: pretty; }
+.dj-note { max-width: 480px; font-size: 16px; line-height: 1.5; color: #a1a1aa; }
+.dj-alt { display: inline-flex; align-items: center; min-height: 44px; margin-top: -16px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+
+.dj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 32px;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #0a0a0a;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: background 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dj-btn:hover { background: #e4e4e7; transform: translateY(-2px); }
+.dj a:focus-visible { outline: 3px solid #fafafa; outline-offset: 4px; border-radius: 12px; }
+
+@media (max-width: 820px) {
+  .dj { padding-inline: 20px; }
+  .dj-body { grid-template-columns: 1fr; align-content: center; gap: 24px; }
+  .dj-glass { order: 0; justify-self: end; width: 170px; }
+  .dj-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dj-btn { transition: none; }
+  .dj-btn:hover { transform: none; }
+}
