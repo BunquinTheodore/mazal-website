@@ -23,12 +23,12 @@ export const PER_IP = 30;
 // shortcut: in memory, so the limit is per server instance; move to a shared store if abuse appears.
 const hits = new Map<string, number[]>();
 
-export function allow(ip: string, now = Date.now()): boolean {
+export function allow(ip: string, now = Date.now(), max = PER_IP): boolean {
   hits.forEach((times, key) => {
     if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key);
   });
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= PER_IP) return false;
+  if (recent.length >= max) return false;
   hits.set(ip, [...recent, now]);
   return true;
 }
