@@ -4,7 +4,7 @@
  *   npm run emails          check the texts, change nothing
  *   npm run emails save     save them in Resend
  *   npm run emails on       start the emails for new sign-ups
- *   npm run emails off      stop them, also for people halfway
+ *   npm run emails off      stop them for everyone. People who are halfway cannot be started again
  *
  * The Resend key comes from .env.local. REPLY_TO is the inbox that answers replies:
  * without it the emails cannot be switched on.
@@ -101,8 +101,8 @@ async function main(command) {
   const old = await findAutomation();
   if (command === 'save') {
     for (const e of emails) await saveTemplate(e, process.env.REPLY_TO);
-    // Resend does not let the days change while the automation is on. Texts can.
-    if (old?.status === 'enabled') return console.log('\nTexts saved. The automation is on, so its days did not change.');
+    // Resend does not let the days change while the automation runs. Texts can.
+    if (old && old.status !== 'disabled') return console.log(`\nTexts saved. The automation is ${old.status}, so its days did not change.`);
     await (old ? resend('PATCH', `/automations/${old.id}`, workflow(emails)) : resend('POST', '/automations', { name: NAME, status: 'disabled', ...workflow(emails) }));
     return console.log('\nSaved in Resend. The automation is off.');
   }

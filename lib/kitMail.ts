@@ -80,7 +80,7 @@ const plain = (md: string) =>
     .replace(/^!\[.*\n+/, '')
     .replace(/^### /gm, '')
     .replace(/\*\*\[([^\]]+)\]\(([^)]+)\)\*\*|\[([^\]]+)\]\(([^)]+)\)/g, (_, a, b, c, d) => `${a ?? c}: ${b ?? d}`)
-    .replace(/\*\*?|`/g, '');
+    .replace(/\*\*?|`| →/g, '');
 
 const SUBJECT = 'your free trading/investing kit is here. open this first.';
 const PREVIEW = "tools, Discord access and 14 lessons most traders wish they'd had sooner.";

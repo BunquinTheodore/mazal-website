@@ -306,7 +306,7 @@ A stop loss is an order that closes your trade at a price you pick in advance. M
 **Subject:** you don't have to trade alone  
 **Preview:** Four weeks in. Come meet everyone.
 
-![Mazal members at an event](../public/mail/community.jpg)
+![Mazal members at a workshop](../public/mail/crowd.jpg)
 
 ### 60+
 events so far

@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { kitMail } from '@/lib/kitMail';
-import { joinList, orNull, startSeries } from '@/lib/mailingList';
+import { joinList, orNull, retry, startSeries } from '@/lib/mailingList';
 import { parseSignup, rateKey, seatMail, teamMail, type Mail } from '@/lib/mazalSignup';
 import { idempotencyKey } from '@/lib/signupGuard';
 import { turnstileKeys, verifyTurnstile } from '@/lib/turnstile';
 
 export const runtime = 'nodejs';
+// Room for the retries when Resend is busy.
+export const maxDuration = 30;
 
 const NOTIFY_EMAIL = 'gnclub.contactus@gmail.com';
 const WINDOW_MS = 10 * 60 * 1000;
@@ -109,7 +111,7 @@ export async function POST(req: NextRequest) {
   // The keys are held by Resend for 24 hours and shared by every server instance, unlike the limits above.
   const send = async (label: string, to: string, mail: Mail & { from?: string; headers?: Record<string, string> }, key: string): Promise<boolean> => {
     try {
-      const { error } = await resend.emails.send({ from, to, replyTo: NOTIFY_EMAIL, ...mail }, { idempotencyKey: key });
+      const { error } = await retry(() => resend.emails.send({ from, to, replyTo: NOTIFY_EMAIL, ...mail }, { idempotencyKey: key }));
       if (error) throw new Error(`${error.name}: ${error.message}`);
       return true;
     } catch (err) {

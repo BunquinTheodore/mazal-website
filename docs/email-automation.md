@@ -36,7 +36,7 @@ All emails come from **MAZAL**, hello@joinmazal.org, and are sent by Resend.
 
 ## Switch the 17 emails on
 
-Needs this repository on your computer, with `RESEND_API_KEY` in `.env.local`.
+Needs this repository on your computer, Node 24 or newer, and `RESEND_API_KEY` in `.env.local`.
 
 1. Read them all in [emails/series.md](../emails/series.md).
 2. Save them with the inbox that answers replies, because most of them ask people to reply:
@@ -52,17 +52,20 @@ Only people who sign up after this get them. Everyone gets the series once, and 
 
 ## Switch them off
 
-`npm run emails off`. People who are halfway stop getting them too. In Resend it is under **Automations**.
+- **For new sign-ups only:** in Resend, open **Automations**, stop it and choose **Stop new runs**. People who are halfway get the rest.
+- **For everyone, right now:** `npm run emails off`. People who are halfway get nothing more, also not when you switch the emails on again.
 
 ## Change a text or a day
 
 1. Edit [emails/series.md](../emails/series.md).
 2. `npm run emails` checks the texts, links, pictures and days.
-3. `npm run emails save` puts them in Resend. Texts change right away, also while the emails are on. To change days, switch the emails off first.
+3. `npm run emails save` puts them in Resend. Texts change right away, also while the emails are on.
+
+Settle the days before you switch the emails on. After that they can only change once the emails are off for everyone, see above.
 
 ## Good to know
 
-- **Limit:** Resend's free plan sends [100 emails a day](https://resend.com/docs/knowledge-base/account-quotas-and-limits). Each kit sign-up uses two, one to the person and one to the team, so about 50 sign-ups a day. After that, people are still saved but get no kit email. Upgrade Resend before a big post.
+- **Limit:** Resend's free plan sends [100 emails a day](https://resend.com/docs/knowledge-base/account-quotas-and-limits). Each kit sign-up uses two, one to the person and one to the team, so about 50 sign-ups a day. After that, people are still saved, but they get no kit email and the team gets no copy with their answers. Upgrade Resend before a big post.
 - **The list:** everyone who claims the kit is in Resend, under **Contacts**. Resend's free plan holds 1,000 of them.
 - **Stopping:** every email has a stop link. Someone who stops gets no lesson emails again, even after a new sign-up. They still get the kit when they ask for it.
 - **Lessons:** the page is [joinmazal.org/lessons](https://www.joinmazal.org/lessons). Search engines are asked to leave it out, because it is part of the kit.

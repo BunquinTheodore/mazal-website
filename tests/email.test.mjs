@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { kitMail } from '../lib/kitMail.ts';
-import { isListId, joinList, leaveList } from '../lib/mailingList.ts';
+import { isListId, joinList, leaveList, retry } from '../lib/mailingList.ts';
 import { TOPICS } from '../lib/lessons.ts';
 import { problems, readSeries, workflow } from '../scripts/email-series.mjs';
 
@@ -38,11 +38,36 @@ test('joining the list never re-adds someone who is already on it', async () => 
     create: async (q) => (calls.push(['create', q]), added),
   });
   assert.equal(await joinList(contacts({ data: { id: ID, unsubscribed: true } }), 'a@b.co'), ID);
-  assert.deepEqual(calls.splice(0), [['get', { email: 'a@b.co' }]]);
+  assert.deepEqual(calls.splice(0), [['get', { email: 'a%40b.co' }]]);
   assert.equal(await joinList(contacts({ data: null, error: { name: 'not_found' } }, { data: { id: ID } }), 'a@b.co'), ID);
   assert.deepEqual(calls.splice(0).at(-1), ['create', { email: 'a@b.co' }]);
-  await assert.rejects(joinList(contacts({ data: null, error: { name: 'rate_limit_exceeded' } }), 'a@b.co'));
-  assert.equal(calls.length, 1, 'an unclear answer must not create anyone');
+  await assert.rejects(joinList(contacts({ data: null, error: { name: 'internal_server_error' } }), 'a@b.co'));
+  assert.equal(calls.splice(0).length, 1, 'an unclear answer must not create anyone');
+});
+
+test('a typed address cannot change which Resend page is asked', async () => {
+  const asked = [];
+  const contacts = { get: async ({ email }) => (asked.push(new URL(`https://api.resend.com/contacts/${email}`)), { data: { object: 'list', data: [] } }), create: async () => assert.fail('created') };
+  for (const email of ['../domains?@a.co', '?x=@a.co', '#@a.co', 'a/../../emails@a.co', 'a+b@a.co']) {
+    // An answer that is not one person is refused, too.
+    await assert.rejects(joinList(contacts, email));
+    const { pathname, search, hash } = asked.at(-1);
+    assert.deepEqual([pathname.split('/').slice(0, 2).join('/'), pathname.split('/').length, search, hash], ['/contacts', 3, '', '']);
+    assert.equal(decodeURIComponent(pathname.split('/')[2]), email);
+  }
+});
+
+test('Resend being busy is retried, anything else is not', async () => {
+  const run = async (...names) => {
+    let calls = 0;
+    const result = await retry(async () => ({ error: names[calls++] ? { name: names[calls - 1] } : null }), 1);
+    return [calls, result.error?.name ?? 'sent'];
+  };
+  const busy = 'rate_limit_exceeded';
+  assert.deepEqual(await run(), [1, 'sent']);
+  assert.deepEqual(await run(busy, busy), [3, 'sent']);
+  assert.deepEqual(await run(busy, busy, busy, busy, busy), [4, busy]);
+  assert.deepEqual(await run('daily_quota_exceeded'), [1, 'daily_quota_exceeded']);
 });
 
 test('leaving the list only counts when Resend agrees', async () => {
