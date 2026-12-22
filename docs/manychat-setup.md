@@ -1,0 +1,81 @@
+# ManyChat: reply to comments and send the kit by DM
+
+**What it does.** Someone comments **KIT** on the "everyone here started as a beginner." post. ManyChat replies under the comment and sends one DM with the link to joinmazal.org.
+
+**Before you switch it on:** the DM promises the kit by email. The live site does not send the kit yet, only a welcome email. Set everything up now, but go live after the kit email works.
+
+**Who can do it:** someone with full control of the Mazal Facebook Page and the login of the Mazal Instagram account. About 30 minutes. ManyChat's button names can differ a little from the ones here.
+
+## 1. Pick a plan
+
+The free plan covers about 25 people a month. For a real post, use Pro: about $39 a month for 2,500 people, or $29 a month paid yearly. Check [manychat.com/pricing](https://manychat.com/pricing) first.
+
+## 2. Connect the accounts
+
+1. In Instagram, make sure Mazal is a **professional account** linked to the Mazal Facebook Page, and that access to messages is allowed.
+2. Sign up at [manychat.com](https://manychat.com) with a team email, not a personal one.
+3. In ManyChat, open **Settings > Channels** and connect **Instagram** and **Facebook Messenger**.
+
+Help: [connect Instagram](https://help.manychat.com/hc/en-us/articles/14281290924444-How-To-Connect-Instagram-to-Manychat).
+
+## 3. Instagram automation
+
+1. **Automations > New Automation > Start from scratch.**
+2. Trigger: Instagram, **comments on a post or reel**. Choose **a specific post** and pick the "everyone here started as a beginner." post.
+3. Comments must include the keyword `KIT`.
+4. Turn the **public reply** on and add all three, so they rotate:
+   ```
+   sent! check your messages.
+   ```
+   ```
+   just messaged you the link. check message requests too.
+   ```
+   ```
+   done. the kit link is in your dms.
+   ```
+5. Add one message with this text:
+   ```
+   hi! here's your free trading/investing kit (tools + guides). pop in your email and we'll send it over. education only, trading can lose you money.
+   ```
+6. Add one button, `get the free kit`, that opens:
+   ```
+   https://www.joinmazal.org/?utm_source=instagram&utm_medium=comment&utm_campaign=kit
+   ```
+
+Help: [Instagram comments trigger](https://help.manychat.com/hc/en-us/articles/14281316989724-Instagram-Post-and-Reel-Comments-trigger).
+
+## 4. Facebook automation
+
+Make a second automation with the same steps and texts. Two things change:
+
+- Trigger: Facebook, **comments on a post**. Pick the post from the **Published posts** tab.
+- Button link:
+  ```
+  https://www.joinmazal.org/?utm_source=facebook&utm_medium=comment&utm_campaign=kit
+  ```
+
+Help: [Facebook comments trigger](https://help.manychat.com/hc/en-us/articles/14281386567836-Facebook-Comments-Trigger).
+
+## 5. If they write back
+
+Meta allows **one** DM per comment, within seven days. You can only send more after the person answers.
+
+| They ask | Reply |
+| --- | --- |
+| Is it free? | `yes, the kit is free. no deposit needed.` |
+| What's inside? | `a google sheet with a position calculator, a trade journal and a stats dashboard, plus 14 short lessons.` |
+| I didn't get the email | `check spam first. still nothing? tell us here and a team member will help.` |
+| Anything about a trade, a coin or money | Hand over to a team member. Never give trade advice. |
+
+Never ask for a password, a seed phrase or a wallet.
+
+## 6. Test before the main post
+
+Use an old post with few comments. Comment from an account that is not an admin.
+
+- [ ] `KIT`, `kit` and `Kit` each get one public reply and one DM.
+- [ ] A comment without the word gets nothing.
+- [ ] The button opens joinmazal.org on a phone.
+- [ ] It works on both Instagram and Facebook.
+
+Then point both automations at the main post and press **Set Live**. To stop, switch the automation off in ManyChat.
