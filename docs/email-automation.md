@@ -1,6 +1,6 @@
 # Email automation
 
-All emails come from **MAZAL**, hello@joinmazal.org, and are sent by Resend.
+All emails come from **MAZAL**, hello@joinmazal.org, and are sent by Resend. Replies go to the team's Gmail inbox, gnclub.contactus@gmail.com.
 
 | Email | When | Status |
 | --- | --- | --- |
@@ -39,11 +39,7 @@ All emails come from **MAZAL**, hello@joinmazal.org, and are sent by Resend.
 Needs this repository on your computer, Node 24 or newer, and `RESEND_API_KEY` in `.env.local`.
 
 1. Read them all in [emails/series.md](../emails/series.md).
-2. Save them with the inbox that answers replies, because most of them ask people to reply:
-   ```
-   REPLY_TO=team@example.com npm run emails save
-   ```
-3. Start them:
+2. Start them:
    ```
    npm run emails on
    ```
