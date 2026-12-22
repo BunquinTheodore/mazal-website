@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     siteName: 'MAZAL FX',
     locale: 'en_PH',
     type: 'website',
-    images: [{ url: '/images/mazal-fx-og.jpg', width: 1200, height: 1200, alt: 'MAZAL FX, forex trading community' }],
+    images: [{ url: '/images/mazal-fx-og.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'MAZAL FX: learn to trade in 7 days. Free 7-day forex workshop.' }],
   },
   twitter: { card: 'summary_large_image' },
 };
