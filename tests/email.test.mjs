@@ -9,16 +9,22 @@ import { problems, readSeries, saveTemplate, workflow } from '../scripts/email-s
 const ID = '520784e2-887d-4c25-b53c-4ad46ad38100';
 const lessons = TOPICS.flatMap((t) => t.lessons);
 
-test('the kit email has both sheets as copies, the lessons and the Discord invite', () => {
+test('the guide email has the lessons, both sheets as copies and its own Discord invite', () => {
   const { html, text, from } = kitMail(ID);
   assert.equal(from, 'MAZAL <hello@joinmazal.org>');
   for (const body of [html, text]) {
     assert.equal(body.match(/docs\.google\.com\/spreadsheets\/d\/[\w-]+\/copy/g).length, 2);
     assert.match(body, /https:\/\/www\.joinmazal\.org\/lessons/);
-    assert.match(body, /https:\/\/discord\.gg\/joinmazal/);
+    assert.match(body, /https:\/\/discord\.gg\/GejkfqTcNw/);
     assert.match(body, /not financial advice|Nothing here is financial advice/);
-    assert.doesNotMatch(body, /\{|\[|\*\*|###|undefined|BingX|starter package/);
+    assert.doesNotMatch(body, /\$\{|\*\*|###|undefined|BingX|starter package|href="#"|data:image/);
   }
+});
+
+test('every picture in the guide email exists on the site', () => {
+  const files = [...kitMail(ID).html.matchAll(/<img src="https:\/\/www\.joinmazal\.org(\/mail\/[^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(files, ['/mail/free-guide.png']);
+  assert.ok(existsSync(`public${files[0]}`));
 });
 
 test('the kit email can be stopped, by link and by the mail app button', () => {
