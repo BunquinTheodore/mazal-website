@@ -21,11 +21,13 @@ export default async function Unsubscribe({ searchParams }: { searchParams: Prom
           <Mark className="top-mark lockup-mark" />
         </span>
       </header>
-      <section className="hero">
+      {/* No splash screen here, so the text does not wait for one. */}
+      <section className="hero" style={{ animation: 'none' }}>
         <h1 className="headline small">stop these emails?</h1>
         <p className="sub say">we take you off the list, so our emails to you end here.</p>
-        <form className="act" action={`/api/unsubscribe?${new URLSearchParams({ page: '1', e: email, t })}`} method="post">
-          <button className="pill-btn btn" type="submit">stop the emails</button>
+        {/* The button takes its place in the page by itself, as if the form around it were not there. */}
+        <form style={{ display: 'contents' }} action={`/api/unsubscribe?${new URLSearchParams({ page: '1', e: email, t })}`} method="post">
+          <button className="pill-btn btn act" type="submit">stop the emails</button>
         </form>
       </section>
     </main>
