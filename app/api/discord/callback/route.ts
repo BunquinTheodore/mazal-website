@@ -14,10 +14,8 @@ export async function GET(req: NextRequest) {
   if (!config) return NextResponse.redirect(INVITE_URL);
 
   const show = (result: JoinResult) => {
-    const page = new URL('/discord', req.nextUrl.origin);
-    page.searchParams.set('result', result);
-    const res = NextResponse.redirect(page);
-    res.headers.set('Cache-Control', 'no-store');
+    // Relative, so the visitor always stays on the site they are on.
+    const res = new NextResponse(null, { status: 307, headers: { Location: `/discord?result=${result}`, 'Cache-Control': 'no-store' } });
     res.cookies.set(STATE_COOKIE, '', { path: '/api/discord', maxAge: 0 });
     return res;
   };

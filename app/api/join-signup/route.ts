@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { allow, idempotencyKey, imageExtension, isSameOrigin, MAX_BODY_BYTES, MAX_FILE_BYTES } from '@/lib/signupGuard';
+import { allow, errorName, idempotencyKey, imageExtension, isSameOrigin, MAX_FILE_BYTES, oneLine, readForm } from '@/lib/signupGuard';
 
 export const runtime = 'nodejs';
 
@@ -20,30 +20,30 @@ const NOTIFY_EMAIL = 'gnclub.contactus@gmail.com';
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-real-ip') ?? 'unknown';
   if (!isSameOrigin(req.headers)) {
-    console.warn('[join-signup] cross-origin request refused', { ip, origin: req.headers.get('origin') });
+    console.warn('[join-signup] cross-origin request refused');
     return NextResponse.json({ ok: false, error: 'Invalid form submission.' }, { status: 403 });
   }
-  if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY_BYTES) {
-    return NextResponse.json({ ok: false, error: 'File must be 10MB or smaller.' }, { status: 413 });
-  }
 
-  let formData: FormData;
+  let formData: FormData | null;
   try {
-    formData = await req.formData();
+    formData = await readForm(req);
   } catch {
     return NextResponse.json({ ok: false, error: 'Invalid form submission.' }, { status: 400 });
+  }
+  if (!formData) {
+    return NextResponse.json({ ok: false, error: 'File must be 10MB or smaller.' }, { status: 413 });
   }
 
   const honeypot = String(formData.get('mz_trap') || '').trim();
   if (honeypot) {
-    console.warn('[join-signup] honeypot filled, submission dropped', { ip });
+    console.warn('[join-signup] honeypot filled, submission dropped');
     return NextResponse.json({ ok: true });
   }
 
-  const fullName = String(formData.get('fullName') || '').trim();
-  const bingxUid = String(formData.get('bingxUid') || '').trim();
-  const reasons = formData.getAll('reasons').map((v) => String(v).trim()).filter(Boolean);
-  const goals = formData.getAll('goals').map((v) => String(v).trim()).filter(Boolean);
+  const fullName = oneLine(formData.get('fullName'));
+  const bingxUid = oneLine(formData.get('bingxUid'));
+  const reasons = formData.getAll('reasons').map(oneLine).filter(Boolean);
+  const goals = formData.getAll('goals').map(oneLine).filter(Boolean);
   const proof = formData.get('proof');
 
   const errors: Record<string, string> = {};
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (!allow(ip)) {
-    console.warn('[join-signup] rate limited', { ip });
+    console.warn('[join-signup] rate limited');
     return NextResponse.json({ ok: false, error: 'Too many attempts. Try again later.' }, { status: 429 });
   }
 
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
   const proofBuffer = proofFile ? Buffer.from(await proofFile.arrayBuffer()) : null;
   const proofExt = proofBuffer ? imageExtension(proofBuffer) : null;
   if (proofBuffer && !proofExt) {
-    console.warn('[join-signup] upload is not a PNG or JPEG', { ip });
+    console.warn('[join-signup] upload is not a PNG or JPEG');
     return NextResponse.json(
       { ok: false, error: 'Validation failed.', errors: { proof: 'Only JPG or PNG images are accepted.' } },
       { status: 400 },
@@ -132,11 +132,11 @@ export async function POST(req: NextRequest) {
         ],
       }, { idempotencyKey: idempotencyKey('join-signup', { fullName, bingxUid, reasons, goals }, proofBuffer) });
       if (error) {
-        console.error('[join-signup] Resend API returned an error', { name: error.name, message: error.message });
+        console.error(`[join-signup] Resend API returned an error: ${errorName(error)}`);
         return NextResponse.json(UNAVAILABLE, { status: 502 });
       }
     } catch (err) {
-      console.error('[join-signup] Resend send failed', err instanceof Error ? err.message : err);
+      console.error(`[join-signup] Resend send failed: ${errorName(err)}`);
       return NextResponse.json(UNAVAILABLE, { status: 502 });
     }
   }

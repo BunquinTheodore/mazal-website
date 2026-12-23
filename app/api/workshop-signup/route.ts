@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { allow, idempotencyKey, imageExtension, isSameOrigin, MAX_BODY_BYTES, MAX_FILE_BYTES } from '@/lib/signupGuard';
+import { allow, errorName, idempotencyKey, imageExtension, isSameOrigin, manyLines, MAX_FILE_BYTES, oneLine, readForm } from '@/lib/signupGuard';
 
 export const runtime = 'nodejs';
 
@@ -30,34 +30,34 @@ const WORKSHOP_LABELS: Record<string, string> = {
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-real-ip') ?? 'unknown';
   if (!isSameOrigin(req.headers)) {
-    console.warn('[workshop-signup] cross-origin request refused', { ip, origin: req.headers.get('origin') });
+    console.warn('[workshop-signup] cross-origin request refused');
     return NextResponse.json({ ok: false, error: 'Invalid form submission.' }, { status: 403 });
   }
-  if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY_BYTES) {
-    return NextResponse.json({ ok: false, error: 'File must be 10MB or smaller.' }, { status: 413 });
-  }
 
-  let formData: FormData;
+  let formData: FormData | null;
   try {
-    formData = await req.formData();
+    formData = await readForm(req);
   } catch {
     return NextResponse.json({ ok: false, error: 'Invalid form submission.' }, { status: 400 });
+  }
+  if (!formData) {
+    return NextResponse.json({ ok: false, error: 'File must be 10MB or smaller.' }, { status: 413 });
   }
 
   // Honeypot: real users never see or fill this field. Any bot that fills
   // every field on the form trips it, and we silently reject.
   const honeypot = String(formData.get('mz_trap') || '').trim();
   if (honeypot) {
-    console.warn('[workshop-signup] honeypot filled, submission dropped', { ip });
+    console.warn('[workshop-signup] honeypot filled, submission dropped');
     // Respond as if successful so the bot doesn't learn the honeypot worked,
     // but do not process or log the submission as real.
     return NextResponse.json({ ok: true });
   }
 
   const workshopType = String(formData.get('workshopType') || '').trim();
-  const fullName = String(formData.get('fullName') || '').trim();
-  const bingxUid = String(formData.get('bingxUid') || '').trim();
-  const message = String(formData.get('message') || '').trim();
+  const fullName = oneLine(formData.get('fullName'));
+  const bingxUid = oneLine(formData.get('bingxUid'));
+  const message = manyLines(formData.get('message'));
   const proof = formData.get('proof');
 
   const errors: Record<string, string> = {};
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (!allow(ip)) {
-    console.warn('[workshop-signup] rate limited', { ip });
+    console.warn('[workshop-signup] rate limited');
     return NextResponse.json({ ok: false, error: 'Too many attempts. Try again later.' }, { status: 429 });
   }
 
@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
   const proofBuffer = proofFile ? Buffer.from(await proofFile.arrayBuffer()) : null;
   const proofExt = proofBuffer ? imageExtension(proofBuffer) : null;
   if (proofBuffer && !proofExt) {
-    console.warn('[workshop-signup] upload is not a PNG or JPEG', { ip });
+    console.warn('[workshop-signup] upload is not a PNG or JPEG');
     return NextResponse.json(
       { ok: false, error: 'Validation failed.', errors: { proof: 'Only JPG or PNG images are accepted.' } },
       { status: 400 },
@@ -142,11 +142,11 @@ export async function POST(req: NextRequest) {
         attachments,
       }, { idempotencyKey: idempotencyKey('workshop-signup', { workshopType, fullName, bingxUid, message }, proofBuffer) });
       if (error) {
-        console.error('[workshop-signup] Resend API returned an error', { name: error.name, message: error.message });
+        console.error(`[workshop-signup] Resend API returned an error: ${errorName(error)}`);
         return NextResponse.json(UNAVAILABLE, { status: 502 });
       }
     } catch (err) {
-      console.error('[workshop-signup] Resend send failed', err instanceof Error ? err.message : err);
+      console.error(`[workshop-signup] Resend send failed: ${errorName(err)}`);
       return NextResponse.json(UNAVAILABLE, { status: 502 });
     }
   }

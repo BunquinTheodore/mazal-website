@@ -25,22 +25,31 @@ export async function retry<T extends { error: { name: string } | null }>(call: 
 
 /** The result, or null when Resend failed or took too long. Nobody waits on the mailing list. */
 export async function orNull<T>(work: Promise<T>): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, fail) => {
+    timer = setTimeout(() => fail(new Error('no answer in time')), WAIT_MS);
+  });
   try {
-    return await Promise.race([work, new Promise<never>((_, fail) => setTimeout(() => fail(new Error('no answer in time')), WAIT_MS))]);
+    return await Promise.race([work, late]);
   } catch (err) {
-    console.error('[mailing list]', err instanceof Error ? err.message : err);
+    console.error('[mailing list]', err instanceof Error ? err.message : 'failed');
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-/** The person's id on the list, added if they are new. */
-export async function joinList(contacts: Pick<Resend['contacts'], 'get' | 'create'>, email: string): Promise<string> {
+/** The person's id on the list, added if they are new. `inbox` is the one spelling their address has there (listAddress). */
+export async function joinList(contacts: Pick<Resend['contacts'], 'get' | 'create'>, email: string, inbox = email): Promise<string> {
   // Look first: creating someone again would undo an earlier "stop these emails".
-  // Encoded, because the library puts the address into the request path as it was typed.
-  const found = await retry(() => contacts.get({ email: encodeURIComponent(email) }));
-  if (isListId(found.data?.id)) return found.data.id;
-  if (found.error?.name !== 'not_found') throw new Error(`could not look someone up: ${found.error?.name}`);
-  const added = await retry(() => contacts.create({ email }));
+  // As typed too, for people who joined before an inbox had one spelling.
+  for (const address of new Set([email, inbox])) {
+    // Encoded, because the library puts the address into the request path as it was typed.
+    const found = await retry(() => contacts.get({ email: encodeURIComponent(address) }));
+    if (isListId(found.data?.id)) return found.data.id;
+    if (found.error?.name !== 'not_found') throw new Error(`could not look someone up: ${found.error?.name}`);
+  }
+  const added = await retry(() => contacts.create({ email: inbox }));
   if (!added.data) throw new Error(`could not add someone: ${added.error?.name}`);
   return added.data.id;
 }
@@ -52,7 +61,8 @@ export async function leaveList(contacts: Pick<Resend['contacts'], 'update'>, id
   return true;
 }
 
-export async function startSeries(events: Pick<Resend['events'], 'send'>, email: string): Promise<void> {
-  const { error } = await retry(() => events.send({ event: SERIES_EVENT, email }));
+/** By id, so the lessons go to the person on the list and stop when that person says stop. */
+export async function startSeries(events: Pick<Resend['events'], 'send'>, contactId: string): Promise<void> {
+  const { error } = await retry(() => events.send({ event: SERIES_EVENT, contactId }));
   if (error) throw new Error(`could not start the lesson emails: ${error.name}`);
 }

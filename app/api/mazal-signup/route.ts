@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { kitMail } from '@/lib/kitMail';
 import { joinList, orNull, retry, startSeries } from '@/lib/mailingList';
-import { parseSignup, rateKey, seatMail, teamMail, type Mail } from '@/lib/mazalSignup';
-import { idempotencyKey } from '@/lib/signupGuard';
+import { listAddress, parseSignup, rateKey, seatMail, teamMail, type Mail } from '@/lib/mazalSignup';
+import { allow, errorName, idempotencyKey, readCapped } from '@/lib/signupGuard';
 import { turnstileKeys, verifyTurnstile } from '@/lib/turnstile';
 
 export const runtime = 'nodejs';
@@ -11,25 +11,12 @@ export const runtime = 'nodejs';
 export const maxDuration = 30;
 
 const NOTIFY_EMAIL = 'gnclub.contactus@gmail.com';
-const WINDOW_MS = 10 * 60 * 1000;
+// Best effort, per server instance and ten minutes.
 // High enough for a room of people on one venue wifi or a mobile carrier's shared address.
 const PER_IP = 60;
 const PER_ADDRESS = 3;
 const ALL_SENDS = 300;
 const MAX_BODY_BYTES = 4096;
-
-// Best effort, per server instance. Held in memory only.
-const hits = new Map<string, number[]>();
-
-function allow(key: string, max: number, now: number): boolean {
-  for (const [k, times] of hits) {
-    if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(k);
-  }
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= max) return false;
-  hits.set(key, [...recent, now]);
-  return true;
-}
 
 function sameOrigin(req: NextRequest): boolean {
   const site = req.headers.get('sec-fetch-site');
@@ -44,25 +31,6 @@ function sameOrigin(req: NextRequest): boolean {
 
 const fail = (status: number) => NextResponse.json({ ok: false }, { status });
 
-/** Stops at the cap even when the request declares no length. */
-async function readCapped(req: NextRequest): Promise<string | null> {
-  if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY_BYTES) return null;
-  if (!req.body) return '';
-  const reader = req.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) return Buffer.concat(chunks).toString('utf8');
-    bytes += value.byteLength;
-    if (bytes > MAX_BODY_BYTES) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-}
-
 /** Tells the homepage whether to run the human check before posting. The site key is public. */
 export function GET() {
   return NextResponse.json({ siteKey: turnstileKeys()?.siteKey ?? '' }, { headers: { 'Cache-Control': 'no-store' } });
@@ -74,9 +42,9 @@ export async function POST(req: NextRequest) {
 
   let body: unknown;
   try {
-    const text = await readCapped(req);
-    if (text === null) return fail(413);
-    body = JSON.parse(text);
+    const bytes = await readCapped(req, MAX_BODY_BYTES);
+    if (bytes === null) return fail(413);
+    body = JSON.parse(bytes.toString('utf8'));
   } catch {
     return fail(400);
   }
@@ -104,18 +72,23 @@ export async function POST(req: NextRequest) {
   }
 
   const now = Date.now();
-  const ip = realIp ?? 'unknown';
-  if (!allow(`ip:${ip}`, PER_IP, now) || !allow(`to:${rateKey(signup.email)}`, PER_ADDRESS, now) || !allow('all', ALL_SENDS, now)) return fail(429);
+  const limits = [
+    [`signup-ip:${realIp ?? 'unknown'}`, PER_IP],
+    [`signup-to:${rateKey(signup.email)}`, PER_ADDRESS],
+    ['signup-all', ALL_SENDS],
+  ] as const;
+  if (!limits.every(([key, max]) => allow(key, now, max))) return fail(429);
 
   const resend = new Resend(apiKey);
   // The keys are held by Resend for 24 hours and shared by every server instance, unlike the limits above.
   const send = async (label: string, to: string, mail: Mail & { from?: string; headers?: Record<string, string> }, key: string): Promise<boolean> => {
     try {
       const { error } = await retry(() => resend.emails.send({ from, to, replyTo: NOTIFY_EMAIL, ...mail }, { idempotencyKey: key }));
-      if (error) throw new Error(`${error.name}: ${error.message}`);
-      return true;
+      // The key was used before, for the same inbox spelled differently, or is in use right now. Either way the email is there.
+      if (!error || error.name === 'invalid_idempotent_request' || error.name === 'concurrent_idempotent_requests') return true;
+      throw error;
     } catch (err) {
-      console.error(`[mazal-signup] ${label} email failed`, err);
+      console.error(`[mazal-signup] ${label} email failed: ${errorName(err)}`);
       return false;
     }
   };
@@ -123,9 +96,10 @@ export async function POST(req: NextRequest) {
   // There is no database. The team email and, for the kit, the mailing list are the record,
   // so one of them must succeed before the visitor is told anything was saved.
   const wantsKit = signup.kind === 'package';
+  const inbox = wantsKit ? listAddress(signup.email) : null;
   const [told, listId] = await Promise.all([
     send('team', NOTIFY_EMAIL, teamMail(signup), idempotencyKey('mazal-team', signup)),
-    wantsKit ? orNull(joinList(resend.contacts, signup.email)) : null,
+    inbox ? orNull(joinList(resend.contacts, signup.email, inbox)) : null,
   ]);
   if (!told && !listId) return fail(502);
   // From here the signup is recorded, so a failed confirmation must not read as "not saved".
@@ -135,7 +109,7 @@ export async function POST(req: NextRequest) {
   const [mailed] = await Promise.all([
     send('visitor', signup.email, wantsKit ? kitMail(listId) : seatMail(signup), visitorKey),
     // Starts the lesson emails, when they are switched on in Resend (docs/email-automation.md).
-    wantsKit ? orNull(startSeries(resend.events, signup.email)) : null,
+    listId ? orNull(startSeries(resend.events, listId)) : null,
   ]);
   return NextResponse.json({ ok: true, mailed });
 }
