@@ -20,8 +20,7 @@ export default function Counter({ to, prefix = '', suffix = '' }: { to: number; 
 
     const loader = document.querySelector('.ld');
     const time = loader?.getAnimations().find((a) => (a as CSSAnimation).animationName === 'ld')?.currentTime;
-    // It is there but off to the side when people come from another page of the site.
-    const covered = typeof time === 'number' && time < COVERED_UNTIL && loader?.getBoundingClientRect().left === 0;
+    const covered = typeof time === 'number' && time < COVERED_UNTIL;
     if (!covered && el.getBoundingClientRect().top < innerHeight) return;
 
     let frame = 0;

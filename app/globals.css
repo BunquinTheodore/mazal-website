@@ -32,13 +32,6 @@
 .ld-fly{inset:0;animation:ld-fly .5s .54s var(--ez) both}
 .ld-mark{left:50%;top:50%;width:calc(var(--s)*.9555);aspect-ratio:626/577;margin:calc(var(--s)*-.4519) 0 0 calc(var(--s)*-.3642);clip-path:polygon(0 0,29.233% 0,50% 65.858%,70.447% 0,100% 0,100% 37.088%,92.812% 37.088%,92.812% 57.192%,100% 57.192%,100% 100%,0 100%,0 57.192%,7.029% 57.192%,7.029% 37.088%,0 37.088%);animation:ld-flat .5s .54s var(--ez) both}
 .ld-mark i{inset:0 auto 0 0;width:170%;background:linear-gradient(90deg,#fff 60%,transparent);animation:ld-white .36s .26s var(--ez) both}
-/* It greets people when they arrive. From one page of the site to the next it stays away: the old page fades into the new
-   one and the mark never leaves the screen. Once that fade is over the long delay keeps it away. */
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-.ld{transition:translate 0s 9999s}
-:root:active-view-transition .ld{translate:-200vw 0;transition:none}
-.brand img,.brand svg{view-transition-name:mark}
-::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.3s;animation-timing-function:var(--ez)}
 @keyframes ld{from,to{visibility:visible}}
 @keyframes ld-lit{from{transform:translateX(-46%) skewX(-12deg)}to{transform:translateX(58%) skewX(-12deg)}}
 @keyframes ld-white{from{transform:translateX(-100%)}}
