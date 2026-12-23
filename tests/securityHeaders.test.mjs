@@ -70,13 +70,14 @@ test('the homepage runs its own inline scripts and no other', () => {
 });
 
 test('the homepage may load from exactly the hosts it uses', () => {
-  const loaded = homepage.replace(/<(?:a|meta)\b[^>]*>|<link rel="(?:canonical|preconnect)"[^>]*>|xmlns="[^"]*"|'http:\/\/www\.w3\.org[^']*'/g, '');
+  // The script turns some buttons into Discord invite links: a link is somewhere to go, not something the page loads.
+  const loaded = homepage.replace(/<(?:a|meta)\b[^>]*>|<link rel="(?:canonical|preconnect)"[^>]*>|xmlns="[^"]*"|'http:\/\/www\.w3\.org[^']*'|\ba\.href\s*=\s*'https:\/\/discord\.gg\/[^']*'/g, '');
   const used = new Set([...loaded.matchAll(/https?:\/\/[\w.-]+/g)].map(([host]) => host));
   // Google's stylesheet brings the font files from this second host.
   if (used.has('https://fonts.googleapis.com')) used.add('https://fonts.gstatic.com');
   const allowed = new Set(Object.values(policyOf('/')).flat().filter((s) => s.startsWith('http')));
   assert.deepEqual([...allowed].sort(), [...used].sort());
-  assert.deepEqual(policyOf('/')['frame-src'], ['https://challenges.cloudflare.com']);
+  assert.deepEqual(policyOf('/')['frame-src'], ['https://challenges.cloudflare.com', 'https://www.facebook.com']);
   assert.ok(policyOf('/')['script-src'].includes('https://challenges.cloudflare.com'));
   assert.deepEqual(policyOf('/')['connect-src'], ["'self'"]);
 });

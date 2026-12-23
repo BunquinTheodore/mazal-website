@@ -59,7 +59,8 @@ function homepagePolicy() {
   const humanCheck = 'https://challenges.cloudflare.com';
   return contentPolicy({
     'script-src': `'self' ${isDev ? "'unsafe-inline'" : hashes.join(' ')} ${humanCheck}`,
-    'frame-src': humanCheck,
+    // The competition videos load Facebook's player in a frame after a tap.
+    'frame-src': `${humanCheck} https://www.facebook.com`,
     ...(googleFonts && { 'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com", 'font-src': "'self' https://fonts.gstatic.com" }),
   });
 }
