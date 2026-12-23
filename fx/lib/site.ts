@@ -11,7 +11,7 @@ export const SITE = {
   tagline: 'Learn to trade in 7 days.',
   description:
     'A free, beginner-friendly 7-day forex workshop by MAZAL. Read charts, plan a trade and manage risk, live with a coach and a community of Filipino traders.',
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://fx.joinmazal.org',
+  url: process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://fx.joinmazal.org',
   parentSite: 'https://joinmazal.org',
   /** Shown in the header pill. null renders "Next class: announced on Telegram". */
   nextClass: null as string | null,

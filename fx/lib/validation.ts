@@ -13,13 +13,15 @@ export type ValidationResult =
   | { ok: false; errors: Partial<Record<keyof Registration, string>> };
 
 const LIMITS = { fullName: 80, email: 120, mobile: 20, heardFrom: 40 } as const;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Plain ASCII, so a look-alike or invisible character is refused. Never starts like a spreadsheet formula. */
+const EMAIL_RE = /^(?![=+-])[a-z0-9!#$%&'*+/=?^_`{|}~.-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])$/;
 /** PH mobile: 09XXXXXXXXX or +639XXXXXXXXX, spaces and dashes allowed. */
 const PH_MOBILE_RE = /^(\+639|09)\d{9}$/;
 
-/** Control characters (CR, LF, tab, NUL, DEL, etc.) never belong in these single-line fields. */
-// eslint-disable-next-line no-control-regex
-const CONTROL_RE = /[\u0000-\u001f\u007f]/;
+/** Control characters and line breaks (CR, LF, tab, NUL, DEL, U+2028, etc.) never belong in these single-line fields. */
+const CONTROL_RE = /[\p{Cc}\p{Zl}\p{Zp}]/u;
+/** Characters nobody can see, some of which turn the text around. They come along with copied text, so they are dropped. */
+const INVISIBLE_RE = /\p{Cf}/gu;
 
 const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
@@ -28,7 +30,7 @@ export function normalizeMobile(raw: string): string {
 }
 
 export function validateRegistration(input: Record<string, unknown>): ValidationResult {
-  const fullName = clean(input.fullName);
+  const fullName = clean(input.fullName).replace(INVISIBLE_RE, '').trim();
   const email = clean(input.email).toLowerCase();
   const mobile = normalizeMobile(clean(input.mobile));
   const experience = clean(input.experience);
@@ -39,7 +41,7 @@ export function validateRegistration(input: Record<string, unknown>): Validation
   else if (fullName.length < 2) errors.fullName = 'Please enter your full name.';
   else if (fullName.length > LIMITS.fullName) errors.fullName = 'Name is too long.';
 
-  if (CONTROL_RE.test(email) || !EMAIL_RE.test(email)) errors.email = 'Please enter a valid email.';
+  if (!EMAIL_RE.test(email)) errors.email = 'Please enter a valid email.';
   else if (email.length > LIMITS.email) errors.email = 'Email is too long.';
 
   if (!PH_MOBILE_RE.test(mobile)) errors.mobile = 'Use a PH mobile number like 0917 123 4567.';

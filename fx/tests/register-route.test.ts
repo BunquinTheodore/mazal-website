@@ -36,6 +36,9 @@ function makeRequest(body: unknown, headers: Record<string, string> = {}) {
   });
 }
 
+/** The route waits a moment before it asks a busy Resend again. Tests do not. */
+const doNotWait = () => vi.stubGlobal('setTimeout', (done: () => void) => queueMicrotask(done));
+
 /** Every test runs against a throwaway working directory, so none touches the real fx/.data. */
 let workDir = '';
 const storeFile = () => join(workDir, '.data', 'registrations.jsonl');
@@ -49,6 +52,7 @@ describe('POST /api/register', () => {
   beforeEach(() => {
     workDir = mkdtempSync(join(tmpdir(), 'mazal-fx-register-'));
     vi.spyOn(process, 'cwd').mockReturnValue(workDir);
+    doNotWait();
     registerLimiter.reset();
     sendMock.mockReset();
     sendMock.mockResolvedValue({ data: { id: 'email_1' }, error: null });
@@ -57,6 +61,7 @@ describe('POST /api/register', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     rmSync(workDir, { recursive: true, force: true });
@@ -145,6 +150,42 @@ describe('POST /api/register', () => {
     expect(res.status).toBe(502);
     expect(JSON.stringify(await res.json())).not.toContain('secret_internal');
     spy.mockRestore();
+  });
+
+  it('keeps the visitor out of the logs when the email fails', async () => {
+    sendMock.mockResolvedValue({ data: null, error: { name: 'validation_error', message: 'cannot reply to juan@example.com' } });
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await POST(makeRequest(validBody));
+    const logged = JSON.stringify(spy.mock.calls);
+    expect(logged).toContain('validation_error');
+    expect(logged).not.toMatch(/juan|cruz|917|example\.com|203\.0\.113/i);
+  });
+
+  it('gives one registration one key, so Resend delivers it once however often it is sent', async () => {
+    await POST(makeRequest(validBody));
+    await POST(makeRequest({ ...validBody, email: ' JUAN@example.com', mobile: '0917-123-4567' }));
+    await POST(makeRequest({ ...validBody, email: 'maria@example.com' }));
+    const [first, again, other] = sendMock.mock.calls.map(([, options]) => options.idempotencyKey);
+    expect(first).toMatch(/^fx-seat\/[0-9a-f]{64}$/);
+    expect(again).toBe(first);
+    expect(other).not.toBe(first);
+  });
+
+  it.each(['rate_limit_exceeded', 'concurrent_idempotent_requests', 'application_error'])('asks again with the same key after %s', async (name) => {
+    sendMock.mockResolvedValueOnce({ data: null, error: { name, message: '' } }).mockResolvedValueOnce({ data: null, error: { name, message: '' } });
+    expect((await POST(makeRequest(validBody))).status).toBe(200);
+    expect(sendMock).toHaveBeenCalledTimes(3);
+    expect(new Set(sendMock.mock.calls.map(([, options]) => options.idempotencyKey)).size).toBe(1);
+  });
+
+  it('gives up after three tries, and at once when asking again cannot help', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    sendMock.mockResolvedValue({ data: null, error: { name: 'rate_limit_exceeded', message: '' } });
+    expect((await POST(makeRequest(validBody))).status).toBe(502);
+    expect(sendMock).toHaveBeenCalledTimes(3);
+    sendMock.mockClear().mockResolvedValue({ data: null, error: { name: 'daily_quota_exceeded', message: '' } });
+    expect((await POST(makeRequest(validBody))).status).toBe(502);
+    expect(sendMock).toHaveBeenCalledTimes(1);
   });
 
   it('returns 429 after the limit of valid registrations from one IP', async () => {
@@ -303,6 +344,19 @@ describe('POST /api/register from a host that is not on the list', () => {
     const res = await POST(makeRequest(validBody, { origin, 'sec-fetch-site': 'same-origin' }));
     expect(res.status).toBe(200);
   });
+
+  it.each(['https://joinmazal.org\n', 'https://www.joinmazal.org', ' https://fx.joinmazal.org/ ', 'not an address', ''])(
+    'lets visitors in on the host they are on when the setting is %j',
+    async (setting) => {
+      vi.stubEnv('NEXT_PUBLIC_SITE_URL', setting);
+      for (const host of ['fx.joinmazal.org', 'www.joinmazal.org', 'joinmazal.org']) {
+        expect((await POST(makeRequest(validBody, { host, origin: `https://${host}` }))).status).toBe(200);
+      }
+      for (const evil of ['https://evil.example', 'https://fx.joinmazal.org.evil.example', 'null']) {
+        expect((await POST(makeRequest(validBody, { host: 'fx.joinmazal.org', origin: evil }))).status).toBe(403);
+      }
+    },
+  );
 
   it.each(['cross-site', 'same-site', 'none'])('still refuses one the browser marks as %s', async (site) => {
     const res = await POST(makeRequest(validBody, { origin, 'sec-fetch-site': site }));
