@@ -2,11 +2,12 @@
 
 import { useEffect, useReducer, useRef } from 'react';
 import type { CheckRequest } from '@/lib/moneyCheck/api';
+import { QUESTIONS } from '@/lib/moneyCheck/questions';
 import { buildRequest } from './checks';
-import { flowReducer, initialState, shouldWarnBeforeLeave, stepKey, type Fields } from './flow';
+import { flowReducer, initialState, shouldWarnBeforeLeave, stepKey, type Fields, type Step } from './flow';
 import { sendFunnelEvent } from './funnelEvents';
 import GateStep from './GateStep';
-import { useLeaveWarning, useSourceTag, useStepFocus } from './hooks';
+import { useLeaveWarning, useSourceTag, useStepDirection, useStepFocus } from './hooks';
 import IntroStep from './IntroStep';
 import QuestionStep from './QuestionStep';
 import ResultView from './ResultView';
@@ -15,10 +16,18 @@ import ResultView from './ResultView';
 const withSource = (request: CheckRequest | null, src: string | null): CheckRequest | null =>
   request && src ? { ...request, src } : request;
 
+/** Where a step sits in the flow, counted from the intro. */
+function positionOf(step: Step): number {
+  if (step.phase === 'intro') return 0;
+  if (step.phase === 'question') return step.index + 1;
+  return QUESTIONS.length + (step.phase === 'gate' ? 1 : 2);
+}
+
 /** The whole Money Check: intro, questions, gate, result. Nothing is kept after the page closes. */
 export default function CheckFlow() {
   const [state, dispatch] = useReducer(flowReducer, initialState);
   const headingRef = useStepFocus(stepKey(state.step));
+  const direction = useStepDirection(positionOf(state.step));
   useLeaveWarning(shouldWarnBeforeLeave(state));
   const sourceTag = useSourceTag();
   const gateCounted = useRef(false);
@@ -43,18 +52,12 @@ export default function CheckFlow() {
   const onEdit = (field: keyof Fields, value: string) => dispatch({ type: 'edit', field, value });
   const onBack = (at: number) => dispatch({ type: 'back', at });
 
-  switch (step.phase) {
-    case 'intro':
-      return (
-        <IntroStep
-          fields={fields}
-          headingRef={headingRef}
-          onEdit={onEdit}
-          onStart={onStart}
-        />
-      );
-    case 'question':
-      return (
+  return (
+    <div className="mc" data-dir={direction}>
+      {step.phase === 'intro' && (
+        <IntroStep fields={fields} headingRef={headingRef} onEdit={onEdit} onStart={onStart} />
+      )}
+      {step.phase === 'question' && (
         <QuestionStep
           index={step.index}
           selected={state.answers[step.index]}
@@ -62,9 +65,8 @@ export default function CheckFlow() {
           onAnswer={(index, letter, at) => dispatch({ type: 'answer', index, letter, at })}
           onBack={onBack}
         />
-      );
-    case 'gate':
-      return (
+      )}
+      {step.phase === 'gate' && (
         <GateStep
           fields={fields}
           headingRef={headingRef}
@@ -75,9 +77,8 @@ export default function CheckFlow() {
             dispatch({ type: 'succeed', result, confirmationSent, at: performance.now() })
           }
         />
-      );
-    case 'result':
-      return (
+      )}
+      {step.phase === 'result' && (
         <ResultView
           firstName={fields.firstName}
           result={step.result}
@@ -85,6 +86,7 @@ export default function CheckFlow() {
           headingRef={headingRef}
           onRestart={(at) => dispatch({ type: 'restart', at })}
         />
-      );
-  }
+      )}
+    </div>
+  );
 }

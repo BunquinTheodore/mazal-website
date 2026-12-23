@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Mark from '@/components/Mark';
+import Glass from '@/components/Glass';
+import Lockup from '@/components/Lockup';
 import CheckFlow from '@/components/moneyCheck/CheckFlow';
 import './check.css';
 
@@ -27,13 +28,9 @@ export const metadata: Metadata = {
 export default function CheckPage() {
   return (
     <main className="page mc-page">
-      <div className="aurora" aria-hidden="true"><i /></div>
-      <header className="top">
-        <Mark className="top-mark" title="MAZAL" />
-      </header>
-      <div className="mc">
-        <CheckFlow />
-      </div>
+      <Lockup />
+      <CheckFlow />
+      <Glass name="question" />
     </main>
   );
 }
