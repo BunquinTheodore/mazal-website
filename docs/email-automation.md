@@ -63,5 +63,6 @@ Settle the days before you switch the emails on. After that they can only change
 
 - **Limit:** Resend's free plan sends [100 emails a day](https://resend.com/docs/knowledge-base/account-quotas-and-limits). Each kit sign-up uses two, one to the person and one to the team, so about 50 sign-ups a day. After that, people are still saved, but they get no kit email and the team gets no copy with their answers. Upgrade Resend before a big post.
 - **The list:** everyone who claims the kit is in Resend, under **Contacts**. Resend's free plan holds 1,000 of them.
+- **One place per inbox:** ana.cruz@gmail.com and anacruz+kit@gmail.com are the same Gmail inbox, so that person is on the list once, as anacruz@gmail.com. An address with a plus sign at a company or school gets the kit but no place on the list, because nobody can tell which inbox it is.
 - **Stopping:** every email has a stop link. Someone who stops gets no lesson emails again, even after a new sign-up. They still get the kit when they ask for it.
 - **Lessons:** the page is [joinmazal.org/lessons](https://www.joinmazal.org/lessons). Search engines are asked to leave it out, because it is part of the kit.

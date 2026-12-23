@@ -32,7 +32,8 @@ export type Parsed = { ok: true; value: Signup } | { ok: false };
 
 export type Mail = { subject: string; html: string; text: string };
 
-const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/;
+// Plain ASCII, so a look-alike or invisible character is refused. Never starts like a spreadsheet formula.
+const EMAIL = /^(?![=+-])[a-z0-9!#$%&'*+/=?^_`{|}~.-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])$/;
 
 export function parseSignup(body: unknown): Parsed {
   if (typeof body !== 'object' || body === null) return { ok: false };
@@ -65,12 +66,26 @@ export function parseSignup(body: unknown): Parsed {
   };
 }
 
-/** One rate limit bucket per inbox: plus tags, and dots in Gmail names, reach the same person. */
+// Services that deliver "name+anything" to "name".
+const PLUS_TAG_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com', 'me.com', 'mac.com', 'proton.me', 'protonmail.com', 'pm.me', 'fastmail.com'];
+
+/**
+ * The one spelling an inbox has on the mailing list, so nobody gets the lesson emails twice and one "stop" is enough.
+ * Null for a plus tag at any other domain: nobody can tell which inbox that is, so it gets the kit and no list.
+ */
+export function listAddress(email: string): string | null {
+  const at = email.lastIndexOf('@');
+  const domain = email.slice(at + 1).replace(/^googlemail\.com$/, 'gmail.com');
+  const [name, ...tag] = email.slice(0, at).split('+');
+  if (tag.length > 0 && !PLUS_TAG_DOMAINS.includes(domain)) return null;
+  return `${domain === 'gmail.com' ? name.replace(/\./g, '') : name}@${domain}`;
+}
+
+/** One rate limit bucket per inbox. Only for counting: a plus tag is cut off at every domain. */
 export function rateKey(email: string): string {
   const at = email.lastIndexOf('@');
-  const domain = email.slice(at + 1);
-  const name = email.slice(0, at).split('+')[0];
-  return `${domain === 'gmail.com' || domain === 'googlemail.com' ? name.replace(/\./g, '') : name}@${domain}`;
+  const untagged = `${email.slice(0, at).split('+')[0]}${email.slice(at)}`;
+  return listAddress(untagged) ?? untagged;
 }
 
 function escapeHtml(value: string): string {

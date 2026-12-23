@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs lib/*.test.mts",
     "emails": "node --no-warnings --env-file-if-exists=.env.local scripts/email-series.mjs"
   },
   "dependencies": {

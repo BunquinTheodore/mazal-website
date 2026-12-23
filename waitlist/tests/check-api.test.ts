@@ -150,7 +150,8 @@ describe('POST /api/check saving', () => {
     expect(body.ok).toBe(false);
     expect(body.error).toContain('try again');
     expect(send).not.toHaveBeenCalled();
-    expect(env.logged()).toContain('ana@example.com');
+    expect(env.logged()).toContain('lead not stored');
+    expect(env.logged()).not.toContain('ana@example.com');
     expectNoIncome(env.logged());
   });
 
@@ -305,12 +306,12 @@ describe('POST /api/check repeat and unsubscribed addresses', () => {
     vi.stubEnv('UNSUBSCRIBE_SECRET', 'test-secret');
   });
 
-  it('sends nothing to an address that has unsubscribed, and keeps it unsubscribed', async () => {
+  it('sends nothing to an address that has unsubscribed, keeps it unsubscribed, and does not say so', async () => {
     await callSheet({ action: 'checkUpsert', firstName: 'Ana', email: good.email, currency: 'USD', result: 'income', answers: ['A'], source: 'direct' });
     await callSheet({ action: 'unsubscribe', email: good.email });
     const res = await post(good);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, result, confirmationSent: false });
+    expect(await res.json()).toEqual({ ok: true, result, confirmationSent: true });
     expect(send).not.toHaveBeenCalled();
     const rows = await readRows(env.dir, 'money-check.json');
     expect(rows).toHaveLength(1);

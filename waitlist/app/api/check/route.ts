@@ -4,6 +4,7 @@
  * or the result. The result is not emailed from here: a typed address only gets one short
  * confirmation email, and the result is mailed when the owner of the address confirms (/api/confirm).
  */
+import { afterResponse } from '@/lib/afterResponse';
 import { countFunnel } from '@/lib/funnel';
 import type { CheckResponse } from '@/lib/moneyCheck/api';
 import { toLead, type Lead } from '@/lib/moneyCheck/lead';
@@ -16,10 +17,13 @@ import { clientIp } from '@/lib/rateLimit';
 import { readJsonObject } from '@/lib/requestBody';
 import { isAllowedOrigin, mainSiteOrigins } from '@/lib/requestOrigin';
 import { callSheet, SheetNotConfiguredError, type SheetReply } from '@/lib/sheet';
+import { reportUnsaved } from '@/lib/teamNote';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
+const LOG_TAG = '[api/check]';
 const MAX_BODY_BYTES = 4 * 1024;
 const REJECTED = 'Request rejected.';
 const INVALID = 'Invalid request.';
@@ -44,8 +48,8 @@ async function saveLead(lead: Lead): Promise<Saved> {
   try {
     return { ok: true, reply: await callSheet({ action: 'checkUpsert', ...lead }) };
   } catch (err) {
-    // The sheet is the only record of the lead, so log the address to recover it from the server logs.
-    console.error('[api/check] sheet write failed, lead not stored', { reason: reasonOf(err), email: lead.email });
+    console.error(`${LOG_TAG} sheet write failed, lead not stored`, reasonOf(err));
+    await afterResponse(() => reportUnsaved(LOG_TAG, 'quiz', lead.email));
     return { ok: false, response: fail(UNAVAILABLE, err instanceof SheetNotConfiguredError ? 503 : 502) };
   }
 }
@@ -54,9 +58,12 @@ async function markEmailed(email: string, emailed: boolean): Promise<void> {
   try {
     await callSheet({ action: 'checkMark', email, emailed });
   } catch (err) {
-    console.error('[api/check] could not mark confirmation email status', reasonOf(err));
+    console.error(`${LOG_TAG} could not mark confirmation email status`, reasonOf(err));
   }
 }
+
+/** About as long as handing an email to Resend takes. */
+const aboutAsLong = () => new Promise<void>((resolve) => setTimeout(resolve, 150 + Math.random() * 350));
 
 export async function POST(req: Request) {
   if (!isAllowedOrigin(req, mainSiteOrigins())) return fail(REJECTED, 403);
@@ -77,20 +84,26 @@ export async function POST(req: Request) {
   const saved = await saveLead(toLead(parsed.data, result.kind, source));
   if (!saved.ok) return saved.response;
 
-  // Counted only for a new lead (a retake is not a new result). The lead lock is already released here, and the
-  // count is awaited (3 second cap inside countFunnel) because serverless cuts off work started without waiting.
-  // It never fails or changes the answer.
   const response = await respond(email, result, saved.reply);
-  if (saved.reply.duplicate !== true) await countFunnel('result', source);
+  // Counted only for a new lead (a retake is not a new result). It never fails or changes the answer.
+  if (saved.reply.duplicate !== true) await afterResponse(() => countFunnel('result', source));
   return response;
 }
 
-async function respond(email: string, result: MoneyResult, reply: SheetReply): Promise<Response> {
-  // Only an address known to be subscribed is mailed, and a confirmation sent within the window is not sent again.
-  if (reply.status !== 'subscribed') return json({ ok: true, result, confirmationSent: false });
-  if (reply.recentlyEmailed === true) return json({ ok: true, result, confirmationSent: true });
+/**
+ * Anyone can type any address here, so the answer says nothing about its owner: an address that unsubscribed gets
+ * no email, but the same answer in about the same time as any other.
+ */
+async function respond(email: string, result: MoneyResult, { status, recentlyEmailed }: SheetReply): Promise<Response> {
+  // Without a status the sheet script is not the one this site needs, so nobody is mailed and nobody is told so.
+  if (status !== 'subscribed' && status !== 'unsubscribed') return json({ ok: true, result, confirmationSent: false });
 
+  // A confirmation sent within the last half hour is not sent again.
+  if (status === 'unsubscribed' || recentlyEmailed === true) {
+    await aboutAsLong();
+    return json({ ok: true, result, confirmationSent: true });
+  }
   const confirmationSent = await sendConfirmationEmail(email);
-  await markEmailed(email, confirmationSent);
+  await afterResponse(() => markEmailed(email, confirmationSent));
   return json({ ok: true, result, confirmationSent });
 }

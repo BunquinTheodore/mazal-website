@@ -15,15 +15,18 @@
  * "Money Check" columns (created on first use): A date (UTC), B first name, C email,
  * D currency, E result, F to T answers 1 to 15, U confirmation email sent, V status, W confirmed
  * (yes or no, a missing value counts as no), X source (which link brought the visitor: a short tag
- * like home-hero, or direct). One row per address. A retake with a real tag replaces the stored one,
- * a retake with no tag keeps it. Columns W and X get their header automatically on an older sheet.
+ * like home-hero, or direct). One row per inbox, updated by a retake until it is confirmed. A confirmed row is
+ * never changed: a retake after it gets a row of its own, which has to be confirmed again. A retake with a real tag
+ * replaces the stored one, a retake with no tag keeps it. Columns W and X get their header automatically on an
+ * older sheet.
  * Income is never sent to this script and has no column.
  * "Funnel" columns (created on first use): A date (UTC, YYYY-MM-DD, kept as text), B source,
  * C event (start, gate, result or confirmed), D count. One row per date, source and event, anonymous:
  * no address, income or person id is ever stored there.
  *
  * The funnel action takes its own lock (the document lock), not the script lock lead writes use, and answers
- * busy if it cannot get it within 5 seconds. A count only searches the newest 500 Funnel rows.
+ * busy if it cannot get it within 5 seconds. A count only searches the newest 500 Funnel rows. One day has at most
+ * 200 of them: after that a new tag is counted as direct.
  * Actions: add, mark, checkUpsert, checkMark, checkConfirm, unsubscribe, funnel. funnel adds one to a
  * counter and needs no email. Redeploy as a new version after pasting this file.
  */
@@ -45,7 +48,11 @@ var LEAD_LOCK_WAIT_MS = 20000;
 var FUNNEL_LOCK_WAIT_MS = 5000;
 /** Only the most recent rows of the Funnel sheet are searched: today's counters are always written last. */
 var FUNNEL_SEARCH_ROWS = 500;
+/** Far more than our own links ever need. Mirrors FUNNEL_ROWS_PER_DAY in lib/localSheet.ts. */
+var FUNNEL_ROWS_PER_DAY = 200;
 var TEXT_FORMAT = '@';
+/** Mail services where name+anything reaches the inbox of name. Mirrors lib/mailbox.ts. */
+var PLUS_TAG_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com', 'me.com', 'mac.com', 'proton.me', 'protonmail.com', 'pm.me', 'fastmail.com'];
 
 var FUNNEL_COLUMNS = { source: 2 };
 var WAITLIST_COLUMNS = { email: 2, emailed: 4, status: 5 };
@@ -135,10 +142,10 @@ function markSignup(book, email, data) {
 }
 
 /**
- * One row per address. A repeat submission updates the newest row: date, first name, currency, result and
- * answers, and asks for a fresh confirmation. The confirmation email counts as sent when it was marked sent
- * less than thirty minutes ago, so a retry is not mailed twice. Retaking the quiz never subscribes an
- * address that has unsubscribed.
+ * One row per inbox. A repeat submission updates the newest row: date, first name, currency, result and
+ * answers, and asks for a fresh confirmation. A row its owner confirmed is left alone, and the repeat gets a new
+ * row. The confirmation email counts as sent when it was marked sent less than thirty minutes ago, so a retry is
+ * not mailed twice. Retaking the quiz never subscribes an address that has unsubscribed.
  */
 function upsertCheck(book, email, data) {
   var status = hasUnsubscribed(book, email) ? 'unsubscribed' : 'subscribed';
@@ -146,13 +153,14 @@ function upsertCheck(book, email, data) {
   var rows = findRows(sheet, CHECK_COLUMNS.email, email);
   var existing = rows.length ? sheet.getRange(rows[rows.length - 1], 1, 1, CHECK_COLUMNS.source).getValues()[0] : null;
   var recentlyEmailed = existing !== null && wasEmailedRecently(existing);
+  var mayUpdate = existing !== null && existing[CHECK_COLUMNS.confirmed - 1] !== 'yes';
 
   var answers = data.answers || [];
   var row = [new Date().toISOString(), safeCell(data.firstName), safeCell(email), safeCell(data.currency), safeCell(data.result)];
   for (var i = 0; i < QUESTION_COUNT; i++) row.push(safeCell(answers[i]));
   row.push(recentlyEmailed ? 'yes' : 'pending', status, 'no', chooseSource(data.source, existing));
 
-  if (existing) {
+  if (mayUpdate) {
     textCell(sheet, rows[rows.length - 1], CHECK_COLUMNS.source);
     sheet.getRange(rows[rows.length - 1], 1, 1, row.length).setValues([row]);
   } else {
@@ -275,17 +283,36 @@ function countFunnel(book, data) {
   var last = sheet.getLastRow();
   // Today's rows are written last, so only the newest rows can hold today's counter.
   var first = Math.max(2, last - FUNNEL_SEARCH_ROWS + 1);
-  var values = last >= 2 ? sheet.getRange(first, 1, last - first + 1, 4).getValues() : [];
-  for (var i = 0; i < values.length; i++) {
-    var line = values[i];
-    if (String(line[0]).replace(/^'/, '') === day && String(line[1]).replace(/^'/, '') === source && String(line[2]) === event) {
-      sheet.getRange(first + i, 4).setValue((Number(line[3]) || 0) + 1);
-      return { ok: true };
-    }
+  var lines = last >= 2 ? sheet.getRange(first, 1, last - first + 1, 4).getValues() : [];
+  var index = funnelIndex(lines, day, source, event);
+  if (index < 0 && countDay(lines, day) >= FUNNEL_ROWS_PER_DAY) {
+    source = DIRECT_SOURCE;
+    index = funnelIndex(lines, day, source, event);
+  }
+  if (index >= 0) {
+    sheet.getRange(first + index, 4).setValue((Number(lines[index][3]) || 0) + 1);
+    return { ok: true };
   }
   textCell(sheet, last + 1, FUNNEL_COLUMNS.source);
   sheet.appendRow(["'" + day, safeCell(source), event, 1]);
   return { ok: true };
+}
+
+/** Where the counter for the day, source and event is, or -1. Sheets may hand back a tag like 2024 as a number. */
+function funnelIndex(lines, day, source, event) {
+  for (var i = 0; i < lines.length; i++) {
+    if (plain(lines[i][0]) === day && plain(lines[i][1]) === source && String(lines[i][2]) === event) return i;
+  }
+  return -1;
+}
+
+function countDay(lines, day) {
+  return lines.filter(function (line) { return plain(line[0]) === day; }).length;
+}
+
+/** The text of a cell without the apostrophe that marks it as text. */
+function plain(value) {
+  return String(value).replace(/^'/, '');
 }
 
 function funnelSheet(book) {
@@ -315,15 +342,27 @@ function checkHeader() {
   return header;
 }
 
-/** Row numbers holding the address, oldest first. An absent or empty sheet has none. */
+/** One name for every spelling of an inbox: no +tag where the service supports them, and no dots for Gmail. */
+function mailbox(address) {
+  var email = plain(address).toLowerCase();
+  var at = email.lastIndexOf('@');
+  var name = email.slice(0, Math.max(at, 0));
+  var domain = email.slice(at + 1).replace(/^googlemail\.com$/, 'gmail.com');
+  if (PLUS_TAG_DOMAINS.indexOf(domain) >= 0) name = name.split('+')[0];
+  if (domain === 'gmail.com') name = name.replace(/\./g, '');
+  return name ? name + '@' + domain : email;
+}
+
+/** Row numbers holding the inbox, in any spelling, oldest first. An absent or empty sheet has none. */
 function findRows(sheet, column, email) {
   if (!sheet) return [];
   var last = sheet.getLastRow();
   if (last < 2) return [];
   var values = sheet.getRange(2, column, last - 1, 1).getValues();
+  var wanted = mailbox(email);
   var rows = [];
   for (var i = 0; i < values.length; i++) {
-    if (String(values[i][0]).replace(/^'/, '').toLowerCase() === email) rows.push(i + 2);
+    if (mailbox(values[i][0]) === wanted) rows.push(i + 2);
   }
   return rows;
 }

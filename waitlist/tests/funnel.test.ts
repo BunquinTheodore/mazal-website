@@ -131,9 +131,10 @@ describe('funnel counters in the local store', () => {
     await postEvent({ event: 'start', src: 'nav' });
     await vi.waitFor(async () => expect(await counts()).toHaveProperty(['nav/result']));
     const text = (await dataFiles(env.dir)).filter(([n]) => n === 'funnel.json').map(([, c]) => c).join('');
-    expect(text).not.toContain('987');
+    // The whole income, in any notation: three digits alone can also be the time in a file name.
+    expect(text).not.toMatch(/987\D?654/);
     expect(text).not.toContain('example.com');
-    expect(env.logged()).not.toContain('987');
+    expect(env.logged()).not.toMatch(/987\D?654/);
   });
 
   it('a failed count never breaks the check and logs only the event name', async () => {

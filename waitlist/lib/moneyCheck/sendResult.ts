@@ -1,4 +1,5 @@
 import { sendEmail } from '@/lib/mailer';
+import { contentKey } from '@/lib/sendKey';
 import { unsubscribeUrlOrNull } from '@/lib/unsubscribeToken';
 import { resultHtml, resultSubject, resultText, type ResultEmail } from './resultEmail';
 import type { EmailResult } from './score';
@@ -31,7 +32,8 @@ export async function sendResultEmail(firstName: string, to: string, result: Ema
     html,
     text: resultText(content),
     unsubscribeUrl: content.unsubscribeUrl,
+    // A second try after a slow answer must not send the same result twice.
+    idempotencyKey: contentKey('result', to, html),
     localHtml: html,
-    isPrivate: true,
   });
 }

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Resend } from 'resend';
 import { clientIp, registerLimiter } from '@/lib/rateLimit';
 import { validateRegistration, type Registration } from '@/lib/validation';
@@ -105,18 +106,33 @@ function buildEmailHtml(r: Registration): string {
 
 class NotConfiguredError extends Error {}
 
+/** Resend is busy, still working on the first try, or could not be reached. Asking again can help. */
+const TRY_AGAIN = ['rate_limit_exceeded', 'concurrent_idempotent_requests', 'application_error', 'internal_server_error'];
+const TRIES = 3;
+const WAIT_MS = 600;
+
 async function sendNotification(r: Registration): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new NotConfiguredError('RESEND_API_KEY is not set');
   const resend = new Resend(apiKey);
-  const { error } = await resend.emails.send({
-    from: process.env.RESEND_FROM || DEFAULT_FROM,
-    to: process.env.REGISTER_NOTIFY_EMAIL || DEFAULT_NOTIFY,
-    replyTo: r.email,
-    subject: `New MAZAL FX seat: ${r.fullName}`,
-    html: buildEmailHtml(r),
-  });
-  if (error) throw new Error(`Resend error: ${error.name ?? ''} ${error.message ?? ''}`.trim());
+  // Same registration, same key: Resend holds it for 24 hours and delivers one email, however often it is asked.
+  const idempotencyKey = `fx-seat/${createHash('sha256').update(JSON.stringify(r)).digest('hex')}`;
+  for (let left = TRIES - 1; ; left -= 1) {
+    const { error } = await resend.emails.send(
+      {
+        from: process.env.RESEND_FROM || DEFAULT_FROM,
+        to: process.env.REGISTER_NOTIFY_EMAIL || DEFAULT_NOTIFY,
+        replyTo: r.email,
+        subject: `New MAZAL FX seat: ${r.fullName}`,
+        html: buildEmailHtml(r),
+      },
+      { idempotencyKey },
+    );
+    if (!error) return;
+    // The name only: an error message can hold an address, and this text ends up in the logs.
+    if (left === 0 || !TRY_AGAIN.includes(error.name)) throw new Error(`Resend error: ${error.name}`);
+    await new Promise((done) => setTimeout(done, WAIT_MS * (1 + Math.random())));
+  }
 }
 
 /**
@@ -165,11 +181,8 @@ export async function POST(req: Request) {
     await deliver(result.data);
     return json({ ok: true });
   } catch (err) {
-    // In production the registration is not stored anywhere else, so log enough to recover it from the server logs.
-    console.error('[api/register] registration not delivered', {
-      reason: err instanceof Error ? err.message : String(err),
-      registration: result.data,
-    });
+    // The visitor is told that it failed and can try again. Who it was stays out of the logs.
+    console.error('[api/register] registration not delivered', { reason: err instanceof Error ? err.message : 'unknown' });
     const status = err instanceof NotConfiguredError ? 503 : 502;
     return json({ ok: false, error: UNAVAILABLE }, status);
   }

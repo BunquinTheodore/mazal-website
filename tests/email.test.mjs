@@ -59,6 +59,16 @@ test('joining the list never re-adds someone who is already on it', async () => 
   assert.equal(calls.splice(0).length, 1, 'an unclear answer must not create anyone');
 });
 
+test('the list is asked for the typed address first and adds only the one spelling', async () => {
+  const calls = [];
+  const contacts = {
+    get: async ({ email }) => (calls.push(['get', email]), { data: null, error: { name: 'not_found' } }),
+    create: async ({ email }) => (calls.push(['create', email]), { data: { id: ID } }),
+  };
+  await joinList(contacts, 'a.na+x@gmail.com', 'ana@gmail.com');
+  assert.deepEqual(calls, [['get', 'a.na%2Bx%40gmail.com'], ['get', 'ana%40gmail.com'], ['create', 'ana@gmail.com']]);
+});
+
 test('a typed address cannot change which Resend page is asked', async () => {
   const asked = [];
   const contacts = { get: async ({ email }) => (asked.push(new URL(`https://api.resend.com/contacts/${email}`)), { data: { object: 'list', data: [] } }), create: async () => assert.fail('created') };

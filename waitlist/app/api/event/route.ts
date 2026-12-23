@@ -4,7 +4,7 @@
  * sent or kept, and the client address is used only for the in-memory rate limit. The answer is
  * always 204 or a short generic error, and a failed count never reaches the browser.
  */
-import { BROWSER_EVENTS, countFunnel, type FunnelEvent } from '@/lib/funnel';
+import { BROWSER_EVENTS, countBrowserEvent, type FunnelEvent } from '@/lib/funnel';
 import { eventIpLimiter } from '@/lib/moneyCheck/limits';
 import { sanitizeSource } from '@/lib/moneyCheck/source';
 import { clientIp } from '@/lib/rateLimit';
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     if (!isBrowserEvent(body.data.event)) return refuse(400);
     if (!eventIpLimiter.check(clientIp(req.headers)).allowed) return refuse(429);
 
-    await countFunnel(body.data.event, sanitizeSource(body.data.src));
+    await countBrowserEvent(body.data.event, sanitizeSource(body.data.src));
     return refuse(204);
   } catch {
     // Nothing from the request is logged, so there is nothing to say beyond a generic refusal.

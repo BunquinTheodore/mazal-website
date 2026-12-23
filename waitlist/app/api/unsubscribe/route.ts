@@ -1,41 +1,48 @@
+/**
+ * Stops the emails to one address, from a link only we can sign. Opening the link leads to a page with a button and
+ * changes nothing, because mail scanners open every link. The button (page=1) and the unsubscribe button of the
+ * mail app itself (RFC 8058) both POST here. No log line here may include the address or the token.
+ */
+import { emailLimitKey, unsubscribeLimiter } from '@/lib/moneyCheck/limits';
 import { callSheet } from '@/lib/sheet';
 import { verifyEmailToken } from '@/lib/unsubscribeToken';
-import { validateEmail } from '@/lib/validation';
+import { emailFromLink } from '@/lib/validation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
-async function unsubscribe(email: string | null, token: string | null): Promise<boolean> {
-  const parsed = validateEmail(email);
-  if (!parsed.ok || !token || !verifyEmailToken(parsed.email, token)) return false;
-  await callSheet({ action: 'unsubscribe', email: parsed.email });
-  return true;
+/** The address of the next page stays relative, so it is always on the host the visitor is on. */
+const goTo = (path: string) => new Response(null, { status: 303, headers: { Location: path, 'Cache-Control': 'no-store' } });
+const FAILED = '/unsubscribed?error=1';
+
+function readLink(params: URLSearchParams): { email: string; token: string } | null {
+  const email = emailFromLink(params.get('e'));
+  const token = params.get('t');
+  return email && token && verifyEmailToken(email, token) ? { email, token } : null;
 }
 
-const params = (req: Request) => {
-  const url = new URL(req.url);
-  return { email: url.searchParams.get('e'), token: url.searchParams.get('t') };
-};
-
-/** Link clicked in the email: unsubscribe, then land on the confirmation page. */
-export async function GET(req: Request) {
-  const { email, token } = params(req);
-  let done = false;
+async function unsubscribe(email: string): Promise<boolean> {
+  if (!unsubscribeLimiter.check(emailLimitKey(email)).allowed) return false;
   try {
-    done = await unsubscribe(email, token);
+    await callSheet({ action: 'unsubscribe', email });
+    return true;
   } catch (err) {
     console.error('[api/unsubscribe] failed', err instanceof Error ? err.message : err);
+    return false;
   }
-  return Response.redirect(new URL(done ? '/unsubscribed' : '/unsubscribed?error=1', req.url), 303);
 }
 
-/** RFC 8058 one-click unsubscribe sent by mail clients. */
+export function GET(req: Request) {
+  const link = readLink(new URL(req.url).searchParams);
+  return goTo(link ? `/unsubscribe?${new URLSearchParams({ e: link.email, t: link.token })}` : FAILED);
+}
+
 export async function POST(req: Request) {
-  const { email, token } = params(req);
-  try {
-    return (await unsubscribe(email, token)) ? new Response(null, { status: 204 }) : new Response(null, { status: 400 });
-  } catch (err) {
-    console.error('[api/unsubscribe] failed', err instanceof Error ? err.message : err);
-    return new Response(null, { status: 502 });
-  }
+  const params = new URL(req.url).searchParams;
+  const link = readLink(params);
+  const done = link !== null && (await unsubscribe(link.email));
+  if (params.has('page')) return goTo(done ? '/unsubscribed' : FAILED);
+  // Mail apps expect a plain answer, not a page.
+  return new Response(null, { status: done ? 204 : link ? 502 : 400 });
 }

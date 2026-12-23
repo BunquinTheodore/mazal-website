@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { isDevelopment } from '@/lib/env';
+import { webOrigin } from '@/lib/requestOrigin';
 
 /** Public on purpose. It only lets unsubscribe links work on a development machine. */
 const DEVELOPMENT_SECRET = 'local-development-only-unsubscribe-secret';
@@ -10,7 +11,11 @@ const secret = (): string => process.env.UNSUBSCRIBE_SECRET || (isDevelopment() 
 /** The address of this app for links in email. Throws outside development when it is not set. */
 export const siteUrl = (): string => {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) return configured;
+  if (configured) {
+    const origin = webOrigin(configured);
+    if (origin) return origin;
+    throw new Error('NEXT_PUBLIC_SITE_URL is not a web address, so no link can be built');
+  }
   if (isDevelopment()) return DEVELOPMENT_SITE_URL;
   throw new Error('NEXT_PUBLIC_SITE_URL is not set, so no link can be built');
 };
@@ -33,7 +38,7 @@ export function tokenMatches(expected: () => string, token: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Signs an email so an unsubscribe link cannot be forged for someone else's address. */
+/** Signs an email so an unsubscribe link cannot be forged for someone else's address. It never expires: every old email must keep a working way out. */
 export const signEmail = (email: string): string => signMessage(email.toLowerCase());
 
 export const verifyEmailToken = (email: string, token: string): boolean => tokenMatches(() => signEmail(email), token);

@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
 /** The Money Check quiz is a separate app (waitlist/), served here under /check. */
 const DEV_CHECK_ORIGIN = 'http://localhost:3008';
 const PROD_CHECK_ORIGIN = 'https://early.joinmazal.org';
@@ -17,6 +20,51 @@ function resolveCheckOrigin() {
   return url.origin;
 }
 
+const isDev = process.env.NODE_ENV === 'development';
+
+/** Pages load and send only to this site, unless a page adds something here. */
+function contentPolicy(extra = {}) {
+  const sources = {
+    'default-src': "'self'",
+    // Next writes small inline scripts into every page and the pages are static, so inline ones have to stay allowed.
+    'script-src': "'self' 'unsafe-inline'",
+    'style-src': "'self' 'unsafe-inline'",
+    'img-src': "'self' data:",
+    'font-src': "'self'",
+    'connect-src': "'self'",
+    'frame-src': "'none'",
+    'object-src': "'none'",
+    'base-uri': "'self'",
+    'form-action': "'self'",
+    'frame-ancestors': "'self'",
+    ...extra,
+  };
+  if (isDev) {
+    sources['script-src'] += " 'unsafe-eval'";
+    sources['connect-src'] += ' ws:';
+  }
+  return Object.entries(sources).map(([name, allowed]) => `${name} ${allowed}`).join('; ');
+}
+
+/**
+ * The homepage is one file that Next does not touch, so its own inline scripts can be named by their hash and no other
+ * inline script runs. Read from the file at build time: a change to the page needs no change here.
+ */
+function homepagePolicy() {
+  // Browsers read every line break as a plain one before they hash.
+  const html = readFileSync(new URL('public/brand/index.html', import.meta.url), 'utf8').replace(/\r\n?/g, '\n');
+  const inline = [...html.matchAll(/<script(?![^>]*\ssrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)];
+  const hashes = inline.map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
+  const googleFonts = html.includes('https://fonts.googleapis.com/');
+  const humanCheck = 'https://challenges.cloudflare.com';
+  return contentPolicy({
+    'script-src': `'self' ${isDev ? "'unsafe-inline'" : hashes.join(' ')} ${humanCheck}`,
+    // The competition videos load Facebook's player in a frame after a tap.
+    'frame-src': `${humanCheck} https://www.facebook.com`,
+    ...(googleFonts && { 'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com", 'font-src': "'self' https://fonts.gstatic.com" }),
+  });
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -31,6 +79,8 @@ const nextConfig = {
     qualities: [75, 90],
   },
   async headers() {
+    const policy = (source, value) => ({ source, headers: [{ key: 'Content-Security-Policy', value }] });
+    const homepage = homepagePolicy();
     return [
       {
         source: '/:path*',
@@ -38,11 +88,20 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          // Only directives that cannot affect how the pages render. No script-src: the pages use inline scripts.
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), bluetooth=(), display-capture=()',
+          },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          { key: 'Content-Security-Policy', value: contentPolicy() },
         ],
       },
+      // For the same header, the last rule that fits a path counts.
+      policy('/', homepage),
+      policy('/brand/index.html', homepage),
+      // A lesson is a PDF. Browsers apply the policy to their own viewer, so it only says what cannot affect that.
+      policy('/lessons/:file(.+\\.pdf)', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"),
     ];
   },
   async rewrites() {
