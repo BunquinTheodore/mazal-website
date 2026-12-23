@@ -66,7 +66,7 @@ export default function FAQ() {
         <button aria-expanded={isOpen} onClick={() => handleClick(index)}>
           {item.question}
         </button>
-        <div className="a">{item.answer}</div>
+        <div className="a"><p>{item.answer}</p></div>
       </div>
     );
   };

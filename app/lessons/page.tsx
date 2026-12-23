@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import GlassPage from '@/components/GlassPage';
+import Reveal from '@/components/Reveal';
 import { INVITE_URL } from '@/lib/discordJoin';
 import { TOPICS } from '@/lib/lessons';
 import './lessons.css';
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 const list = (
   <div className="ls">
     {TOPICS.map((topic) => (
-      <section key={topic.name}>
+      <Reveal as="section" className="rv" key={topic.name}>
         <h2>{topic.name}</h2>
         <ul>
           {topic.lessons.map((lesson) => (
@@ -27,13 +28,13 @@ const list = (
             </li>
           ))}
         </ul>
-      </section>
+      </Reveal>
     ))}
-    <div className="ls-end">
+    <Reveal className="rv ls-end">
       <p className="dj-lead">want to see this applied on live charts? that&apos;s what the mazal discord is for.</p>
-      <a className="dj-btn" href={INVITE_URL}>join the discord</a>
+      <a className="btn" href={INVITE_URL}>join the discord</a>
       <p className="dj-note">education only, not financial advice. futures trading with leverage can lose money fast, including the money you put up.</p>
-    </div>
+    </Reveal>
   </div>
 );
 
