@@ -4,10 +4,10 @@ All emails come from **MAZAL**, hello@joinmazal.org, and are sent by Resend. Rep
 
 | Email | When | Status |
 | --- | --- | --- |
-| Your free kit: both Google Sheets, the 14 lessons, the Discord invite | Right after someone claims the free kit | On |
+| Your free guide: the 14 lessons, both Google Sheets, the Discord invite | Right after someone claims the free package | On |
 | 14 lessons and 3 community emails | Day 3 to day 48 | Saved in Resend, **switched off** |
 
-**What they say:** the kit email is in [lib/kitMail.ts](../lib/kitMail.ts), the 17 others are in [emails/series.md](../emails/series.md).
+**What they say:** the free guide email is in [lib/kitMail.ts](../lib/kitMail.ts), the 17 others are in [emails/series.md](../emails/series.md).
 
 | Day | Subject |
 | --- | --- |

@@ -1,12 +1,11 @@
 /**
- * The kit email, sent right after someone claims the free kit, and the look it shares with the
+ * The free guide email, sent right after someone claims the free package, and the look of the
  * lesson emails in emails/series.md. Pure, no I/O.
  */
 
 export const SITE = 'https://www.joinmazal.org';
 export const SENDER = 'MAZAL <hello@joinmazal.org>';
 
-const DISCORD = 'https://discord.gg/joinmazal';
 // "/copy" gives each person their own copy. The originals stay untouched.
 const SHEET_PHONE = 'https://docs.google.com/spreadsheets/d/1mOEC0Zyhi-00n9R4Efhti00vfSrYHBy-NzOcpVcqEig/copy';
 const SHEET_COMPUTER = 'https://docs.google.com/spreadsheets/d/16XPMYkUNJwU-FgKw1QCh-BJNMbMjMRPpqM8WcSGhMQY/copy';
@@ -75,69 +74,101 @@ export function mailPage({ subject, preview, heading, body, risk, stop }: Page):
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:0;background:#000000"><div style="display:none;max-height:0;overflow:hidden;color:#000000">${escapeHtml(preview)}</div>${TABLE} bgcolor="#000000"><tr><td align="center">${TABLE} style="max-width:600px"><tr><td style="padding:30px 26px 24px"><a href="${SITE}"><img src="${SITE}/mail/logo.png" width="124" height="34" alt="mazal" style="display:block;border:0"></a></td></tr>${hero ? `<tr><td>${image(hero[1], hero[2])}</td></tr>` : ''}<tr><td style="padding:${hero ? 30 : 8}px 26px 44px"><h1 style="${TITLE}">${escapeHtml(heading)}</h1>${blocks.map(block).join('')}<p style="${FONT}margin:46px 0 0;border-top:1px solid #333333;padding-top:22px;font-size:16px;line-height:1.5;color:#a1a1aa">${escapeHtml(risk)} We never ask for your password, seed phrase or wallet.<br><br>You signed up at joinmazal.org. ${stop}</p></td></tr></table></td></tr></table></body></html>`;
 }
 
-const plain = (md: string) =>
-  md
-    .replace(/^!\[.*\n+/, '')
-    .replace(/^### /gm, '')
-    .replace(/\*\*\[([^\]]+)\]\(([^)]+)\)\*\*|\[([^\]]+)\]\(([^)]+)\)/g, (_, a, b, c, d) => `${a ?? c}: ${b ?? d}`)
-    .replace(/\*\*?|`| →/g, '');
-
-const SUBJECT = 'your free trading/investing kit is here. open this first.';
-const PREVIEW = "tools, Discord access and 14 lessons most traders wish they'd had sooner.";
 const RISK = 'Trading involves risk. Nothing here is financial advice.';
+const SUBJECT = '[⚠ TAKE ACTION] Your Investing Free Guide';
+const PREVIEW = 'Hii!!! Your free guide to investing is ready!';
+/** Where "Open my free guide" goes. */
+const GUIDE = `${SITE}/lessons`;
+// Its own invite, so Discord counts who came from this email.
+const GUIDE_DISCORD = 'https://discord.gg/GejkfqTcNw';
 
-const KIT = `![](../public/mail/gift.jpg)
+/** The approved welcome email. `stop` is the HTML of the way out. */
+const guidePage = (stop: string) => `<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>${SUBJECT}</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;padding:0;background:#000000}
+@media (max-width:620px){
+.px{padding-left:22px!important;padding-right:22px!important}
+.btn,.btn td{width:100%!important}
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#000000">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#000000">${PREVIEW}${'&#8199;&#65279;&#847; '.repeat(40)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#000000" style="background:#000000"><tr><td align="center">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0A0A0A" style="max-width:600px;background:#0A0A0A">
+<tr><td bgcolor="#000000"><img src="${SITE}/mail/free-guide.png" width="600" alt="Free Investing Guide from Mazal" style="display:block;width:100%;max-width:600px;height:auto;border:0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:24px;font-weight:700;color:#FAFAFA"></td></tr>
+<tr><td class="px" style="padding:36px 40px;"><h1 style="margin:0 0 20px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-0.035em;color:#FAFAFA">Your free guide to investing is ready!</h1><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;">Hii!!! Mazi here.</p><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;">I’ve put together these resources to help you get started, find what’s missing, and know what to do next. You can go through them at your own pace. Happy investing!!! 🤍</p><table role="presentation" class="btn" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0"><tr><td align="center" bgcolor="#FAFAFA" style="border-radius:12px;border:1px solid #FAFAFA;background:#FAFAFA"><a href="${GUIDE}" target="_blank" style="display:block;padding:16px 28px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:20px;font-weight:700;letter-spacing:-0.01em;color:#0A0A0A;text-decoration:none;border-radius:12px">Open my free guide</a></td></tr></table><p style="margin:22px 0 0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#A1A1AA">Also yours, the Mazal Trading Kit: <a href="${SHEET_PHONE}" style="color:#FAFAFA">for your phone</a> or <a href="${SHEET_COMPUTER}" style="color:#FAFAFA">for your computer</a>. Press Make a copy when it opens.</p></td></tr>
+<tr><td class="px" style="padding:36px 40px;border-top:1px solid #242427;"><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;margin-bottom:8px;">Bakit free? We’re doing this kasi, in this economy,</p><h2 style="margin:0 0 16px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.03em;color:#FAFAFA">SKILLS NA TALAGA ANG LABANAN sa industry.</h2><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;">Most importantly, investing skills.</p><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;">Kasi karamihan ng Pinoy ay puro all in, parang nag-iiscatter lang na inaasa sa hope at dasal. Hindi to easy journey. It’s EASY MONEY and EASY SUNOG.</p><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;margin-bottom:0;">Gusto namin matuto ka the right way, hindi ung GRIDBOT na iinvest ka tas kikita ka na. Walang ganon baks! 😄</p></td></tr>
+<tr><td class="px" style="padding:36px 40px;border-top:1px solid #242427;"><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;">We do this initiative of teaching people what other people pay for, pero maaccess mo for free. Ayaw namin ng course hoarders.</p><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;margin-bottom:6px;">My only request?</p><h2 style="margin:0 0 20px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-0.03em;color:#FAFAFA">OPEN IT AND LEARN.</h2><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;margin-bottom:0;">Para hindi ka na ma-scam ng mga fake trading gurus, gridbot, or any ponzi THE SAME WAY AGAIN.</p></td></tr>
+<tr><td class="px" style="padding:36px 40px;border-top:1px solid #242427;"><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;">Meanwhile, chika chika muna tayo sa Discord at mag-observe ka.</p><table role="presentation" class="btn" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0"><tr><td align="center" bgcolor="#0A0A0A" style="border-radius:12px;border:1px solid #4A4A50;background:#0A0A0A"><a href="${GUIDE_DISCORD}" target="_blank" style="display:block;padding:16px 28px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:20px;font-weight:700;letter-spacing:-0.01em;color:#FAFAFA;text-decoration:none;border-radius:12px">Join the Discord</a></td></tr></table><p style="margin:0 0 18px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#D4D4D8;margin:30px 0 0;">See you inside,<br><strong style="color:#FAFAFA;font-weight:700">Mazi</strong></p></td></tr>
+<tr><td class="px" style="padding:26px 40px 40px;border-top:1px solid #242427;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#A1A1AA">You got this email because you asked for the free guide from Mazal Trading Academy.<br>${RISK} We never ask for your password, seed phrase or wallet.<br>
+<a href="${SITE}/" style="color:#A1A1AA;text-decoration:underline">joinmazal.org</a> &nbsp; <a href="${SITE}/privacy" style="color:#A1A1AA;text-decoration:underline">Privacy</a> &nbsp; ${stop}</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</body>
+</html>`;
 
-Hi,
+const guideText = (stop: string) => `Your free guide to investing is ready!
 
-You're in. Before anything else, here's what's waiting for you.
+Hii!!! Mazi here.
 
-### your tools
+I’ve put together these resources to help you get started, find what’s missing, and know what to do next. You can go through them at your own pace. Happy investing!!! 🤍
 
-The Mazal Trading Kit has a position calculator, a trade journal and a stats dashboard: the three things most traders skip and later wish they hadn't.
+Open my free guide: ${GUIDE}
 
-- [Trading Kit for your phone](${SHEET_PHONE})
-- [Trading Kit for your computer](${SHEET_COMPUTER})
+Also yours, the Mazal Trading Kit. Press Make a copy when it opens.
+For your phone: ${SHEET_PHONE}
+For your computer: ${SHEET_COMPUTER}
 
-Press Make a copy when it opens, so you can edit your own version.
+Bakit free? We’re doing this kasi, in this economy,
+SKILLS NA TALAGA ANG LABANAN sa industry.
 
-### your discord
+Most importantly, investing skills.
 
-This is where the real learning happens: free trade breakdowns, live sessions and people who trade the way you're learning to.
+Kasi karamihan ng Pinoy ay puro all in, parang nag-iiscatter lang na inaasa sa hope at dasal. Hindi to easy journey. It’s EASY MONEY and EASY SUNOG.
 
-**[join the discord](${DISCORD})**
+Gusto namin matuto ka the right way, hindi ung GRIDBOT na iinvest ka tas kikita ka na. Walang ganon baks! 😄
 
-### your 14 free lessons
+We do this initiative of teaching people what other people pay for, pero maaccess mo for free. Ayaw namin ng course hoarders.
 
-Each one takes about three minutes and stands on its own, so start with whatever's costing you most right now:
-- **The basics:** spot and futures, leverage, liquidation, orders, fees
-- **Risk:** the 2% rule, position sizing, where to put your stop, risk to reward
-- **Mindset:** your trading plan, losing streaks, the traps after a loss
-- **Your system:** building one, and measuring if it works
+My only request?
+OPEN IT AND LEARN.
 
-[Browse them all →](${SITE}/lessons)
+Para hindi ka na ma-scam ng mga fake trading gurus, gridbot, or any ponzi THE SAME WAY AGAIN.
 
-### your perks
+Meanwhile, chika chika muna tayo sa Discord at mag-observe ka.
+Join the Discord: ${GUIDE_DISCORD}
 
-Partner discounts, merch drops, meetups and early event access always land first in #announcements and #events.
+See you inside,
+Mazi
 
-One question before you go: **what's the one thing about trading you'd love to finally understand?** Hit reply. I read these.
-
-MAZAL
-joinmazal.org · @joinmazal`;
+You got this email because you asked for the free guide from Mazal Trading Academy.
+${RISK} We never ask for your password, seed phrase or wallet.
+${SITE} · Privacy: ${SITE}/privacy
+${stop}`;
 
 export type KitMail = { from: string; subject: string; html: string; text: string; headers?: Record<string, string> };
 
 /** `listId` is the person's id on the mailing list. Without it the email asks for a reply instead of offering the link. */
 export function kitMail(listId: string | null): KitMail {
   const stop = listId
-    ? { html: `<a href="${SITE}/stop?c=${listId}" style="color:#d4d4d8">Stop these emails</a>`, text: `Stop these emails: ${SITE}/stop?c=${listId}` }
+    ? { html: `<a href="${SITE}/stop?c=${listId}" style="color:#A1A1AA;text-decoration:underline">Unsubscribe</a>`, text: `Unsubscribe: ${SITE}/stop?c=${listId}` }
     : { html: 'Reply "stop" and we take you off the list.', text: 'Reply "stop" and we take you off the list.' };
   return {
     from: SENDER,
     subject: SUBJECT,
-    html: mailPage({ subject: SUBJECT, preview: PREVIEW, heading: 'your free kit is here.', body: KIT, risk: RISK, stop: stop.html }),
-    text: `your free kit is here.\n\n${plain(KIT)}\n\n${RISK} We never ask for your password, seed phrase or wallet.\nYou signed up at joinmazal.org. ${stop.text}`,
+    html: guidePage(stop.html),
+    text: guideText(stop.text),
     // Gives Gmail and others their own unsubscribe button.
     headers: listId ? { 'List-Unsubscribe': `<${SITE}/api/stop?c=${listId}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined,
   };
