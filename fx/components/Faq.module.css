@@ -11,6 +11,14 @@
 
 .item { border-radius: var(--radius); transition: border-color 0.2s ease; }
 .item[open] { border-color: color-mix(in srgb, var(--orange) 55%, transparent); }
+/* The answer unfolds where the browser can do that, and is simply there everywhere else. */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .item { interpolate-size: allow-keywords; }
+    .item::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.2s ease, opacity 0.15s ease, content-visibility 0.2s allow-discrete; }
+    .item[open]::details-content { block-size: auto; opacity: 1; transition-duration: 0.3s, 0.25s, 0.3s; transition-timing-function: var(--ease-out); }
+  }
+}
 
 .summary {
   display: flex;
@@ -23,7 +31,12 @@
   font-weight: 800;
   font-size: 17px;
   line-height: 1.35;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease;
 }
+@media (hover: hover) { .summary:hover { background: color-mix(in srgb, var(--white) 5%, transparent); } }
+.summary:active { background: color-mix(in srgb, var(--white) 9%, transparent); }
 .summary::-webkit-details-marker { display: none; }
 .summary:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
 
@@ -56,7 +69,7 @@
 .answer { padding: 0 22px 22px; color: var(--t2); font-size: 16px; max-width: 64ch; }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon::before, .icon::after, .item { transition: none; }
+  .icon::before, .icon::after, .item, .summary { transition: none; }
 }
 
 @media (max-width: 900px) {

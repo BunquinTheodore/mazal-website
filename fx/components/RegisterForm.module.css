@@ -44,10 +44,15 @@
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--orange-deep), var(--orange));
-  transition: width 0.5s ease;
+  transform: scaleX(0.5);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
 }
+/* Creeps on for as long as saving takes, falls back if it fails and fills up once the seat is yours. */
+.bar[data-state='saving'] { transform: scaleX(0.88); transition: transform 8s cubic-bezier(0.1, 0.7, 0.2, 1); }
+.bar[data-state='done'] { transform: none; }
 
-.form { display: grid; gap: 18px; }
+.form { display: grid; gap: 12px; }
 
 .row {
   display: grid;
@@ -61,7 +66,7 @@
    (e.g. "(optional)") never pushes its input out of line with its neighbour. */
 @media (min-width: 601px) {
   .row { grid-template-rows: auto auto auto; row-gap: 6px; }
-  .row > .field { grid-row: span 3; grid-template-rows: subgrid; row-gap: 6px; }
+  .row > .field { grid-row: span 3; grid-template-rows: subgrid; }
   .row > .field > .label { align-self: end; }
 }
 
@@ -85,17 +90,37 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+@media (hover: hover) { .input:hover { border-color: var(--blue-soft); } }
+
 .input::placeholder { color: color-mix(in srgb, var(--ink-2) 60%, var(--white)); }
 
 .input:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--blue-bright);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue-bright) 20%, transparent);
 }
 
 .input[aria-invalid='true'] { border-color: var(--orange-deep); }
 
-.fieldset { border: 0; display: grid; gap: 10px; min-width: 0; }
+.select { position: relative; display: block; }
+.select select { appearance: none; padding-right: 42px; cursor: pointer; }
+.select svg {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fieldset { border: 0; display: grid; gap: 6px; min-width: 0; }
+.fieldset .label { margin-bottom: 4px; }
 
 .pills { display: flex; flex-wrap: wrap; gap: 10px; }
 
@@ -103,6 +128,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 999px;
   border: 1.5px solid color-mix(in srgb, var(--ink-2) 28%, var(--white));
@@ -111,10 +137,13 @@
   font-size: 14px;
   color: var(--ink);
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
-.pill:hover { border-color: var(--blue-bright); }
+@media (hover: hover) { .pill:hover { border-color: var(--blue-bright); } }
+.pill:active { transform: scale(0.97); }
 
 .radio {
   position: absolute;
@@ -129,21 +158,30 @@
   color: var(--white);
 }
 
+/* Blue on this card: the orange ring of the navy sections is too pale on white. */
 .pill:has(.radio:focus-visible) {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--blue-bright);
   outline-offset: 3px;
 }
+.card :focus-visible { outline-color: var(--blue-bright); }
 
 .pill:has(.radio[aria-invalid='true']) { border-color: var(--orange-deep); }
 
 .error {
+  min-height: 1.35em;
+  line-height: 1.35;
   font-size: 13px;
   font-weight: 600;
   /* Darkened toward ink so 13px text clears 4.5:1 on the white card. */
   color: color-mix(in srgb, var(--orange-deep) 68%, var(--ink));
 }
 
+/* The FX block three times over, one lighting up after the other. */
+.busy { display: inline-flex; gap: 3px; }
+.busy i { width: 7px; height: 14px; background: currentColor; transform: skewX(var(--slant)); opacity: 0.3; }
+
 .serverError {
+  margin-top: 8px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--orange) 12%, var(--white));
@@ -162,6 +200,7 @@
 }
 
 .fine {
+  margin-top: 10px;
   font-size: 13px;
   color: var(--ink-2);
   text-align: center;
@@ -217,10 +256,31 @@
 .stepEmail { max-width: 100%; font-weight: 800; font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {
-  .row { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .step { padding: 14px; gap: 12px; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .error:not(:empty), .serverError { animation: say 0.25s var(--ease-out); }
+  .busy i { animation: light 0.9s ease-in-out infinite; }
+  .busy i:nth-child(2) { animation-delay: 0.15s; }
+  .busy i:nth-child(3) { animation-delay: 0.3s; }
+
+  /* The seat is saved: the news is written on, the steps follow one by one. */
+  .doneTitle { animation: write-on 0.45s var(--ease-out); }
+  .step { animation: come-in 0.4s 0.06s var(--ease-out) backwards; }
+  .step:nth-child(2) { animation-delay: 0.12s; }
+  .step:nth-child(3) { animation-delay: 0.18s; }
+}
+@keyframes say { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes light { 0%, 60%, 100% { opacity: 0.3; } 20% { opacity: 1; } }
+@keyframes write-on {
+  from { clip-path: polygon(-0.4em 0, 14% 0, calc(14% - 0.4em) 100%, -0.4em 100%); }
+  to { clip-path: polygon(-0.4em 0, calc(100% + 0.5em) 0, calc(100% + 0.1em) 100%, -0.4em 100%); }
+}
+@keyframes come-in { from { opacity: 0; transform: translateX(24px); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .bar, .input, .pill { transition: none; }
+  .bar, .bar[data-state='saving'], .input, .pill { transition: none; }
+  .pill:active { transform: none; }
 }
