@@ -19,7 +19,10 @@ export type CheckRequest = {
   src?: string;
 };
 
-/** confirmationSent is true when a confirmation email went out, or one was sent in the last 30 minutes. */
+/**
+ * confirmationSent is false only when sending failed. It is also true when nothing was sent because the address got one
+ * in the last 30 minutes, has had today's three, or unsubscribed: the answer must not tell a stranger which.
+ */
 export type CheckResponse = { ok: true; result: MoneyResult; confirmationSent: boolean } | { ok: false; error: string };
 
 export type ConfirmRequest = { email: string; token: string };

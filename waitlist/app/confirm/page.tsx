@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Mark from '@/components/Mark';
 import ConfirmPanel from '@/components/moneyCheck/ConfirmPanel';
 import { verifyConfirmToken } from '@/lib/confirmToken';
-import { validateEmail } from '@/lib/validation';
+import { emailFromLink } from '@/lib/validation';
 import '../check/check.css';
 
 export const metadata: Metadata = {
@@ -18,11 +18,11 @@ const single = (value: string | string[] | undefined): string => (typeof value =
 
 /** The token is checked here only to choose the screen. Nothing is confirmed until the button posts. */
 function readLink({ e, t }: Params): { email: string; token: string } | null {
-  const email = validateEmail(single(e));
+  const email = emailFromLink(single(e));
   const token = single(t);
-  if (!email.ok || !token) return null;
+  if (!email || !token) return null;
   try {
-    return verifyConfirmToken(email.email, token) ? { email: email.email, token } : null;
+    return verifyConfirmToken(email, token) ? { email, token } : null;
   } catch {
     return null;
   }

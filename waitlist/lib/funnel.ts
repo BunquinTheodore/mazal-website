@@ -14,16 +14,28 @@ export const BROWSER_EVENTS: readonly FunnelEvent[] = ['start', 'gate'];
 const WAIT_MS = 3000;
 
 /**
- * Adds one to a counter and waits for it, up to WAIT_MS. Callers await it just before they answer: Next 14.2
- * has no after(), and on serverless work started without waiting is cut off when the response is sent (a real
- * confirm was not counted that way). It never throws, so it cannot change the answer.
+ * The sheet only takes a few callers at once, and the sign-ups come first. When this many counts are already under
+ * way on this server, a count from a browser is skipped.
+ */
+export const MAX_BROWSER_COUNTS = 5;
+const underWay = new Set<Promise<unknown>>();
+
+/** A count that a browser asked for. Skipped without a word when too many are under way. */
+export async function countBrowserEvent(event: FunnelEvent, source: string): Promise<void> {
+  if (underWay.size < MAX_BROWSER_COUNTS) await countFunnel(event, source);
+}
+
+/**
+ * Adds one to a counter and waits for it, up to WAIT_MS. On serverless, work that nobody waits for is cut off when
+ * the response is sent, so callers await it or hand it to afterResponse. It never throws, so it cannot change the answer.
  */
 export async function countFunnel(event: FunnelEvent, source: string): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const counting = callSheet({ action: 'funnel', event, source });
+    underWay.add(counting);
     // If the timeout wins, a later failure of the count still has to be handled.
-    counting.catch(() => undefined);
+    counting.catch(() => undefined).finally(() => underWay.delete(counting));
     const timeout = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, WAIT_MS);
     });

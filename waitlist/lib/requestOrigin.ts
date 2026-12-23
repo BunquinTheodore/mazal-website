@@ -18,10 +18,26 @@ const parseUrl = (value: string | undefined | null): URL | null => {
 
 const isWebOrigin = (url: URL) => url.protocol === 'https:' || url.protocol === 'http:';
 
+/** The bare origin of a configured address, which may carry spaces, a line break or a path. Null when it is not a web address. */
+export function webOrigin(value: string | undefined): string | null {
+  const url = parseUrl(value?.trim());
+  return url && isWebOrigin(url) ? url.origin : null;
+}
+
+/** The same site with and without "www". Visitors can be on either one, while a setting names only one. */
+function bothForms(url: URL): string[] {
+  const isNamed = url.hostname.includes('.') && !/^[\d.]+$/.test(url.hostname);
+  if (!isNamed) return [url.origin];
+  const other = new URL(url.origin);
+  other.hostname = url.hostname.startsWith('www.') ? url.hostname.slice(4) : `www.${url.hostname}`;
+  return [url.origin, other.origin];
+}
+
 /**
  * Origins of the main site, which serves the Money Check through a Next rewrite,
  * so the browser's Origin differs from the Host this app receives. MAIN_SITE_URL may
- * hold several origins separated by commas. Entries that are not web URLs are ignored.
+ * hold several origins separated by commas, each accepted with and without "www". Entries that are not web URLs
+ * are ignored.
  */
 export function mainSiteOrigins(): string[] {
   const configured = process.env.MAIN_SITE_URL;
@@ -29,7 +45,7 @@ export function mainSiteOrigins(): string[] {
   const entries = configured.split(',').map((entry) => entry.trim()).filter(Boolean);
   const urls = entries.map(parseUrl).filter((url): url is URL => url !== null && isWebOrigin(url));
   if (urls.length < entries.length) console.error('[origin] MAIN_SITE_URL has an entry that is not a valid URL, it is ignored');
-  return urls.map((url) => url.origin);
+  return [...new Set(urls.flatMap(bothForms))];
 }
 
 /** True for requests without an Origin, from this app itself, or from one of the trusted origins. */

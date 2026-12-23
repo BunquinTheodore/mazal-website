@@ -299,9 +299,15 @@ describe('local join and unsubscribe', () => {
     const link = /href="([^"]*\/api\/unsubscribe[^"]*)"/.exec(outbox[0][1])?.[1].replace(/&amp;/g, '&');
     expect(link).toBe(unsubscribeUrl('a@b.co'));
 
-    const res = await unsubscribeGet(new Request(link as string));
-    expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('http://localhost:3008/unsubscribed');
+    // Opening the link leads to a page with a button. The button is what unsubscribes.
+    const opened = unsubscribeGet(new Request(link as string));
+    expect(opened.status).toBe(303);
+    expect(opened.headers.get('location')).toMatch(/^\/unsubscribe\?e=a%40b\.co&t=\w+$/);
+    expect((await readRows(env.dir, 'waitlist.json'))[0].status).toBe('subscribed');
+
+    const pressed = await unsubscribePost(new Request(`${link}&page=1`, { method: 'POST' }));
+    expect(pressed.status).toBe(303);
+    expect(pressed.headers.get('location')).toBe('/unsubscribed');
     expect((await readRows(env.dir, 'waitlist.json'))[0].status).toBe('unsubscribed');
   });
 

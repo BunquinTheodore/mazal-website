@@ -4,6 +4,7 @@
  * rebuilt from the saved answers, so it holds no figure worked out from the income. No log line here
  * may include the address, the token or the body.
  */
+import { afterResponse } from '@/lib/afterResponse';
 import { verifyConfirmToken } from '@/lib/confirmToken';
 import { countFunnel } from '@/lib/funnel';
 import type { ConfirmOutcome, ConfirmResponse } from '@/lib/moneyCheck/api';
@@ -16,10 +17,11 @@ import { clientIp, type RateLimitResult } from '@/lib/rateLimit';
 import { readJsonObject } from '@/lib/requestBody';
 import { isAllowedOrigin, mainSiteOrigins } from '@/lib/requestOrigin';
 import { callSheet, SheetNotConfiguredError, type SheetReply } from '@/lib/sheet';
-import { validateEmail } from '@/lib/validation';
+import { emailFromLink } from '@/lib/validation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const MAX_BODY_BYTES = 1024;
 const REJECTED = 'Request rejected.';
@@ -80,10 +82,9 @@ export async function POST(req: Request) {
 
   const body = await readJsonObject(req, MAX_BODY_BYTES);
   if (!body.ok) return fail(INVALID, body.reason === 'too-large' ? 413 : 400);
-  const parsed = validateEmail(body.data.email);
+  const email = emailFromLink(body.data.email);
   const token = body.data.token;
-  if (!parsed.ok || typeof token !== 'string') return fail(BAD_LINK, 400);
-  const { email } = parsed;
+  if (!email || typeof token !== 'string') return fail(BAD_LINK, 400);
 
   const byIp = checkConfirmIp(clientIp(req.headers));
   if (!byIp.allowed) return tooMany(byIp);
@@ -98,9 +99,8 @@ export async function POST(req: Request) {
   if (reply.alreadyConfirmed === true) return done('already');
 
   if (await sendResult(email, reply)) {
-    // Awaited, with the 3 second cap inside countFunnel: on serverless a count started without waiting is
-    // cut off when the response is sent. It never fails or changes the answer.
-    await countFunnel('confirmed', sanitizeSource(reply.source));
+    // It never fails or changes the answer.
+    await afterResponse(() => countFunnel('confirmed', sanitizeSource(reply.source)));
     return done('sent');
   }
   await undoConfirmed(email);
