@@ -24,6 +24,9 @@
   to { clip-path: polygon(calc(100% + 18vh) 0, calc(100% + 18vh + var(--band)) 0, calc(100% + var(--band)) 100%, 100% 100%); }
 }
 
+/* --logo-waits: see Loader.module.css. */
+.brand { visibility: var(--logo-waits, inherit); }
+
 .side {
   display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
   padding: clamp(20px, 3.5vw, 48px);
@@ -78,8 +81,7 @@
 .count { color: var(--t3); font-size: 14px; white-space: nowrap; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The logo waits for the wordmark of the loading screen, and the first screen is laid down as the wipe passes. */
-  .brand { animation: landed calc(var(--lift) + 0.49s) step-end backwards; }
+  /* The first screen is laid down as the wipe passes. */
   .card, .step:not([data-dir]) > * { animation: laid 0.6s calc(var(--lift) + 0.08s) var(--ease-out) backwards; }
 
   /* A question is written on like the wordmark, from the side you are heading from. Its answers follow. */
@@ -94,7 +96,6 @@
   .row dd:not(:empty) { animation: ink 0.46s; }
   .row dd:not(:empty)::before { content: ''; position: absolute; z-index: 1; inset: -2px -6px; background: var(--orange); transform: skewX(var(--slant)) scaleX(0); animation: stamp 0.46s var(--ease-out); }
 }
-@keyframes landed { from { visibility: hidden; } }
 @keyframes laid { from { transform: translateX(-36px); } }
 @keyframes write-on {
   from { clip-path: polygon(-0.4em 0, 14% 0, calc(14% - 0.4em) 100%, -0.4em 100%); }

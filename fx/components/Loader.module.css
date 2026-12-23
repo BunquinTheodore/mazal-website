@@ -46,6 +46,13 @@
   animation: write 0.5s 0.04s var(--ease-out) both, sign 0.2s 0.42s ease-out forwards;
 }
 
+/* The logo of the screen that is waiting shows once the wordmark has landed on it. Timed on the body, which
+   starts in the same frame as the loading screen, also when the rest of the page arrives later. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(body):has(> .loader) { animation: landed calc(var(--lift) + 0.46s) step-end backwards; }
+}
+@keyframes landed { from { --logo-waits: hidden; } }
+
 @keyframes loader { from, to { visibility: visible; } }
 @keyframes cross {
   from { clip-path: polygon(calc(100% - var(--u) * 0.8096 - 50cqw) 0, calc(100% - var(--u) * 0.6012 - 50cqw) 0, calc(100% - var(--u) * 0.6292 - 50cqw) 100%, calc(100% - var(--u) * 0.8376 - 50cqw) 100%); }

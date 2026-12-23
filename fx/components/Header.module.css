@@ -27,12 +27,8 @@
   gap: 24px;
 }
 
-.brand { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; }
-/* Waits for the wordmark of the loading screen to land on it. */
-@media (prefers-reduced-motion: no-preference) {
-  .brand { animation: landed calc(var(--lift) + 0.49s) step-end backwards; }
-}
-@keyframes landed { from { visibility: hidden; } }
+/* --logo-waits: see Loader.module.css. */
+.brand { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; visibility: var(--logo-waits, inherit); }
 
 .nav { margin-left: auto; }
 
