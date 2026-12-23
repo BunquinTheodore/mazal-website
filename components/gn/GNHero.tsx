@@ -1,6 +1,4 @@
 import Image from 'next/image';
-import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 const GCOLLAGE_ASSETS = ['061', '062', '063', '064', '065', '066', '067', '068'];
 
@@ -20,25 +18,23 @@ export default function GNHero() {
           </div>
         ))}
       </div>
-      <Reveal as="div" className="gheroin grv" activeClass="gin">
-        <p className="gmono geyebrow">PHILIPPINE WEB3 · TRADING · COMMUNITY</p>
+      <div className="gheroin">
+        <p className="eyebrow">PHILIPPINE WEB3 · TRADING · COMMUNITY</p>
         <h1>
-          <Words>
-            THE NETWORK.
-            <br />
-            THE EXPERIENCE.
-            <br />
-            <span>THE EXECUTION.</span>
-          </Words>
+          THE NETWORK.
+          <br />
+          THE EXPERIENCE.
+          <br />
+          THE EXECUTION.
         </h1>
         <p className="gsub">
           Mazal is one of the most connected and established community networks in the Philippine Web3 scene, delivering the country&rsquo;s first live trading events, nationwide education programs, large scale activations, and flagship level experiences.
         </p>
         <div className="gcta-row">
-          <a className="gbtn gbtn-solid" href="#gn-partner">Partner with us ↗</a>
-          <a className="gbtn gbtn-ghost" href="#gn-portfolio">View portfolio ↓</a>
+          <a className="btn" href="#gn-partner">Partner with us ↗</a>
+          <a className="btn ghost" href="#gn-portfolio">View portfolio ↓</a>
         </div>
-      </Reveal>
+      </div>
     </header>
   );
 }

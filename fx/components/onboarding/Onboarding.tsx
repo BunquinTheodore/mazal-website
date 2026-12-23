@@ -46,7 +46,7 @@ function useInertBackground(root: React.RefObject<HTMLDivElement | null>, active
 }
 
 export default function Onboarding() {
-  const { phase, step, name, answers, setName, pick, go, finish } = useOnboarding();
+  const { phase, step, direction, name, answers, setName, pick, go, finish } = useOnboarding();
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useInertBackground(root, phase === 'open');
@@ -76,7 +76,7 @@ export default function Onboarding() {
       <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       <div ref={root} className={`${styles.root} onb-root ${phase === 'leaving' ? styles.leaving : ''}`} role="dialog" aria-modal="true" aria-label="Welcome to MAZAL FX">
         <aside className={`${styles.side} ${done ? styles.sideDone : ''}`}>
-          <Logo size="md" />
+          <div className={styles.brand}><Logo size="md" priority /></div>
           <Card name={name} answers={answers} done={done} />
           <p className={styles.privacy}>Saved on this device. Your level fills in the signup form for you.</p>
         </aside>
@@ -86,7 +86,7 @@ export default function Onboarding() {
             <button type="button" className={styles.text} onClick={() => finish()}>Skip</button>
           </div>
 
-          <div className={styles.step} key={step}>
+          <div className={styles.step} key={step} data-dir={direction}>
             {step === 0 && (
               <form onSubmit={start} className={`${styles.body} ${styles.intro}`}>
                 <h2 ref={heading} tabIndex={-1} className={`${styles.title} display h-lg`}>Welcome. <span className="accent-orange">What should we call you?</span></h2>

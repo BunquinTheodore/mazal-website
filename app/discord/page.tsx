@@ -41,7 +41,7 @@ export default async function DiscordPage({ searchParams }: { searchParams: Prom
       <p className="dj-lead">
         {copy?.text ?? (config ? 'this adds you to the mazal discord server. nothing else.' : 'open the invite, then follow the welcome steps in discord.')}
       </p>
-      {button && <a className="dj-btn" href={button.href}>{button.label}</a>}
+      {button && <a className="btn" href={button.href}>{button.label}</a>}
       {button === login && !copy && (
         <p className="dj-note">you press authorize on discord&apos;s own page. we don&apos;t see your password, email or messages.</p>
       )}

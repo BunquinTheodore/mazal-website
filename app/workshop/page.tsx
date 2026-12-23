@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Nav from '@/components/Nav';
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 import WorkshopHero from '@/components/workshop/WorkshopHero';
 import WhoItsFor from '@/components/workshop/WhoItsFor';
 import WhatYoullLearn from '@/components/workshop/WhatYoullLearn';
@@ -60,9 +59,9 @@ export default function WorkshopPage() {
 
           <section id="gallery">
             <Reveal as="div" className="wrap center rv">
-              <span className="eyebrow">The trading competition</span>
-              <h2><Words>See the <span className="g">community</span> in action</Words></h2>
-              <p className="sub" style={{ margin: '0 auto' }}>Photos from past MAZAL trading competitions and community events.</p>
+              <p className="eyebrow">The trading competition</p>
+              <h2>See the community in action</h2>
+              <p className="sub">Photos from past MAZAL trading competitions and community events.</p>
             </Reveal>
             <PhotoGallery
               hero={{ filename: 'trading-hero.jpg', alt: 'Wide hero shot of the MAZAL trading competition floor', description: 'Wide hero shot: full room/venue of the trading competition' }}
@@ -83,9 +82,9 @@ export default function WorkshopPage() {
 
           <section id="signup">
             <Reveal as="div" className="wrap center rv">
-              <span className="eyebrow">Sign up</span>
-              <h2><Words>Reserve your <span className="g">workshop slot</span></Words></h2>
-              <p className="sub" style={{ margin: '0 auto' }}>Fill out the form below. It takes less than two minutes.</p>
+              <p className="eyebrow">Sign up</p>
+              <h2>Reserve your workshop slot</h2>
+              <p className="sub">Fill out the form below. It takes less than two minutes.</p>
             </Reveal>
             <Reveal as="div" className="wrap rv">
               <div className="wformwrap">
@@ -102,7 +101,7 @@ export default function WorkshopPage() {
 
           <section id="cta-repeat">
             <Reveal as="div" className="wrap center rv">
-              <h2><Words>Ready to <span className="g">start learning</span>?</Words></h2>
+              <h2>Ready to start learning?</h2>
               <div className="wherocta">
                 <a className="btn" href="#signup">Join Now</a>
               </div>

@@ -1,313 +1,467 @@
+/* MAZAL dark glass: flat black, one large glass object, white type. Colour comes only from the glass. */
 :root {
-  --bg: #06050f;
-  --lime: #c2f032;
-  --pink: #ff8fd0;
-  --purple: #b18cff;
-  --blue: #6cc4ff;
-  --mint: #8cf0e0;
-  --text: #ffffff;
-  --muted: #d6d4ea;
-  --off: #3a3a4c;
-  --splash-hold: 2.7s;
+  color-scheme: dark;
+  --ground: #000;
+  --panel: #0a0a0a;
+  --text: #fafafa;
+  --body: #d4d4d8;
+  --muted: #a1a1aa;
+  --dim: #8e8e96;
+  --line: rgba(255, 255, 255, 0.09);
+  --control: rgba(255, 255, 255, 0.22);
+  --control-hover: rgba(255, 255, 255, 0.42);
+  --radius: 12px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: var(--font-display), var(--sans);
+  /* Page margins and the width of the M in the header. The loading screen lands on them. */
+  --edge: max(clamp(20px, 6vw, 96px), calc((100vw - 1640px) / 2));
+  --top: clamp(24px, 5vh, 52px);
+  --mark: 36px;
+  /* When the loading screen starts to lift. The page's own entrances are timed from here. */
+  --lift: 0.62s;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg); }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   min-height: 100vh;
-  min-height: 100dvh;
-  background: var(--bg);
+  min-height: 100svh;
+  background: var(--ground);
   color: var(--text);
-  font-family: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 400 17px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 a { color: inherit; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+/* Headings take focus from script when the words around them change. They are not controls, so no ring. */
+h1:focus { outline: none; }
+::selection { background: var(--text); color: var(--panel); }
 
-/* Soft colour wash along the bottom, shared by the splash and the page. */
-.aurora {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.aurora::before,
-.aurora::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  will-change: transform;
-}
-.aurora::before {
-  left: -10%;
-  bottom: 6%;
-  width: 62%;
-  height: 34%;
-  background: radial-gradient(closest-side, rgba(104, 62, 224, 0.85), rgba(206, 70, 128, 0.5) 60%, transparent);
-  animation: drift-a 10s ease-in-out infinite alternate;
-}
-.aurora::after {
-  right: -12%;
-  bottom: 12%;
-  width: 56%;
-  height: 32%;
-  background: radial-gradient(closest-side, rgba(24, 134, 196, 0.85), rgba(32, 90, 170, 0.45) 60%, transparent);
-  animation: drift-b 12s ease-in-out infinite alternate;
-}
-@keyframes grad-flow {
-  to { background-position: -200% 0; }
-}
-@keyframes drift-a {
-  0% { transform: translate3d(-4%, 6%, 0) scale(1); }
-  50% { transform: translate3d(34%, -26%, 0) scale(1.3); }
-  100% { transform: translate3d(14%, 10%, 0) scale(1.12); }
-}
-@keyframes drift-b {
-  0% { transform: translate3d(4%, -4%, 0) scale(1.05); }
-  50% { transform: translate3d(-36%, 18%, 0) scale(1.3); }
-  100% { transform: translate3d(-12%, -22%, 0) scale(1.1); }
-}
-@keyframes drift-c {
-  0% { transform: translate3d(-30%, 4%, 0) scale(0.9); }
-  50% { transform: translate3d(30%, -18%, 0) scale(1.25); }
-  100% { transform: translate3d(-10%, 12%, 0) scale(1); }
-}
-.aurora i {
-  position: absolute;
-  left: 30%;
-  bottom: -2%;
-  width: 40%;
-  height: 28%;
-  border-radius: 50%;
-  filter: blur(70px);
-  background: radial-gradient(closest-side, rgba(255, 128, 72, 0.55), rgba(206, 70, 128, 0.25) 60%, transparent);
-  animation: drift-c 11s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-/* Page background (after the splash): centred behind the content and faster than the splash wash. */
-.page .aurora::before { bottom: 30%; left: -6%; animation-duration: 6s; }
-.page .aurora::after { bottom: 34%; right: -8%; animation-duration: 7s; }
-.page .aurora i { bottom: 24%; left: 28%; animation-duration: 5s; }
-
-/* ---------- splash ---------- */
-.splash {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: var(--bg);
-  display: grid;
-  place-items: center;
-  animation: splash-out 0.7s ease var(--splash-hold) forwards;
-}
-@keyframes splash-out {
-  to { opacity: 0; visibility: hidden; }
-}
-.splash-inner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 38px;
-  transform: translateY(-6vh);
-}
-.splash-mark {
-  width: 104px;
-  height: auto;
-  color: var(--lime);
-  animation: mark-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes mark-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.94); }
-}
-.chevrons { display: flex; gap: 0; }
-.chev {
-  width: 38px;
-  height: 35px;
-  overflow: visible;
-  fill: none;
-  stroke: var(--off);
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  animation: chev-on 0.35s ease forwards;
-  animation-delay: calc(0.35s + var(--i) * 0.24s);
-}
-.chev:nth-child(1) { --on: var(--pink); }
-.chev:nth-child(2) { --on: var(--purple); }
-.chev:nth-child(3) { --on: var(--blue); }
-.chev:nth-child(4) { --on: var(--mint); }
-.chev:nth-child(5) { --on: #a6f0a8; }
-.chev:nth-child(6) { --on: #c2f032; }
-.chev:nth-child(7) { --on: #ffd36b; }
-.chev:nth-child(8) { --on: var(--pink); }
-@keyframes chev-on {
-  to { stroke: var(--on); filter: drop-shadow(0 0 8px var(--on)); }
-}
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* ---------- page ---------- */
 .page {
   position: relative;
   min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 40px 20px 72px;
-  overflow: hidden;
-}
-.top { position: relative; z-index: 1; }
-.top-mark { width: 60px; height: auto; color: var(--lime); display: block; }
-
-.hero {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  width: 100%;
-  max-width: 980px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding-top: 40px;
-  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--splash-hold) + 0.2s) both;
-}
-@keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
+  min-height: 100svh;
+  padding: var(--top) var(--edge) clamp(24px, 6vh, 60px);
+  overflow-x: clip;
 }
 
+.lockup { display: inline-flex; align-items: center; gap: 11px; height: 36px; }
+.lockup-mark { flex: none; width: var(--mark); height: auto; display: block; }
+.lockup-word { font: 700 33px/1 var(--display); letter-spacing: -0.04em; transform: translateY(-2px); }
+
+/* Phones first: the glass on top, everything you read and tap below it. */
+.first,
+.plain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(200px, 1fr) repeat(4, auto);
+  grid-template-areas: 'top' 'glass' 'title' 'say' 'caption' 'act';
+}
+.hero { display: contents; }
+/* Above the glass: the renders are solid black where there is no glass. */
+.top { grid-area: top; position: relative; z-index: 1; }
+.glass { grid-area: glass; }
+.headline { grid-area: title; }
+.say { grid-area: say; }
+.caption { grid-area: caption; }
+.form, .act { grid-area: act; }
+
+@media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
+  .first,
+  .plain {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) repeat(3, auto);
+    grid-template-areas: 'top glass' '. glass' 'title glass' 'say glass' 'act caption';
+    column-gap: clamp(24px, 4vw, 64px);
+  }
+}
+
+/* ---------- words ---------- */
 .headline {
-  font-size: clamp(58px, 14.6vw, 152px);
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  text-shadow: 0 0 36px rgba(255, 255, 255, 0.28);
-}
-.headline.small { font-size: clamp(40px, 8vw, 84px); }
-.grad {
-  background: linear-gradient(90deg, #ff8fd0, #b18cff, #6cc4ff, #8cf0e0, #6cc4ff, #b18cff, #ff8fd0);
-  background-size: 200% 100%;
-  animation: grad-flow 5s linear infinite;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  padding-right: 0.04em;
+  font: 700 clamp(52px, 17vw, 104px) / 1.02 var(--display);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  /* Optical: lines the first letter up with the logo and the field. */
+  margin-left: -0.03em;
 }
 .sub {
-  margin-top: 28px;
-  max-width: 960px;
-  font-size: clamp(17px, 2.4vw, 22px);
-  line-height: 1.45;
-  font-weight: 500;
-  color: var(--muted);
+  max-width: 21em;
+  font: 700 clamp(20px, 5.3vw, 26px) / 1.2 var(--display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--dim);
 }
-.surprise { margin-top: 26px; font-size: clamp(17px, 2.4vw, 21px); font-weight: 700; color: var(--lime); }
-
-.form { width: 100%; max-width: 640px; margin-top: 36px; text-align: left; }
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.row { display: flex; gap: 12px; }
-.form input[type='email'] {
-  flex: 1;
-  min-width: 0;
-  height: 64px;
-  padding: 0 28px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(16, 10, 30, 0.82);
-  color: #fff;
-  font: inherit;
-  font-size: 18px;
-  font-weight: 500;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+/* "you're unsubscribed." has a long word in it. */
+.headline.small { font-size: clamp(44px, 14.4vw, 88px); }
+.say { margin-top: 12px; }
+/* A problem is said in the same place as the sentence it replaces, so nothing moves. */
+.slot { display: grid; }
+.slot > * { grid-area: 1 / 1; }
+.slot[data-problem='true'] > :not(.problem) { visibility: hidden; }
+.caption {
+  margin-top: 14px;
+  font: 700 clamp(17px, 4.6vw, 20px) / 1.3 var(--display);
+  letter-spacing: -0.025em;
 }
-.form input[type='email']::placeholder { color: #8f8aa6; }
-.form input[type='email']:focus { border-color: var(--lime); box-shadow: 0 0 0 4px rgba(194, 240, 50, 0.18); }
-.form input[aria-invalid='true'] { border-color: #ff7a8c; }
 
-.pill-btn {
+.problem { --rise: 8px; font-size: 16px; line-height: 1.45; font-weight: 600; }
+.problem:not(:empty) { animation: arrive 0.25s var(--ease); }
+.problem-icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4em;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.say-problem {
+  max-width: 21em;
+  font: 700 clamp(20px, 5.3vw, 26px) / 1.2 var(--display);
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+  text-wrap: balance;
+}
+
+@media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
+  .headline { font-size: clamp(56px, min(8.8vw, 19vh), 152px); }
+  .headline.small { font-size: clamp(52px, min(7vw, 15vh), 120px); }
+  .sub, .say-problem { font-size: clamp(20px, 2.2vw, 32px); }
+  .say { margin-top: 20px; }
+  .caption {
+    margin-top: 34px;
+    align-self: center;
+    font-size: clamp(17px, 1.4vw, 20px);
+    text-align: right;
+    color: var(--muted);
+  }
+}
+
+/* ---------- button ---------- */
+.btn {
   position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 64px;
-  padding: 0 38px;
-  border: 1px solid rgba(240, 255, 205, 0.7);
-  border-radius: 999px;
-  background: linear-gradient(160deg, rgba(226, 255, 130, 0.88), rgba(168, 214, 36, 0.74));
-  -webkit-backdrop-filter: blur(14px) saturate(1.6) brightness(1.1);
-  backdrop-filter: blur(14px) saturate(1.6) brightness(1.1);
-  color: #06060a;
-  font: inherit;
-  font-size: 18px;
-  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--panel);
+  font: 700 18px/1.1 var(--display);
+  letter-spacing: -0.02em;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s, opacity 0.2s;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 -10px 18px rgba(120, 170, 10, 0.25) inset,
-    0 0 40px rgba(194, 240, 50, 0.4), 0 14px 30px rgba(0, 0, 0, 0.35);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s var(--ease), background-color 0.25s var(--ease);
 }
-/* Light sweep across the glass. */
-.pill-btn::after {
+/* Reaches below the edge, so the pointer does not fall off while the button lifts. */
+.btn::after { content: ''; position: absolute; inset: 0 0 -3px; }
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); background: #e4e4e7; }
+}
+.btn:active { transform: scale(0.985); background: #d4d4d8; transition-duration: 0.08s; }
+.btn[aria-disabled='true'] { transform: none; background: #d4d4d8; cursor: progress; }
+
+/* The resting and the working label share one cell, so the button keeps its width. */
+.btn-label { grid-area: 1 / 1; transition: opacity 0.15s var(--ease), transform 0.15s var(--ease), visibility 0.15s; }
+.btn-label[data-on='false'] { visibility: hidden; opacity: 0; transform: translateY(6px); }
+.btn-label[data-busy='true']::before {
   content: '';
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 9px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+.btn-label[data-busy='true'][data-on='true']::before { animation: turn 0.7s linear infinite; }
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+/* ---------- field ---------- */
+.field {
+  width: 100%;
+  height: 58px;
+  padding: 0 18px;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: 500 18px/1.2 var(--sans);
+  caret-color: var(--text);
+  outline: 3px solid transparent;
+  outline-offset: 0;
+  transition: border-color 0.15s, outline-color 0.15s;
+}
+.field::placeholder { color: var(--dim); opacity: 1; }
+@media (hover: hover) {
+  .field:hover { border-color: var(--control-hover); }
+}
+.field:focus { border-color: var(--text); outline-color: rgba(255, 255, 255, 0.2); }
+.field[aria-invalid='true'] { border-color: var(--text); }
+.field:read-only:not(select) { color: var(--muted); }
+/* The browser paints saved addresses in its own blue. Keep the field black. */
+.field:-webkit-autofill,
+.field:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  box-shadow: 0 0 0 60px var(--panel) inset;
+}
+
+.form { display: grid; gap: 10px; margin-top: 22px; }
+.act { margin-top: 22px; }
+.form .btn, .act { min-height: 58px; }
+@media (min-width: 640px) {
+  .form { grid-template-columns: minmax(0, 1fr) auto; max-width: 620px; }
+  .field { height: 60px; padding: 0 20px; }
+  .form .btn, .act { min-height: 60px; padding: 0 30px; }
+  .act { justify-self: start; }
+}
+@media (min-width: 640px) and (max-height: 500px) {
+  .field { padding: 0 14px; }
+  .form .btn { padding: 0 20px; }
+}
+@media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
+  .form, .act { margin-top: 34px; }
+}
+
+/* ---------- glass ---------- */
+.glass { position: relative; min-height: 0; }
+.glass-object {
   position: absolute;
-  inset: -20%;
-  z-index: -1;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
-  mix-blend-mode: soft-light;
-  transform: translateX(-70%);
-  animation: btn-shine 3.6s ease-in-out infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right center;
+}
+
+/* The gift, cut along its ribbon. The left half runs 2px under the right one, and "lighten"
+   makes the overlap look like one render, so the cut only shows once the halves move. */
+.gift { container-type: size; display: grid; place-items: center end; }
+.gift-box {
+  --w: min(100cqw, 84.33cqh);
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 38vh);
+  width: var(--w);
+  aspect-ratio: 1012 / 1200;
+  transition: transform 0.9s var(--ease);
+}
+.gift-box > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gift-half {
+  mix-blend-mode: lighten;
+  transform: perspective(calc(var(--w) * 2.5)) translateX(0) rotateY(0);
+  transition: transform 0.22s var(--ease);
+}
+.gift-left {
+  transform-origin: 12% 50%;
+  clip-path: polygon(0 0, 60.7% 0, 60.7% 15%, 56.8% 19.7%, 53.5% 22.2%, 52% 45%, 48.8% 73.3%, 48% 85.6%, 33.3% 90.9%, 33.3% 100%, 0 100%);
+}
+.gift-right {
+  transform-origin: 90% 50%;
+  clip-path: polygon(60.5% 0, 100% 0, 100% 100%, 33% 100%, 33% 90.7%, 47.7% 85.4%, 48.5% 73.3%, 51.7% 45%, 53.2% 22.1%, 56.6% 19.6%, 60.5% 15%);
+}
+.gift-light {
+  opacity: 0;
+  mix-blend-mode: lighten;
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.22s var(--ease);
+}
+.gift-mark {
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.42);
+}
+
+/* Saving: a crack of light, which keeps widening slowly for as long as the answer takes. */
+.gift[data-state='ajar'] .gift-half { transition: transform 6s cubic-bezier(0.05, 0.75, 0.1, 1); }
+.gift[data-state='ajar'] .gift-left { transform: perspective(calc(var(--w) * 2.5)) translateX(-1.5%) rotateY(-3deg); }
+.gift[data-state='ajar'] .gift-right { transform: perspective(calc(var(--w) * 2.5)) translateX(1.5%) rotateY(3deg); }
+.gift[data-state='ajar'] .gift-light { opacity: 1; }
+
+/* On the list: it opens, and the glass M that went in while the page loaded comes forward. */
+.gift[data-state='open'] .gift-box { transform: translateX(-3%); }
+.gift[data-state='open'] .gift-half { transition: transform 1s var(--ease); }
+.gift[data-state='open'] .gift-left { transform: perspective(calc(var(--w) * 2.5)) translateX(-15%) rotateY(-38deg); }
+.gift[data-state='open'] .gift-right { transform: perspective(calc(var(--w) * 2.5)) translateX(15%) rotateY(38deg); }
+.gift[data-state='open'] .gift-mark {
+  opacity: 1;
+  transform: translateY(2%) scale(0.7);
+  transition: opacity 0.35s var(--ease) 0.06s, transform 1.1s var(--ease) 0.06s;
+}
+
+@media (max-width: 899px) and (min-height: 501px), (max-width: 639px) {
+  /* Beside the logo, not under it: the empty corner of the render sits where the logo is. */
+  .first .gift { margin-top: -30px; }
+  .glass-object { left: auto; width: min(100%, max(250px, 58vw)); }
+  .gift-box { --w: min(100cqw, 84.33cqh, max(296px, 62vw)); }
+  .gift[data-state='open'] .gift-box { transform: translateX(-1%) scale(0.88); }
+  /* The words above the button change length when you join, so the caption leaves with them. */
+  .hero[data-status='leaving'] .caption { opacity: 0; transition: opacity 0.16s ease-in; }
+  .hero[data-status='done'] .caption { animation: arrive 0.6s var(--ease) 0.1s backwards; }
+}
+@media (max-width: 359px) {
+  .first .gift { margin-top: 6px; }
+}
+
+/* ---------- loading ---------- */
+/* --size: the glass M. --shrink: header mark divided by the mark on the glass, which is 0.9555 of --size.
+   --to-x, --to-y: from the middle of the screen to the middle of the gift. */
+.splash {
+  --size: 300px;
+  --shrink: calc(36 / (300 * 0.9555));
+  --to-x: calc(50vw - var(--edge) - min(19.8vw, 33vh));
+  --to-y: -6vh;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  contain: strict;
   pointer-events: none;
+  visibility: hidden;
+  animation: splash 1.2s;
 }
-@keyframes btn-shine {
-  0%, 25% { transform: translateX(-70%); }
-  75%, 100% { transform: translateX(70%); }
+.splash * { position: absolute; display: block; }
+/* The dark. Its soft edge crosses the screen, and the page is already there behind it. */
+.splash-dark {
+  inset: 0 auto 0 0;
+  width: 200%;
+  background: linear-gradient(90deg, transparent, var(--ground) 30%);
+  animation: splash-dark 0.56s var(--lift) var(--ease) both;
 }
-.pill-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 -10px 18px rgba(120, 170, 10, 0.25) inset,
-    0 0 58px rgba(194, 240, 50, 0.6), 0 18px 34px rgba(0, 0, 0, 0.4);
+/* The glass, cut along its own outline so its black ground never covers the page. */
+.splash-glass {
+  left: 50%;
+  top: 50%;
+  width: var(--size);
+  aspect-ratio: 984 / 1200;
+  margin: calc(var(--size) * -0.61) 0 0 calc(var(--size) * -0.5);
+  overflow: hidden;
+  clip-path: polygon(31.1% 1.3%, 32.9% 1.6%, 52.6% 11.6%, 57.5% 39.3%, 59.3% 38.9%, 65% 30.5%, 78.9% 25.3%, 81.7% 25.8%, 98.4% 34.2%, 96.1% 54.2%, 94.7% 55.9%, 91.6% 56.9%, 91% 57.8%, 90.2% 65.6%, 91.2% 66.8%, 94.6% 68.3%, 94.5% 70.7%, 92% 93.4%, 91.1% 95.3%, 88.3% 96.5%, 76.2% 98.6%, 73.3% 98.3%, 1.5% 70.9%, 8.3% 43.6%, 9.3% 42.2%, 15.2% 39.4%, 16.6% 32.7%, 11.7% 29.9%, 17.2% 8.6%, 24.8% 4%);
+  animation: splash-glass 0.56s 0.6s var(--ease) both;
 }
-.pill-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.pill-btn:disabled { opacity: 0.7; cursor: progress; }
-
-.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.error { min-height: 22px; margin: 12px 0 0 28px; font-size: 15px; font-weight: 600; color: #ff9aa8; }
-
-.success { margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.success-title { font-size: clamp(26px, 4.4vw, 38px); font-weight: 800; letter-spacing: -0.02em; color: var(--lime); }
-.success-sub { font-size: 18px; color: var(--muted); margin-bottom: 14px; }
-
-.plain .hero { gap: 4px; }
-.plain .pill-btn { margin-top: 32px; }
-
-@media (max-width: 640px) {
-  .page { padding: 28px 18px 48px; }
-  .top-mark { width: 48px; }
-  .row { flex-direction: column; }
-  .form input[type='email'] { flex: none; width: 100%; }
-  .form input[type='email'], .pill-btn { height: 58px; }
-  .pill-btn { width: 100%; }
-  .error { margin-left: 22px; }
-  .splash-mark { width: 84px; }
-  .chev { width: 28px; height: 26px; }
+.splash-glass img { width: 100%; height: 100%; }
+.splash-glass i {
+  inset: 0 auto 0 0;
+  width: 200%;
+  background: linear-gradient(90deg, transparent, var(--ground) 40%);
+  animation: splash-lit 0.5s 0.05s var(--ease) both;
+}
+/* The mark starts on the face of the glass, at angles measured from the render. */
+.splash-fly { inset: 0; animation: splash-fly 0.5s 0.54s var(--ease) both; }
+.splash-mark {
+  left: 50%;
+  top: 50%;
+  width: calc(var(--size) * 0.9555);
+  aspect-ratio: 626 / 577;
+  margin: calc(var(--size) * -0.4519) 0 0 calc(var(--size) * -0.3642);
+  clip-path: polygon(0 0, 29.233% 0, 50% 65.858%, 70.447% 0, 100% 0, 100% 37.088%, 92.812% 37.088%, 92.812% 57.192%, 100% 57.192%, 100% 100%, 0 100%, 0 57.192%, 7.029% 57.192%, 7.029% 37.088%, 0 37.088%);
+  animation: splash-flat 0.5s 0.54s var(--ease) both;
+}
+.splash-mark i {
+  inset: 0 auto 0 0;
+  width: 170%;
+  background: linear-gradient(90deg, var(--text) 60%, transparent);
+  animation: splash-white 0.36s 0.26s var(--ease) both;
+}
+@keyframes splash { from, to { visibility: visible; } }
+@keyframes splash-lit {
+  from { transform: translateX(-46%) skewX(-12deg); }
+  to { transform: translateX(58%) skewX(-12deg); }
+}
+@keyframes splash-white { from { transform: translateX(-100%); } }
+@keyframes splash-fly {
+  to {
+    transform: translate(
+      calc(var(--edge) + var(--mark) / 2 - 50% - var(--size) * 0.1136),
+      calc(var(--top) + 18px - 50% + var(--size) * 0.0116)
+    );
+  }
+}
+@keyframes splash-flat {
+  from { transform: perspective(calc(var(--size) * 4.397)) rotate(28.2266deg) rotateY(32.6164deg) rotateX(33.6124deg) scale(1); }
+  to { transform: perspective(calc(var(--size) * 4.397)) rotate(0deg) rotateY(0deg) rotateX(0deg) scale(var(--shrink)); }
+}
+@keyframes splash-glass { to { transform: translate(var(--to-x), var(--to-y)) scale(0.62); opacity: 0; } }
+@keyframes splash-dark {
+  from { transform: translateX(-38%) skewX(-8deg); }
+  to { transform: translateX(54%) skewX(-8deg); }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .pill-btn { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--lime); }
+@media (max-width: 899px) and (min-height: 501px), (max-width: 639px) {
+  .splash {
+    --size: 232px;
+    --shrink: calc(36 / (232 * 0.9555));
+    --to-x: calc(50vw - var(--edge) - min(38vw, 148px));
+    --to-y: -23vh;
+  }
 }
+
+/* The logo waits for the mark to land, then the word comes out from behind it. */
+.first .lockup-mark { animation: landed 1.04s step-end backwards; }
+.first .lockup-word { animation: word-out 0.45s 1s var(--ease) backwards; }
+@keyframes landed { from { visibility: hidden; } }
+@keyframes word-out {
+  from { clip-path: inset(-20% 100% -20% 0); transform: translate(-12px, -2px); }
+  to { clip-path: inset(-20% -10% -20% 0); }
+}
+
+/* The page comes up as the dark leaves. The headline only moves: it is painted from the start.
+   The gift lights up as the glass M goes into it. */
+.first .gift { animation: light-up 0.8s calc(var(--lift) + 0.14s) var(--ease) backwards; }
+.first .headline { animation: lift 0.7s var(--lift) var(--ease) backwards; }
+.first .say { animation: arrive 0.7s calc(var(--lift) + 0.08s) var(--ease) backwards; }
+.first .form { animation: arrive 0.7s calc(var(--lift) + 0.16s) var(--ease) backwards; }
+.first .caption { animation: arrive 0.7s calc(var(--lift) + 0.24s) var(--ease) backwards; }
+@keyframes light-up { from { transform: scale(0.96); filter: brightness(0.12); } }
+@keyframes lift { from { transform: translateY(22px); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(var(--rise, 22px)); } }
+
+/* Joining: the old words step back, the new ones take their place. LEAVE_MS in useJoin.ts goes with the 0.16s. */
+.hero[data-status='leaving'] :is(.headline, .say, .form) {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.16s ease-in, transform 0.16s ease-in;
+}
+.hero[data-status='done'] .headline { animation: arrive 0.6s var(--ease) backwards; }
+.hero[data-status='done'] .say { animation: arrive 0.6s var(--ease) 0.07s backwards; }
+.hero[data-status='done'] .act { animation: arrive 0.6s var(--ease) 0.14s backwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --splash-hold: 0.9s; }
-  .aurora::before, .aurora::after, .aurora i { animation: none; }
-  .chev { animation-duration: 0.01s; animation-delay: 0s; stroke: var(--on); }
-  .hero { animation: none; }
-  .grad { animation: none; }
-  .pill-btn::after { animation: none; transform: translateX(0); opacity: 0.5; }
+  /* The mark is simply in its place, and the dark fades. */
+  .splash { animation-duration: 0.4s; }
+  .splash *, .splash-mark i { animation: none; }
+  .splash .splash-dark { inset: 0; width: auto; background: var(--ground); animation: splash-off 0.2s 0.2s both; }
+  .splash .splash-glass { display: none; }
+  .splash .splash-fly {
+    transform: translate(
+      calc(var(--edge) + var(--mark) / 2 - 50% - var(--size) * 0.1136),
+      calc(var(--top) + 18px - 50% + var(--size) * 0.0116)
+    );
+  }
+  .splash .splash-mark { transform: scale(var(--shrink)); }
+  .first :is(.lockup-mark, .lockup-word, .gift, .headline, .say, .form, .caption),
+  .hero[data-status] :is(.headline, .say, .caption, .act),
+  .problem:not(:empty) { animation: none; }
+  .btn-label[data-busy='true']::before { display: none; }
+  .btn, .btn-label, .field, .gift-light, .gift-box, .gift[data-state] :is(.gift-half, .gift-mark) { transition: none; }
+  .btn:hover, .btn:active { transform: none; }
+  .hero[data-status='leaving'] :is(.headline, .say, .form, .caption) { opacity: 1; transform: none; transition: none; }
 }
+@keyframes splash-off { to { opacity: 0; } }

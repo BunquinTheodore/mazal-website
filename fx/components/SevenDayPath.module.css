@@ -3,36 +3,79 @@
 .title { color: var(--ink); margin-bottom: 20px; }
 
 .list {
+  --gap: 16px;
   list-style: none;
   display: grid;
-  gap: 16px;
+  gap: var(--gap);
 }
 
 .row {
+  position: relative;
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr) auto;
+  grid-template-columns: 168px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 20px;
-  padding: 24px 32px;
+  column-gap: 26px;
+  min-height: 92px;
+  padding-right: 34px;
+  overflow: hidden;
   background: var(--white);
-  border: 2px solid transparent;
   border-radius: var(--radius);
   box-shadow: 0 10px 28px -20px color-mix(in srgb, var(--navy) 60%, transparent);
 }
 
-.rowOrange { border-color: var(--orange); }
+.rowOrange::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 2px solid var(--orange);
+  border-radius: inherit;
+  pointer-events: none;
+}
 
-.day {
-  font-size: clamp(24px, 2.4vw, 32px);
-  color: var(--blue-bright);
+/* The stub of each card leans like the FX block. Blue is a day that is done, orange (.today, on top of it)
+   is the day you are on. As it stands here the week is complete: that is also what you see without
+   scroll animations or with reduced motion. */
+.stub {
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  padding-left: 30px;
   white-space: nowrap;
 }
+.stub::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 -40px;
+  background: var(--bg);
+  transform: skewX(var(--slant));
+}
+.day {
+  --bg: var(--blue-bright);
+  position: relative;
+  align-self: stretch;
+  font-size: clamp(24px, 2.4vw, 32px);
+  color: var(--white);
+}
+/* One pixel larger all round, so no blue shows along its edges. */
+.today {
+  --bg: var(--orange);
+  position: absolute;
+  inset: -1px 0;
+  color: var(--navy-900);
+  clip-path: inset(100% -40px 0);
+}
+.today::before { right: -1px; }
+.row:last-child .today { clip-path: none; }
 
 .dayTitle {
   font-weight: 800;
   font-size: clamp(16px, 1.6vw, 20px);
   line-height: 1.35;
   color: var(--ink);
+  text-wrap: pretty;
 }
 
 .tag {
@@ -47,10 +90,45 @@
 .tagOrange { background: var(--orange); color: var(--navy-900); }
 
 @media (max-width: 720px) {
-  .row {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 20px;
-  }
-  .tag { justify-self: start; margin-top: 6px; white-space: normal; }
+  .list { --gap: 12px; }
+  .row { grid-template-columns: 72px minmax(0, 1fr); column-gap: 24px; padding-right: 16px; min-height: 88px; }
+  .stub { flex-direction: column; justify-content: center; gap: 4px; padding: 0 4px 0 0; }
+  .day { font-size: 14px; }
+  .num { font-size: 34px; }
+  .dayTitle { padding: 18px 0; }
+  .tag { grid-column: 2; justify-self: start; margin: -6px 0 18px; padding: 6px 14px; font-size: 14px; }
+  .row:has(.tag) .day { grid-row: 1 / span 2; }
 }
+
+/* ---------- progress ----------
+   Each card is timed by its own passage through a thin band of the screen, 58% of the way down. The block
+   comes in at the top of a day over the first 32px of scrolling, and leaves at the bottom over the last 32px.
+   The band is as high as the gap plus those 32px, so it leaves one day exactly while it enters the next. */
+@supports (animation-timeline: view()) and (animation-range: cover 0% cover 32px) {
+  @media (prefers-reduced-motion: no-preference) {
+    .row { view-timeline: --day block; view-timeline-inset: calc(58% - var(--gap) - 32px) 42%; }
+    .day, .day::before, .today, .dayTitle {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --day;
+      animation-range: cover 0% cover 32px;
+    }
+    .dayTitle { animation-name: ahead; }
+
+    /* A day turns blue while the block covers it. */
+    .day, .day::before { animation-range: cover 40% cover 41%; }
+    .day { animation-name: label-done; }
+    .day::before { animation-name: stub-done; }
+
+    .today { animation-name: block-in, block-out; animation-fill-mode: both, forwards; animation-range: cover 0% cover 32px, cover calc(100% - 32px) cover 100%; }
+    /* The week ends on Day 7, so the block stays there. */
+    .row:last-child .today { animation-name: block-in; }
+  }
+}
+/* Days ahead are quieter, but never harder to read than 4.5:1. */
+@keyframes ahead { from { opacity: 0.68; } to { opacity: 1; } }
+@keyframes label-done { from { color: color-mix(in srgb, var(--blue-bright) 75%, var(--navy)); } to { color: var(--white); } }
+@keyframes stub-done { from { background-color: color-mix(in srgb, var(--blue-soft) 26%, var(--white)); } to { background-color: var(--blue-bright); } }
+@keyframes block-in { from { clip-path: inset(0 -40px 100%); } to { clip-path: inset(0 -40px); } }
+@keyframes block-out { from { clip-path: inset(0 -40px); } to { clip-path: inset(100% -40px 0); } }

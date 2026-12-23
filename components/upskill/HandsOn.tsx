@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 const TEACH = [
   { title: 'Trading, A to Z', body: 'We teach you hands-on, from A to Z, how to trade.' },
@@ -17,7 +16,7 @@ export default function HandsOn() {
   return (
     <section className="up-section">
       <div className="wrap up-split up-split-media">
-        <Reveal as="div" className="rv up-media">
+        <Reveal as="div" className="rv up-photo up-media">
           <Image
             src="/assets/images/asset-086.jpg"
             alt="A MAZAL mentor guiding a member through a trade on a laptop"
@@ -27,25 +26,16 @@ export default function HandsOn() {
         </Reveal>
 
         <Reveal as="div" className="rv">
-          <span className="up-kicker">You don&rsquo;t need any more courses</span>
+          <p className="eyebrow">You don&rsquo;t need any more courses</p>
           <h2>
-            <Words>
-              You need someone to train you <span className="g">hands-on</span>
-            </Words>
+            You need someone to train you hands-on
           </h2>
           <p className="sub">Kaya what we do inside Mazal is:</p>
-          <ul className="up-teach">
+          <ul className="ticks up-teach">
             {TEACH.map((t) => (
               <li key={t.title}>
-                <span className="up-check" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                    <path d="M5 12l5 5L20 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                <div>
-                  <strong>{t.title}</strong>
-                  <p>{t.body}</p>
-                </div>
+                <strong>{t.title}</strong>
+                <p>{t.body}</p>
               </li>
             ))}
           </ul>
@@ -55,25 +45,23 @@ export default function HandsOn() {
       <div className="wrap">
         <Reveal as="div" className="rv card up-perks">
           <div className="up-perks-copy">
-            <h3 className="up-h3">
+            <h3>
               Hindi ka lang panalo sa course. <span className="g">Pati sa giveaways rin.</span>
             </h3>
             <p>
               Inside, you&rsquo;re not just gonna learn. Tututukan ka namin nang bongga.
             </p>
-            <div className="up-pills">
+            <ul className="chips">
               {PERKS.map((p) => (
-                <span className="up-pill" key={p}>
-                  {p}
-                </span>
+                <li key={p}>{p}</li>
               ))}
-            </div>
+            </ul>
           </div>
           <div className="up-perks-photos">
-            <div className="up-perks-photo">
+            <div className="up-photo up-perks-photo">
               <Image src="/assets/images/asset-072.jpg" alt="Members holding a 1000 USDC winner board" fill sizes="(max-width: 900px) 50vw, 22vw" />
             </div>
-            <div className="up-perks-photo">
+            <div className="up-photo up-perks-photo">
               <Image src="/assets/images/asset-066.jpg" alt="MAZAL members at a community meetup" fill sizes="(max-width: 900px) 50vw, 22vw" />
             </div>
           </div>

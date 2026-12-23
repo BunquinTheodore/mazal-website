@@ -25,7 +25,7 @@ export default function PhotoGallery({
   return (
     <>
       {hero && (
-        <Reveal as="div" className="wrap rv" style={{ marginBottom: '20px' }}>
+        <Reveal as="div" className="wrap rv">
           <div className="photo-placeholder ph-hero" role="img" aria-label={hero.alt}>
             <span className="ph-file">{hero.filename}</span>
             <span className="ph-desc">{hero.description}</span>

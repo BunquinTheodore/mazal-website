@@ -43,7 +43,8 @@ function Field(props: { name: keyof Registration; label: string; error?: string;
         {props.label} {props.optional && <span className={styles.optional}>(optional)</span>}
       </label>
       {props.children}
-      {props.error && <p id={errId(props.name)} className={styles.error}>{props.error}</p>}
+      {/* Always there, so a problem does not push the rest of the form down. */}
+      <p id={errId(props.name)} className={styles.error}>{props.error}</p>
     </div>
   );
 }
@@ -55,6 +56,12 @@ const a11y = (name: keyof Registration, errors: Errors) => ({
   'aria-describedby': errors[name] ? errId(name) : undefined,
 });
 
+/** Puts the cursor in the first field that needs another look. */
+function focusFirst(errors: Errors) {
+  const first = Object.keys(errors)[0];
+  if (first) document.getElementById(first === 'experience' ? 'reg-experience-new' : `reg-${first}`)?.focus();
+}
+
 export default function RegisterForm() {
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -63,6 +70,7 @@ export default function RegisterForm() {
   // The address that was submitted. Set only once the server has accepted the seat.
   const [savedEmail, setSavedEmail] = useState<string | null>(null);
   const step = savedEmail === null ? 1 : 2;
+  const progress = submitting ? 'saving' : step === 1 ? 'first' : 'done';
 
   // True once the visitor picks a level in the form itself.
   const pickedHere = useRef(false);
@@ -97,8 +105,7 @@ export default function RegisterForm() {
     const check = validateRegistration(values);
     if (!check.ok) {
       setErrors(check.errors);
-      const first = Object.keys(check.errors)[0];
-      document.getElementById(first === 'experience' ? 'reg-experience-new' : `reg-${first}`)?.focus();
+      focusFirst(check.errors);
       return;
     }
     setErrors({});
@@ -108,6 +115,7 @@ export default function RegisterForm() {
     if (result.ok) return setSavedEmail(values.email.trim());
     setErrors(result.errors ?? {});
     setServerError(result.error);
+    focusFirst(result.errors ?? {});
   };
 
   return (
@@ -117,7 +125,7 @@ export default function RegisterForm() {
         <span className={styles.stepCount}>Step {step} of 2</span>
       </div>
       <div className={styles.progress} role="progressbar" aria-label="Registration progress" aria-valuemin={1} aria-valuemax={2} aria-valuenow={step}>
-        <span className={styles.bar} style={{ width: step === 1 ? '50%' : '100%' }} />
+        <span className={styles.bar} data-state={progress} />
       </div>
 
       {savedEmail !== null ? (
@@ -137,10 +145,13 @@ export default function RegisterForm() {
               <input {...a11y('mobile', errors)} type="tel" className={styles.input} autoComplete="tel" inputMode="tel" placeholder="0917 123 4567" value={values.mobile} onChange={set('mobile')} maxLength={20} required />
             </Field>
             <Field name="heardFrom" label="Where did you hear about us?" error={errors.heardFrom} optional>
-              <select {...a11y('heardFrom', errors)} className={styles.input} value={values.heardFrom} onChange={set('heardFrom')}>
-                <option value="">Choose one</option>
-                {HEARD_FROM.map((h) => <option key={h} value={h}>{h}</option>)}
-              </select>
+              <span className={styles.select}>
+                <select {...a11y('heardFrom', errors)} className={styles.input} value={values.heardFrom} onChange={set('heardFrom')}>
+                  <option value="">Choose one</option>
+                  {HEARD_FROM.map((h) => <option key={h} value={h}>{h}</option>)}
+                </select>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" /></svg>
+              </span>
             </Field>
           </div>
 
@@ -154,7 +165,7 @@ export default function RegisterForm() {
                 </label>
               ))}
             </div>
-            {errors.experience && <p id={errId('experience')} className={styles.error}>{errors.experience}</p>}
+            <p id={errId('experience')} className={styles.error}>{errors.experience}</p>
           </fieldset>
 
           <div className={styles.honeypot} aria-hidden="true">
@@ -162,11 +173,14 @@ export default function RegisterForm() {
             <input id="reg-trap" name="mz_trap" type="text" tabIndex={-1} autoComplete="off" value={values.company} onChange={set('company')} />
           </div>
 
-          {serverError && <p className={styles.serverError} role="alert">{serverError}</p>}
-
-          <button type="submit" className="btn btn-primary btn-block shine" disabled={submitting} aria-busy={submitting}>
+          {/* aria-disabled keeps the focus on the button while the seat is being saved. */}
+          <button type="submit" className="btn btn-primary btn-block shine" aria-disabled={submitting} aria-busy={submitting}>
+            {submitting && <span className={styles.busy} aria-hidden="true"><i /><i /><i /></span>}
             {submitting ? 'Saving your seat...' : 'Save my free seat'}
           </button>
+          <p className="sr-only" role="status">{submitting ? 'Saving your seat...' : ''}</p>
+          {/* Under the button, so the button does not move away from the finger that pressed it. */}
+          {serverError && <p className={styles.serverError} role="alert">{serverError}</p>}
           <p className={styles.fine}>Free. No deposit to join Day 1.</p>
         </form>
       )}

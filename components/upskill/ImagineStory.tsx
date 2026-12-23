@@ -1,5 +1,4 @@
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 const IMAGINE = [
   {
@@ -21,17 +20,15 @@ export default function ImagineStory() {
     <section className="up-section">
       <div className="wrap">
         <Reveal as="div" className="rv center">
-          <span className="up-kicker">Now take a moment to</span>
+          <p className="eyebrow">Now take a moment to</p>
           <h2>
-            <Words>
-              <span className="g">Imagine</span> these
-            </Words>
+            Imagine these
           </h2>
         </Reveal>
 
         <div className="up-imagine">
           {IMAGINE.map((it) => (
-            <Reveal as="div" className="rv card up-imagine-card" key={it.title}>
+            <Reveal as="div" className="rv" key={it.title}>
               <h3>{it.title}</h3>
               <p>{it.body}</p>
             </Reveal>

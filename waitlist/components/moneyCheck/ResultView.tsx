@@ -26,7 +26,7 @@ export default function ResultView({ firstName, result, confirmationSent, headin
   return (
     <div className="mc-step mc-result">
       <h1 className="mc-title" ref={headingRef} tabIndex={-1}>
-        {tidyName(firstName)}, <span className="grad">{afterName(result.headline)}</span>
+        {tidyName(firstName)}, {afterName(result.headline)}
       </h1>
       <p className="mc-sub">{result.intro}</p>
       <div className="mc-cards">
@@ -49,7 +49,7 @@ export default function ResultView({ firstName, result, confirmationSent, headin
       </div>
       <div className="mc-next">
         <p>{result.next}</p>
-        <a className="pill-btn mc-submit" href={SITE.discord} target="_blank" rel="noopener noreferrer">
+        <a className="btn mc-submit" href={SITE.discord} target="_blank" rel="noopener noreferrer">
           Join the free Discord
         </a>
         <p className="mc-help" role="status">
