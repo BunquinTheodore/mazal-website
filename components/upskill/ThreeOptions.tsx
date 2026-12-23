@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 import { JOIN_HREF, DISCORD_URL } from './links';
 
 const OPTIONS = [
@@ -26,14 +25,12 @@ export default function ThreeOptions() {
   return (
     <section className="up-section">
       <div className="wrap">
-        <Reveal as="div" className="rv up-objection">
+        <Reveal as="div" className="rv center">
           <p className="up-quote">
             Pero I know you&rsquo;re probably mumbling, &ldquo;May kapalit yan, eh. May YouTube naman.&rdquo;
           </p>
           <h2>
-            <Words>
-              Don&rsquo;t worry. <span className="g">Libre ang pag-aaral.</span>
-            </Words>
+            Don&rsquo;t worry. <span className="g">Libre ang pag-aaral.</span>
           </h2>
           <p className="sub">
             And honestly, you have 3 ways to learn and implement all of these. I&rsquo;d gladly share them
@@ -45,24 +42,24 @@ export default function ThreeOptions() {
           {OPTIONS.map((o) => (
             <Reveal
               as="div"
-              className={`rv card up-option${o.best ? ' up-option-best' : ''}`}
+              className={`rv up-option ${o.best ? 'paper' : 'card'}`}
               key={o.num}
             >
-              {o.best && <span className="up-option-badge">The Mazal way</span>}
-              <span className="up-option-num">{o.num}</span>
+              <p className="up-option-num">
+                {o.num}
+                {o.best && <span>The Mazal way</span>}
+              </p>
               <h3>{o.title}</h3>
               <p>{o.body}</p>
             </Reveal>
           ))}
         </div>
 
-        <Reveal as="div" className="rv cta up-final">
+        <Reveal as="div" className="rv cta">
           <h2>
-            <Words>
-              Take action, <span className="g">or miss out.</span>
-            </Words>
+            Take action, <span className="g">or miss out.</span>
           </h2>
-          <div className="herobtns up-final-btns">
+          <div className="herobtns">
             <Link className="btn" href={JOIN_HREF}>
               Join MAZAL for free
             </Link>

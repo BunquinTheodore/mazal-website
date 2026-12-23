@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Nav from '@/components/Nav';
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 import WorkshopHero from '@/components/workshop/WorkshopHero';
 import PhotoGallery, { PhotoSlot } from '@/components/workshop/PhotoGallery';
 import SignupForm from '@/components/workshop/SignupForm';
@@ -48,9 +47,9 @@ export default function LivePage() {
 
           <section id="what-happens">
             <Reveal as="div" className="wrap center rv">
-              <span className="eyebrow">What happens live</span>
-              <h2><Words>A real trading session, <span className="g">every week</span></Words></h2>
-              <p className="sub" style={{ margin: '0 auto' }}>
+              <p className="eyebrow">What happens live</p>
+              <h2>A real trading session, <span className="g">every week</span></h2>
+              <p className="sub">
                 Watch a live market read-through, see setups called in real time, and ask questions as the
                 session unfolds. No recordings, no scripts, just live trading with the community.
               </p>
@@ -60,7 +59,7 @@ export default function LivePage() {
           <section id="schedule">
             <Reveal as="div" className="wrap rv">
               <div className="wschedule">
-                <span className="todo-badge">TODO: time and venue/online link</span>
+                <p className="todo-badge">TODO: time and venue/online link</p>
                 <div className="sched-row">
                   <div><b>Day</b>Every Saturday</div>
                   <div><b>Time</b>To be confirmed</div>
@@ -72,8 +71,8 @@ export default function LivePage() {
 
           <section id="gallery">
             <Reveal as="div" className="wrap center rv">
-              <span className="eyebrow">Live sessions</span>
-              <h2><Words>See a <span className="g">live session</span></Words></h2>
+              <p className="eyebrow">Live sessions</p>
+              <h2>See a live session</h2>
             </Reveal>
             <PhotoGallery
               hero={{ filename: 'live-hero.jpg', alt: 'Wide hero shot of a MAZAL live Saturday trading session in progress', description: 'Wide hero shot of the live session in progress' }}
@@ -84,9 +83,9 @@ export default function LivePage() {
 
           <section id="signup">
             <Reveal as="div" className="wrap center rv">
-              <span className="eyebrow">Sign up</span>
-              <h2><Words>Reserve your <span className="g">Saturday slot</span></Words></h2>
-              <p className="sub" style={{ margin: '0 auto' }}>Fill out the form below. It takes less than two minutes.</p>
+              <p className="eyebrow">Sign up</p>
+              <h2>Reserve your Saturday slot</h2>
+              <p className="sub">Fill out the form below. It takes less than two minutes.</p>
             </Reveal>
             <Reveal as="div" className="wrap rv">
               <div className="wformwrap">
@@ -103,7 +102,7 @@ export default function LivePage() {
 
           <section id="cta-repeat">
             <Reveal as="div" className="wrap center rv">
-              <h2><Words>See you <span className="g">this Saturday</span>?</Words></h2>
+              <h2>See you this Saturday?</h2>
               <div className="wherocta">
                 <a className="btn" href="#signup">Join Now</a>
               </div>

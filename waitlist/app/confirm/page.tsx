@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Mark from '@/components/Mark';
+import Glass from '@/components/Glass';
+import Lockup from '@/components/Lockup';
 import ConfirmPanel from '@/components/moneyCheck/ConfirmPanel';
 import { verifyConfirmToken } from '@/lib/confirmToken';
 import { emailFromLink } from '@/lib/validation';
@@ -30,12 +31,12 @@ function readLink({ e, t }: Params): { email: string; token: string } | null {
 
 function BadLink() {
   return (
-    <div className="mc-step mc-narrow mc-centered">
-      <h1 className="mc-title">
-        That link did <span className="grad">not work.</span>
-      </h1>
-      <p className="mc-sub">It may be incomplete or out of date. Take the Money Check again to get a new one.</p>
-      <a className="pill-btn mc-submit" href="/check">Take the Money Check</a>
+    <div className="mc">
+      <div className="mc-step">
+        <h1 className="mc-title">That link did not work.</h1>
+        <p className="mc-sub">It may be incomplete or out of date. Take the Money Check again to get a new one.</p>
+        <a className="btn mc-submit" href="/check">Take the Money Check</a>
+      </div>
     </div>
   );
 }
@@ -44,11 +45,9 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const link = readLink(await searchParams);
   return (
     <main className="page mc-page">
-      <div className="aurora" aria-hidden="true"><i /></div>
-      <header className="top">
-        <Mark className="top-mark" title="MAZAL" />
-      </header>
-      <div className="mc">{link ? <ConfirmPanel email={link.email} token={link.token} /> : <BadLink />}</div>
+      <Lockup />
+      {link ? <ConfirmPanel email={link.email} token={link.token} /> : <BadLink />}
+      <Glass name="mark" />
     </main>
   );
 }

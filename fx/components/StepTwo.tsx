@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { nextSteps, type NextStep } from '@/lib/nextSteps';
 import { LINKS, externalProps } from '@/lib/site';
 import styles from './RegisterForm.module.css';
@@ -29,7 +29,14 @@ function StepBody({ step }: { step: NextStep }) {
 export default function StepTwo({ email }: { email: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const view = nextSteps(email, LINKS);
-  useEffect(() => headingRef.current?.focus(), []);
+  // The form is gone, so the focus moves to the news. On a phone the button was far below the top of the card:
+  // go there before the next paint, or an empty card glides by first.
+  useLayoutEffect(() => {
+    const heading = headingRef.current;
+    heading?.focus({ preventScroll: true });
+    const card = heading?.closest('section');
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: 'instant' });
+  }, []);
 
   return (
     <div className={styles.done}>

@@ -12,6 +12,7 @@ import SystemMessage from '@/components/funnel/SystemMessage';
 import Shift from '@/components/home/Shift';
 import Proof from '@/components/home/Proof';
 import Join from '@/components/home/Join';
+import '@/components/home/old-home.css';
 
 /*
  * Seven chapters instead of eighteen stacked sections. Each chapter has its own

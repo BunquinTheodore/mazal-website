@@ -27,7 +27,7 @@ export default function LegalPage({ title, intro, updated, sections }: Props) {
       <main className="lg-page">
         <div className="wrap">
           <header className="lg-head">
-            <span className="eyebrow">Legal</span>
+            <p className="eyebrow">Legal</p>
             <h1>{title}</h1>
             <p className="lg-intro">{intro}</p>
             <p className="lg-updated">Last updated {updated}</p>

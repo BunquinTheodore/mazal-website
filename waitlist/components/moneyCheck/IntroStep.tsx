@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent, type RefObject } from 'react';
 import { CURRENCIES } from '@/lib/moneyCheck/questions';
+import Problem from '../Problem';
 import { checkIntro, OTHER_CURRENCY, type IntroCheck } from './checks';
 import type { Fields } from './flow';
 import TextField from './TextField';
@@ -15,7 +16,8 @@ type Props = {
 
 type Problem = Extract<IntroCheck, { ok: false }>;
 
-const ERROR_ID = 'mc-intro-error';
+const INCOME_ERROR_ID = 'mc-income-error';
+const CODE_ERROR_ID = 'mc-code-error';
 const HELP_ID = 'mc-intro-help';
 
 export default function IntroStep({ fields, headingRef, onEdit, onStart }: Props) {
@@ -39,12 +41,15 @@ export default function IntroStep({ fields, headingRef, onEdit, onStart }: Props
     onStart(event.timeStamp);
   }
 
+  const incomeProblem = problem?.field === 'monthlyIncome' ? problem.error : null;
+  const codeProblem = problem?.field === 'otherCurrency' ? problem.error : null;
+
   // The inputs carry no `name` on purpose. If the form is submitted before the script
   // has loaded, the browser then puts nothing, income included, into the address.
   return (
-    <div className="mc-step mc-narrow mc-centered">
+    <div className="mc-step">
       <h1 className="mc-title" ref={headingRef} tabIndex={-1}>
-        See where your money stands in <span className="grad">3 minutes.</span>
+        See where your money stands in 3 minutes.
       </h1>
       <p className="mc-sub">Enter your monthly income and answer 15 questions. You get your numbers and one first step.</p>
       <form className="mc-form" onSubmit={onSubmit} noValidate>
@@ -61,27 +66,38 @@ export default function IntroStep({ fields, headingRef, onEdit, onStart }: Props
             required
             value={fields.monthlyIncome}
             onValue={(value) => edit('monthlyIncome', value)}
-            invalid={problem?.field === 'monthlyIncome'}
-            errorId={ERROR_ID}
+            invalid={incomeProblem !== null}
+            errorId={INCOME_ERROR_ID}
             helpId={HELP_ID}
           />
-          <div className="mc-field">
+          <div className="mc-field mc-currency">
             <label className="mc-label" htmlFor="mc-currency">
               Currency
             </label>
-            <select
-              id="mc-currency"
-              className="mc-input mc-select"
-              value={fields.currencyChoice}
-              onChange={(event) => edit('currencyChoice', event.target.value)}
-            >
-              {CURRENCIES.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-              <option value={OTHER_CURRENCY}>Other</option>
-            </select>
+            <span className="mc-select-box">
+              <select
+                id="mc-currency"
+                className="field mc-select"
+                value={fields.currencyChoice}
+                onChange={(event) => edit('currencyChoice', event.target.value)}
+              >
+                {CURRENCIES.map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
+                <option value={OTHER_CURRENCY}>Other</option>
+              </select>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 6 8 10.5 12.5 6" />
+              </svg>
+            </span>
+          </div>
+          <div className="mc-note slot" data-problem={incomeProblem !== null}>
+            <p id={HELP_ID} className="mc-help">
+              A rough number works. We use it only to calculate your result.
+            </p>
+            <Problem id={INCOME_ERROR_ID} message={incomeProblem} />
           </div>
         </div>
         {fields.currencyChoice === OTHER_CURRENCY && (
@@ -97,17 +113,12 @@ export default function IntroStep({ fields, headingRef, onEdit, onStart }: Props
             required
             value={fields.otherCurrency}
             onValue={(value) => edit('otherCurrency', value.toUpperCase())}
-            invalid={problem?.field === 'otherCurrency'}
-            errorId={ERROR_ID}
+            invalid={codeProblem !== null}
+            errorId={CODE_ERROR_ID}
+            error={codeProblem}
           />
         )}
-        <p id={HELP_ID} className="mc-help">
-          A rough number works. We use it only to calculate your result.
-        </p>
-        <p id={ERROR_ID} className="mc-error" role="alert">
-          {problem?.error}
-        </p>
-        <button type="submit" className="pill-btn mc-submit">
+        <button type="submit" className="btn mc-submit">
           Start the Money Check
         </button>
       </form>

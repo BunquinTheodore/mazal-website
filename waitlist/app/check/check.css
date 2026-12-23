@@ -1,248 +1,218 @@
-/* Money Check. Builds on the Light Band tokens and classes in app/globals.css. */
+/* Money Check and the confirm page. Builds on the tokens and parts in app/globals.css. */
 
+/* Phones first: the glass takes whatever height is left above the first step. */
 .mc-page {
-  --mc-line: color-mix(in srgb, var(--text) 40%, transparent);
-  --mc-glass: color-mix(in srgb, var(--bg) 66%, transparent);
-  --mc-lit: color-mix(in srgb, var(--text) 14%, transparent);
-  --mc-shadow: color-mix(in srgb, var(--purple) 18%, transparent);
-  --mc-danger: #ff9aa8;
-  padding-bottom: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'top' 'glass' 'flow';
 }
-/* Keeps the light in view when the result is taller than the screen. */
-.mc-page > .aurora { position: fixed; }
+.mc { grid-area: flow; min-width: 0; padding-top: 24px; }
+.mc-page .glass { container-type: size; margin-top: -24px; }
+@container (max-height: 130px) {
+  .mc-page .glass-object { display: none; }
+}
+/* From the first question on, everything starts at the same height, so Back and the bar stay put. */
+.mc-page:has(.mc-quiz, .mc-gate, .mc-result) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: 'top' 'flow' '.';
+}
+.mc-page:has(.mc-quiz, .mc-gate, .mc-result) .glass { display: none; }
 
-.mc {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  width: 100%;
-  max-width: 940px;
-  display: flex;
-  flex-direction: column;
-  padding-top: 32px;
+@media (min-width: 900px) {
+  .mc-page {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'top glass' 'flow glass';
+    column-gap: clamp(32px, 6vw, 96px);
+  }
+  .mc { align-self: end; padding-top: 32px; }
+  .mc-page .glass { margin-top: 0; }
+  .mc-page:has(.mc-quiz, .mc-gate) {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'top glass' 'flow glass';
+  }
+  .mc-page:has(.mc-quiz, .mc-gate) .glass { display: block; }
+  .mc-page:has(.mc-quiz) .mc { align-self: start; padding-top: clamp(40px, 9vh, 96px); }
+  .mc-page:has(.mc-result) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: 'top' 'flow';
+  }
+  .mc-page:has(.mc-result) .mc { padding-top: clamp(48px, 9vh, 104px); }
 }
-.mc-narrow { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
-.mc-step { min-width: 0; display: flex; flex-direction: column; animation: mc-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.mc-centered { margin-top: auto; margin-bottom: auto; }
-@keyframes mc-rise {
-  from { opacity: 0; transform: translateY(14px); }
+
+.mc-step { display: flex; flex-direction: column; min-width: 0; max-width: 640px; }
+
+/* A new step comes in from the side you are heading to. The first screen is simply there. */
+.mc[data-dir] .mc-step { animation: mc-in 0.32s var(--ease); }
+.mc[data-dir='back'] .mc-step { --mc-from: -28px; }
+@keyframes mc-in {
+  from { opacity: 0; transform: translateX(var(--mc-from, 28px)); }
 }
 
 /* ---------- headings and text ---------- */
 .mc-title {
-  font-size: clamp(34px, 6.4vw, 58px);
-  line-height: 1.08;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  text-align: center;
+  font: 700 clamp(38px, 10.6vw, 60px) / 1.04 var(--display);
+  letter-spacing: -0.04em;
   text-wrap: balance;
   overflow-wrap: break-word;
-  text-shadow: 0 0 36px color-mix(in srgb, var(--text) 24%, transparent);
+  margin-left: -0.03em;
 }
 .mc-sub {
-  max-width: 600px;
-  margin: 18px auto 0;
-  font-size: clamp(16px, 2.2vw, 20px);
+  max-width: 34em;
+  font-size: clamp(17px, 1.5vw, 20px);
   line-height: 1.5;
-  font-weight: 500;
-  text-align: center;
-  color: var(--muted);
+  text-wrap: pretty;
+  color: var(--body);
 }
-/* Headings take focus from script on each step. They are not controls, so no ring. */
-.mc-title:focus, .mc-question:focus { outline: none; }
+.mc-title + * { margin-top: 16px; }
+.mc-sub + .problem { font-size: clamp(17px, 1.5vw, 20px); }
 
 /* ---------- forms ---------- */
-.mc-form { display: flex; flex-direction: column; gap: 16px; margin-top: 30px; }
-.mc-money { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: end; }
-.mc-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.mc-label { padding-left: 6px; font-size: 15px; font-weight: 600; }
-.mc-input {
-  width: 100%;
-  height: 60px;
-  padding: 0 22px;
-  border: 1px solid var(--mc-line);
-  border-radius: 999px;
-  background: var(--mc-glass);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  box-shadow: 0 1px 0 var(--mc-lit) inset;
-  color: var(--text);
-  font: inherit;
-  font-size: 18px;
-  font-weight: 500;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+.mc-form { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; }
+.mc-money {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'income' 'note' 'currency';
+  gap: 8px;
 }
-.mc-input:focus { border-color: var(--lime); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lime) 22%, transparent); }
-.mc-input[aria-invalid='true'] { border-color: var(--mc-danger); }
-.mc-select { color-scheme: dark; padding: 0 16px; cursor: pointer; }
-.mc-select option { background: var(--bg); color: var(--text); }
-.mc-help { font-size: 15px; line-height: 1.5; color: var(--muted); text-align: center; }
-.mc-fine { font-size: 14px; }
-.mc-error { font-size: 15px; font-weight: 600; text-align: center; color: var(--mc-danger); }
-.mc-error:empty { margin-top: -16px; }
-.mc .mc-submit { width: 100%; }
-.mc .pill-btn { flex-shrink: 0; touch-action: manipulation; }
-.mc .pill-btn[aria-disabled='true'] { opacity: 0.7; cursor: progress; }
+.mc-money .mc-field:first-child { grid-area: income; }
+.mc-money .mc-currency { grid-area: currency; margin-top: 10px; }
+.mc-money .mc-note { grid-area: note; }
+.mc-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mc-label { font-size: 16px; line-height: 1.4; font-weight: 600; }
+.mc-select-box { position: relative; display: block; }
+.mc-select { appearance: none; padding-right: 44px; cursor: pointer; }
+.mc-select-box svg {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mc-select option { background: var(--panel); color: var(--text); }
+/* The line under a field. It is always there, so a problem moves nothing. */
+.mc-note { min-height: 24px; }
+.mc-help { font-size: 16px; line-height: 1.45; text-wrap: pretty; color: var(--muted); }
+.mc-submit { min-height: 58px; }
+.mc-form .mc-submit { margin-top: 4px; }
+.mc-form > .problem:empty { margin-top: -12px; }
+.mc-step > .mc-submit { margin-top: 28px; }
+
+@media (min-width: 640px) {
+  .mc-money { grid-template-columns: minmax(0, 1fr) 150px; grid-template-areas: 'income currency' 'note note'; column-gap: 12px; }
+  .mc-money .mc-currency { margin-top: 0; }
+  .mc-submit { min-height: 60px; }
+  .mc-step > .mc-submit { align-self: flex-start; padding: 0 30px; }
+}
 
 /* ---------- quiet button ---------- */
 .mc-quiet {
   min-height: 48px;
-  padding: 0 24px;
-  border: 1px solid var(--mc-line);
-  border-radius: 999px;
-  background: var(--mc-glass);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
-  box-shadow: 0 1px 0 var(--mc-lit) inset;
+  padding: 0 20px;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius);
+  background: transparent;
   color: var(--text);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font: 600 16px/1.2 var(--sans);
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
 }
-.mc-quiet:disabled { opacity: 0.5; cursor: default; }
-.mc-quiet:focus-visible, .mc-option:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
-.mc-aside { align-self: center; margin-top: 22px; }
+@media (hover: hover) {
+  .mc-quiet:hover:not(:disabled) { border-color: var(--control-hover); }
+}
+.mc-quiet:active:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+.mc-quiet:disabled { opacity: 0.45; cursor: default; }
+.mc-aside { align-self: flex-start; margin-top: 16px; }
 
 /* ---------- questions ---------- */
+.mc-quiz { max-width: 640px; }
 .mc-quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.mc-count { font-size: 15px; font-weight: 600; color: var(--muted); }
-.mc-track {
-  height: 8px;
-  margin-top: 16px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--mc-lit);
-}
+.mc-count { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.mc-track { height: 4px; margin-top: 18px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
 .mc-fill {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--pink), var(--purple), var(--blue), var(--mint));
+  background: var(--text);
   transform-origin: left center;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s var(--ease);
 }
 .mc-question {
-  margin-top: 34px;
-  font-size: clamp(25px, 4.6vw, 36px);
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  margin-top: 30px;
+  font: 700 clamp(27px, 7.2vw, 42px) / 1.14 var(--display);
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.mc-options { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; list-style: none; }
+.mc-options { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; list-style: none; }
 .mc-option {
   width: 100%;
-  min-height: 62px;
-  padding: 16px 22px;
-  border: 1px solid var(--mc-line);
-  border-radius: 22px;
-  background: var(--mc-glass);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6) brightness(1.1);
-  backdrop-filter: blur(16px) saturate(1.6) brightness(1.1);
-  box-shadow: 0 1px 0 var(--mc-lit) inset, 0 12px 28px var(--mc-shadow);
+  min-height: 60px;
+  padding: 15px 20px;
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--panel);
   color: var(--text);
-  font: inherit;
-  font-size: 17px;
-  line-height: 1.4;
-  font-weight: 600;
+  font: 500 18px/1.4 var(--sans);
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
-}
-.mc-option:active { transform: scale(0.99); }
-.mc-option[aria-pressed='true'] {
-  border-color: var(--lime);
-  background: color-mix(in srgb, var(--lime) 18%, var(--mc-glass));
-  box-shadow: 0 0 0 1px var(--lime) inset, 0 12px 28px var(--mc-shadow);
+  transition: border-color 0.15s, background-color 0.1s, color 0.1s;
 }
 /* Hover only with a real pointer, so a tap does not leave the next option looking chosen. */
 @media (hover: hover) {
-  .mc-option:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--lime) 70%, transparent); }
-  .mc-quiet:hover:not(:disabled) { border-color: color-mix(in srgb, var(--lime) 70%, transparent); }
+  .mc-option:hover { border-color: var(--control-hover); background: #161618; }
 }
+.mc-option:active { background: #26262a; }
+.mc-option[aria-pressed='true'] { border-color: var(--text); background: var(--text); color: var(--panel); }
 
 /* ---------- result ---------- */
-.mc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
+.mc-result { max-width: 1080px; }
+.mc-result .mc-title { max-width: 15em; }
+.mc-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 34px; }
 .mc-card {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
   min-width: 0;
-  padding: 26px;
-  border: 1px solid var(--mc-line);
-  border-radius: 26px;
-  background: var(--mc-glass);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(1.1);
-  backdrop-filter: blur(20px) saturate(1.6) brightness(1.1);
-  box-shadow: 0 1px 0 var(--mc-lit) inset, 0 18px 40px var(--mc-shadow);
+  padding: 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
   font-size: 17px;
   line-height: 1.6;
-  color: var(--muted);
+  color: var(--body);
   overflow-wrap: break-word;
 }
-.mc-card::after {
-  content: '';
-  position: absolute;
-  inset: -20%;
-  z-index: -1;
-  background: linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--text) 22%, transparent) 50%, transparent 60%);
-  mix-blend-mode: soft-light;
-  transform: translateX(-80%);
-  animation: mc-shine 7s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes mc-shine {
-  0%, 30% { transform: translateX(-80%); }
-  70%, 100% { transform: translateX(80%); }
-}
-.mc-card h2 { margin-bottom: 12px; font-size: 20px; line-height: 1.3; font-weight: 800; color: var(--lime); }
-.mc-wide { grid-column: 1 / -1; }
-.mc-numbers { display: flex; flex-direction: column; gap: 12px; list-style: none; font-weight: 600; color: var(--text); }
-.mc-steps { display: flex; flex-direction: column; gap: 10px; padding-left: 22px; }
+.mc-card h2 { margin-bottom: 12px; font: 700 22px/1.25 var(--display); letter-spacing: -0.03em; color: var(--text); }
+.mc-card p { max-width: 65ch; }
+.mc-numbers { display: flex; flex-direction: column; list-style: none; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.mc-numbers li + li { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mc-steps { display: flex; flex-direction: column; gap: 10px; max-width: 65ch; padding-left: 22px; }
 .mc-steps li { padding-left: 6px; }
-.mc-steps li::marker { color: var(--lime); font-weight: 800; }
-.mc-next {
-  width: 100%;
-  max-width: 480px;
-  margin: 32px auto 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  text-align: center;
-  font-size: 18px;
-  line-height: 1.5;
-  font-weight: 500;
-}
+.mc-steps li::marker { color: var(--text); font-weight: 700; }
+.mc-next { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; max-width: 560px; margin-top: 34px; font-size: 18px; line-height: 1.5; }
+.mc-next .mc-submit { width: 100%; }
 
-@media (max-width: 760px) {
-  .mc-cards { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 761px) {
+  .mc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-card { padding: 28px; }
+  .mc-wide { grid-column: 1 / -1; }
+  .mc-next .mc-submit { width: auto; padding: 0 30px; }
 }
-
-@media (max-width: 640px) {
-  .mc { padding-top: 24px; }
-  .mc-money { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .mc-input { height: 58px; }
-  .mc-card { padding: 22px 20px; border-radius: 22px; }
-  .mc-question { margin-top: 28px; }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .mc-page { --mc-glass: var(--bg); }
-  .mc-input, .mc-quiet, .mc-option, .mc-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .mc-card::after { display: none; }
+@media (min-width: 900px) {
+  .mc-title { font-size: clamp(44px, min(5.2vw, 9.4vh), 76px); }
+  .mc-form { margin-top: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mc-step { animation: none; }
-  .mc-fill, .mc-option, .mc-input { transition: none; }
-  .mc-option:hover, .mc-option:active { transform: none; }
-  .mc-card::after { animation: none; transform: translateX(0); opacity: 0.5; }
+  .mc[data-dir] .mc-step { animation: none; }
+  .mc-fill, .mc-option, .mc-quiet { transition: none; }
 }
-
-/* A button placed straight after the sub line needs room above it. */
-.mc-sub + .mc-submit { margin-top: 28px; }

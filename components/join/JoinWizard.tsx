@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { FieldError, Sent, useFieldErrors } from '@/components/FormParts';
 
 type Step = 'details' | 'choice' | 'exclusive' | 'exclusive-success';
+type From = 'next' | 'back';
 
 const REASONS = [
   'Build a second income',
@@ -46,118 +48,141 @@ const REFERRAL_CODE = 'JOINMAZAL';
 const MIN_SEL = 1;
 const MAX_SEL = 3;
 
-function StepShell({ children }: { children: React.ReactNode }) {
+/** One step. It comes in from the side the visitor is heading to and takes the focus along to its headline. */
+function StepShell({ from, children }: { from?: From; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
+    if (!from) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    ref.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+  }, [from]);
 
   return (
-    <div ref={ref} className={`jstep${mounted ? ' jin' : ''}`}>
+    <div ref={ref} className="jstep" data-from={from}>
       {children}
     </div>
   );
 }
 
 function Chips({
+  id,
+  label,
   options,
   selected,
   onToggle,
+  error,
 }: {
+  id: string;
+  label: string;
   options: string[];
   selected: string[];
   onToggle: (value: string) => void;
+  error?: string;
 }) {
+  const full = selected.length >= MAX_SEL;
+  const [nudges, setNudges] = useState(0);
+
   return (
-    <div className="jchips">
-      {options.map((opt) => {
-        const isSel = selected.includes(opt);
-        return (
-          <button
-            type="button"
-            key={opt}
-            className={`jchip${isSel ? ' jsel' : ''}`}
-            aria-pressed={isSel}
-            onClick={() => onToggle(opt)}
-          >
-            {opt}
-          </button>
-        );
-      })}
+    <div className="field" role="group" aria-labelledby={`${id}-label`} aria-describedby={error ? `${id}-error` : undefined} data-invalid={error ? '' : undefined}>
+      <p className="flabel" id={`${id}-label`}>
+        {label} <span className="jchiphint">(pick 1&ndash;3)</span>
+      </p>
+      <div className="jchips">
+        {options.map((opt) => {
+          const isSel = selected.includes(opt);
+          const blocked = full && !isSel;
+          return (
+            <button
+              type="button"
+              key={opt}
+              className="jchip"
+              aria-pressed={isSel}
+              aria-disabled={blocked || undefined}
+              onClick={() => (blocked ? setNudges((n) => n + 1) : onToggle(opt))}
+            >
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+      <p className={full ? 'jcount full' : 'jcount'} aria-live="polite">
+        <span key={nudges} className={nudges ? 'nudge' : undefined}>{selected.length} of 3 selected</span>
+      </p>
+      <FieldError name={id} text={error} />
     </div>
   );
 }
 
 export default function JoinWizard() {
   const [step, setStep] = useState<Step>('details');
+  const [from, setFrom] = useState<From>();
   const [fullName, setFullName] = useState('');
   const [reasons, setReasons] = useState<string[]>([]);
   const [goals, setGoals] = useState<string[]>([]);
-  const [detailsError, setDetailsError] = useState<string | null>(null);
+  const [uid, setUid] = useState('');
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
   const [serverError, setServerError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { errors, form, report, clear, field } = useFieldErrors();
+  const code = useRef<HTMLSpanElement | null>(null);
 
   const stepIndex = step === 'details' ? 0 : step === 'choice' ? 1 : 2;
 
-  function toggle(list: string[], set: (v: string[]) => void, value: string) {
-    if (list.includes(value)) {
-      set(list.filter((v) => v !== value));
-      return;
-    }
-    if (list.length >= MAX_SEL) return;
-    set([...list, value]);
+  function go(next: Step, side: From) {
+    report({});
+    setServerError(null);
+    setFrom(side);
+    setStep(next);
   }
 
-  function handleContinueFromDetails() {
-    if (!fullName.trim()) {
-      setDetailsError('Please tell us your name.');
-      return;
-    }
+  function toggle(name: string, list: string[], set: (v: string[]) => void, value: string) {
+    clear(name);
+    set(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+  }
+
+  function handleDetails(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const nextErrors: Record<string, string> = {};
+    if (!fullName.trim()) nextErrors.fullName = 'Please tell us your name.';
     if (reasons.length < MIN_SEL || reasons.length > MAX_SEL) {
-      setDetailsError(`Choose ${MIN_SEL} to ${MAX_SEL} reasons you want to learn trading.`);
-      return;
+      nextErrors.reasons = `Choose ${MIN_SEL} to ${MAX_SEL} reasons you want to learn trading.`;
     }
     if (goals.length < MIN_SEL || goals.length > MAX_SEL) {
-      setDetailsError(`Choose ${MIN_SEL} to ${MAX_SEL} goals for what you want to achieve.`);
-      return;
+      nextErrors.goals = `Choose ${MIN_SEL} to ${MAX_SEL} goals for what you want to achieve.`;
     }
-    setDetailsError(null);
-    setStep('choice');
+    if (report(nextErrors)) return;
+    go('choice', 'next');
   }
 
-  function handleCopy() {
-    navigator.clipboard
-      .writeText(REFERRAL_CODE)
-      .then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-      })
-      .catch(() => {});
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(REFERRAL_CODE);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // The browser keeps the clipboard to itself: mark the code, so it can be copied by hand.
+      if (code.current) getSelection()?.selectAllChildren(code.current);
+    }
   }
 
   async function handleExclusiveSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status === 'submitting') return;
     setServerError(null);
-    setFieldErrors({});
 
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+    const formData = new FormData(e.currentTarget);
     formData.set('fullName', fullName);
     reasons.forEach((r) => formData.append('reasons', r));
     goals.forEach((g) => formData.append('goals', g));
 
     const nextErrors: Record<string, string> = {};
-    const uid = String(formData.get('bingxUid') || '').trim();
+    const typed = uid.trim();
     const proof = formData.get('proof') as File | null;
 
-    if (!uid) {
+    if (!typed) {
       nextErrors.bingxUid = 'BingX UID is required.';
-    } else if (!/^[0-9]+$/.test(uid)) {
+    } else if (!/^[0-9]+$/.test(typed)) {
       nextErrors.bingxUid = 'BingX UID must contain numbers only.';
     }
     if (!proof || proof.size === 0) {
@@ -170,10 +195,7 @@ export default function JoinWizard() {
       }
     }
 
-    if (Object.keys(nextErrors).length > 0) {
-      setFieldErrors(nextErrors);
-      return;
-    }
+    if (report(nextErrors)) return;
 
     setStatus('submitting');
     try {
@@ -183,7 +205,7 @@ export default function JoinWizard() {
         throw new Error(data.error || 'Request failed');
       }
       setStatus('idle');
-      setStep('exclusive-success');
+      go('exclusive-success', 'next');
     } catch {
       setServerError('Something went wrong sending that. Please try again.');
       setStatus('error');
@@ -201,85 +223,87 @@ export default function JoinWizard() {
       )}
 
       {step === 'details' && (
-        <StepShell>
+        <StepShell from={from}>
           <div className="jhead">
-            <span className="eyebrow">Join Mazal</span>
-            <h1>Let&rsquo;s get to know you</h1>
+            <p className="eyebrow">Join Mazal</p>
+            <h1 tabIndex={-1}>Let&rsquo;s get to know you</h1>
             <p>Two quick questions, then choose the path that fits you.</p>
           </div>
 
-          <div className="gnclub-form">
-            <div className="field" style={{ marginTop: 28 }}>
-              <label htmlFor="fullName">Full name</label>
+          <form className="form" ref={form} onSubmit={handleDetails} noValidate>
+            <div className="field">
+              <label className="flabel" htmlFor="fullName">Full name</label>
               <input
                 id="fullName"
                 type="text"
+                autoComplete="name"
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => {
+                  clear('fullName');
+                  setFullName(e.target.value);
+                }}
                 placeholder="Your full name"
+                {...field('fullName')}
               />
+              <FieldError name="fullName" text={errors.fullName} />
             </div>
 
-            <div className="field" style={{ marginTop: 22 }}>
-              <label>Why do you want to learn trading? <span className="jchiphint">(pick 1&ndash;3)</span></label>
-              <Chips options={REASONS} selected={reasons} onToggle={(v) => toggle(reasons, setReasons, v)} />
-              <div className="jcount">{reasons.length} of 3 selected</div>
-            </div>
+            <Chips
+              id="reasons"
+              label="Why do you want to learn trading?"
+              options={REASONS}
+              selected={reasons}
+              onToggle={(v) => toggle('reasons', reasons, setReasons, v)}
+              error={errors.reasons}
+            />
+            <Chips
+              id="goals"
+              label="What do you want to achieve in trading?"
+              options={GOALS}
+              selected={goals}
+              onToggle={(v) => toggle('goals', goals, setGoals, v)}
+              error={errors.goals}
+            />
 
-            <div className="field" style={{ marginTop: 22 }}>
-              <label>What do you want to achieve in trading? <span className="jchiphint">(pick 1&ndash;3)</span></label>
-              <Chips options={GOALS} selected={goals} onToggle={(v) => toggle(goals, setGoals, v)} />
-              <div className="jcount">{goals.length} of 3 selected</div>
-            </div>
-          </div>
-
-          {detailsError && <div className="jerror">{detailsError}</div>}
-
-          <button
-            type="button"
-            className="btn"
-            style={{ width: '100%', justifyContent: 'center', marginTop: 28 }}
-            onClick={handleContinueFromDetails}
-          >
-            Continue
-          </button>
+            <button type="submit" className="btn">
+              Continue
+            </button>
+          </form>
         </StepShell>
       )}
 
       {step === 'choice' && (
-        <StepShell>
-          <button type="button" className="jback" onClick={() => setStep('details')}>
+        <StepShell from={from}>
+          <button type="button" className="jback" onClick={() => go('details', 'back')}>
             ← Back
           </button>
           <div className="jhead">
-            <h1>Choose your path</h1>
+            <h1 tabIndex={-1}>Choose your path</h1>
             <p>Join free, or unlock Mazal Exclusive.</p>
           </div>
 
           <div className="jcards">
             <div className="jcard">
-              <h3>Stay Free</h3>
-              <ul>
+              <h2>Stay Free</h2>
+              <ul className="ticks">
                 {FREE_PERKS.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
-              <a className="btn ghost" style={{ justifyContent: 'center' }} href={DISCORD_URL} target="_blank" rel="noopener">
+              <a className="btn ghost" href={DISCORD_URL} target="_blank" rel="noopener">
                 Join for Free
               </a>
             </div>
 
-            <div className="jcard jpremium">
-              <span className="jbadge">Mazal Exclusive</span>
-              <h3>Go Exclusive</h3>
-              <p style={{ color: 'var(--t2)', fontSize: 14.5 }}>
-                Unlock by depositing at least $50 USD on BingX using our referral code.
-              </p>
+            <div className="jcard jpremium paper">
+              <p className="jbadge">Mazal Exclusive</p>
+              <h2>Go Exclusive</h2>
+              <p>Unlock by depositing at least $50 USD on BingX using our referral code.</p>
               <div className="jcode">
-                {REFERRAL_CODE}
-                <button type="button" onClick={handleCopy}>{copied ? 'Copied!' : 'Copy code'}</button>
+                <span ref={code}>{REFERRAL_CODE}</span>
+                <button type="button" onClick={handleCopy} aria-live="polite">{copied ? 'Copied!' : 'Copy code'}</button>
               </div>
-              <ul>
+              <ul className="ticks">
                 {EXCLUSIVE_PERKS.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
@@ -295,7 +319,7 @@ export default function JoinWizard() {
                   That same volume-based referral relationship is what funds free perks for Exclusive members: things like community food, coffee, and events.
                 </p>
               </div>
-              <button type="button" className="btn" style={{ justifyContent: 'center' }} onClick={() => setStep('exclusive')}>
+              <button type="button" className="btn" onClick={() => go('exclusive', 'next')}>
                 Continue
               </button>
             </div>
@@ -304,23 +328,23 @@ export default function JoinWizard() {
       )}
 
       {step === 'exclusive' && (
-        <StepShell>
-          <button type="button" className="jback" onClick={() => setStep('choice')}>
+        <StepShell from={from}>
+          <button type="button" className="jback" onClick={() => go('choice', 'back')}>
             ← Back
           </button>
           <div className="jhead">
-            <h1>Verify your deposit</h1>
+            <h1 tabIndex={-1}>Verify your deposit</h1>
             <p>Upload your proof and confirm your account to finish unlocking Mazal Exclusive.</p>
           </div>
 
-          <div className="jcallout">
-            <span className="jcallout-icon" aria-hidden="true">i</span>
-            <p>
-              Confirm your <strong>$50 USD</strong> deposit on BingX under referral code <strong>{REFERRAL_CODE}</strong>.
-            </p>
-          </div>
+          <form className="paper form" ref={form} onSubmit={handleExclusiveSubmit} onInput={(e) => clear((e.target as HTMLInputElement).name)} noValidate>
+            <div className="jcallout">
+              <span className="jcallout-icon" aria-hidden="true">i</span>
+              <p>
+                Confirm your <strong>$50 USD</strong> deposit on BingX under referral code <strong>{REFERRAL_CODE}</strong>.
+              </p>
+            </div>
 
-          <form className="gnclub-form" onSubmit={handleExclusiveSubmit} noValidate style={{ marginTop: 22 }}>
             <div className="honeypot" aria-hidden="true">
               <label htmlFor="mz-trap">Leave this empty</label>
               <input type="text" id="mz-trap" name="mz_trap" tabIndex={-1} autoComplete="off" />
@@ -328,14 +352,14 @@ export default function JoinWizard() {
 
             <div className="field">
               <label htmlFor="proof">Proof of $50 USD deposit <span className="req">*</span></label>
-              <input type="file" id="proof" name="proof" accept="image/jpeg,image/png" required />
-              <span className="hint">JPG or PNG, max 10MB. Screenshot of your BingX deposit confirmation under {REFERRAL_CODE}.</span>
-              {fieldErrors.proof && <span className="err">{fieldErrors.proof}</span>}
+              <input type="file" id="proof" name="proof" accept="image/jpeg,image/png" required {...field('proof', 'proof-hint')} />
+              <span className="hint" id="proof-hint">JPG or PNG, max 10MB. Screenshot of your BingX deposit confirmation under {REFERRAL_CODE}.</span>
+              <FieldError name="proof" text={errors.proof} />
             </div>
 
             <div className="field">
               <label htmlFor="bingxUid">BingX UID <span className="req">*</span></label>
-              <span className="jfieldhelp">Your BingX account&rsquo;s unique ID number, found in your BingX profile / account settings.</span>
+              <span className="hint" id="uid-hint">Your BingX account&rsquo;s unique ID number, found in your BingX profile / account settings.</span>
               <input
                 type="text"
                 id="bingxUid"
@@ -343,16 +367,20 @@ export default function JoinWizard() {
                 required
                 inputMode="numeric"
                 pattern="[0-9]*"
+                autoComplete="off"
                 placeholder="Numbers only"
+                value={uid}
+                onChange={(e) => setUid(e.target.value)}
+                {...field('bingxUid', 'uid-hint')}
               />
-              {fieldErrors.bingxUid && <span className="err">{fieldErrors.bingxUid}</span>}
+              <FieldError name="bingxUid" text={errors.bingxUid} />
             </div>
 
-            <button type="submit" className="submitbtn" disabled={status === 'submitting'}>
+            <button type="submit" className="btn" aria-busy={status === 'submitting'}>
               {status === 'submitting' ? 'Submitting…' : 'Submit for review'}
             </button>
 
-            {status === 'error' && serverError && <div className="formmsg error">{serverError}</div>}
+            {status === 'error' && serverError && <p className="err" role="alert">{serverError}</p>}
 
             <p className="jsubmitnote">Your submission will be reviewed by our team. Expect a response within 1&ndash;3 business days.</p>
 
@@ -368,17 +396,15 @@ export default function JoinWizard() {
       )}
 
       {step === 'exclusive-success' && (
-        <StepShell>
-          <div className="wsuccess">
-            <div className="wsuccess-icon">✓</div>
-            <h3>You&rsquo;re in review</h3>
+        <div className="paper">
+          <Sent title="You&rsquo;re in review">
             <p>
               Thanks, {fullName || 'trader'}. Our team will verify your deposit and reach out with your Mazal
               Exclusive access soon. In the meantime, join the community so you don&rsquo;t miss anything.
             </p>
             <a className="btn" href={DISCORD_URL} target="_blank" rel="noopener">Join our Discord</a>
-          </div>
-        </StepShell>
+          </Sent>
+        </div>
       )}
     </div>
   );

@@ -1,0 +1,100 @@
+/* --w: the wordmark on this screen, --logo: the logo it lands on (both pixels, without the unit, so they
+   can be divided). --x: left edge of that logo, --y: its middle. Units in cqw, because vw counts the scrollbar. */
+.loader {
+  --w: 560;
+  --logo: 136;
+  --x: max(24px, calc((100cqw - var(--max)) / 2 + 24px));
+  --y: calc(var(--header-h) / 2);
+  position: fixed; inset: 0; z-index: 300; overflow: hidden; contain: strict; container-type: size;
+  pointer-events: none; visibility: hidden;
+  animation: loader 1.2s;
+}
+/* First visit: the logo of the welcome screen, see .side in Onboarding.module.css. */
+:global(html[data-onb='show']) .loader {
+  --logo: 185;
+  --x: clamp(20px, 3.5vw, 48px);
+  --y: calc(clamp(20px, 3.5vw, 48px) + 15px);
+}
+
+/* The navy ground. Its left edge waits off screen and carries the orange across when it leaves. */
+.panel {
+  position: absolute; inset: 0 -40cqh;
+  background: var(--navy);
+  border-left: clamp(18px, 3cqw, 44px) solid var(--orange);
+  transform: skewX(var(--slant));
+  animation: wipe 0.5s var(--lift) cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+.word {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--w) * 1px); aspect-ratio: 1679 / 272;
+  translate: -50% -50%;
+  animation: land 0.48s calc(var(--lift) + 0.02s) var(--ease-out) both;
+}
+/* The FX block, cut to the corners it has in the wordmark (measured from its right side). It and the
+   letters are both moved with clip-path, so the letters come out exactly at its back edge. */
+.block {
+  --u: calc(var(--w) * 1px);
+  position: absolute; inset: 0 0 0 -100cqw;
+  background: var(--orange);
+  clip-path: polygon(calc(100% - var(--u) * 0.2096) 0, calc(100% - var(--u) * 0.0012) 0, calc(100% - var(--u) * 0.0292) 100%, calc(100% - var(--u) * 0.2376) 100%);
+  animation: cross 0.5s 0.04s var(--ease-out) both;
+}
+/* FX itself is written once the block has stopped. */
+.word img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  animation: write 0.5s 0.04s var(--ease-out) both, sign 0.2s 0.42s ease-out forwards;
+}
+
+/* The logo of the screen that is waiting shows once the wordmark has landed on it. Timed on the body, which
+   starts in the same frame as the loading screen, also when the rest of the page arrives later. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(body):has(> .loader) { animation: landed calc(var(--lift) + 0.46s) step-end backwards; }
+}
+@keyframes landed { from { --logo-waits: hidden; } }
+
+@keyframes loader { from, to { visibility: visible; } }
+@keyframes cross {
+  from { clip-path: polygon(calc(100% - var(--u) * 0.8096 - 50cqw) 0, calc(100% - var(--u) * 0.6012 - 50cqw) 0, calc(100% - var(--u) * 0.6292 - 50cqw) 100%, calc(100% - var(--u) * 0.8376 - 50cqw) 100%); }
+}
+@keyframes write {
+  from { clip-path: polygon(0 0, calc(19.04% - 50cqw) 0, calc(16.24% - 50cqw) 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 79.04% 0, 76.24% 100%, 0 100%); }
+}
+@keyframes sign { to { clip-path: polygon(0 0, 103% 0, 100.2% 100%, 0 100%); } }
+@keyframes land {
+  to {
+    transform:
+      translate(calc(var(--x) + var(--logo) * 0.5px - 50cqw), calc(var(--y) - 50cqh))
+      scale(calc(var(--logo) / var(--w)));
+  }
+}
+@keyframes wipe { to { transform: translateX(calc(100cqw + 80cqh)) skewX(var(--slant)); } }
+
+@media (max-width: 600px) {
+  .loader { --w: 280; --x: 16px; }
+}
+/* The welcome screen on phones, same conditions as in Onboarding.module.css. */
+@media (max-width: 559px), (max-width: 899px) and (min-height: 501px) {
+  :global(html[data-onb='show']) .loader {
+    --x: clamp(16px, 5vw, 32px);
+    --y: calc(max(14px, env(safe-area-inset-top)) + 15px);
+  }
+}
+@media (min-width: 560px) and (max-height: 500px) {
+  :global(html[data-onb='show']) .loader { --x: max(18px, env(safe-area-inset-left)); --y: 29px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The wordmark is simply in its place, and the navy fades. */
+  .loader { animation-duration: 0.4s; }
+  .block, .word img { animation: none; }
+  .word {
+    animation: none;
+    transform:
+      translate(calc(var(--x) + var(--logo) * 0.5px - 50cqw), calc(var(--y) - 50cqh))
+      scale(calc(var(--logo) / var(--w)));
+  }
+  .panel { animation: fade 0.2s 0.2s both; }
+}
+@keyframes fade { to { opacity: 0; } }

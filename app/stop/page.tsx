@@ -33,7 +33,7 @@ export default async function StopPage({ searchParams }: { searchParams: Promise
       <h1>{failed ? "that didn't work." : 'stop these emails?'}</h1>
       <p className="dj-lead">{failed ? 'try once more, or reply "stop" to any of our emails.' : 'we take you off the list, so the kit and lesson emails end here.'}</p>
       <form action={`/api/stop?page=1&c=${c}`} method="post">
-        <button className="dj-btn" type="submit">{failed ? 'try again' : 'stop the emails'}</button>
+        <button className="btn" type="submit">{failed ? 'try again' : 'stop the emails'}</button>
       </form>
     </GlassPage>
   );

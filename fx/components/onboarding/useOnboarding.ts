@@ -10,7 +10,8 @@ import {
 export const SUMMARY_STEP = QUESTIONS.length + 1;
 /** Time the picked choice stays lit before moving on. */
 const ADVANCE_MS = 260;
-const LEAVE_MS = 420;
+/** Keep in step with .leaving in Onboarding.module.css. */
+const LEAVE_MS = 500;
 
 const readSaved = () => {
   try {
@@ -20,10 +21,8 @@ const readSaved = () => {
   }
 };
 
-/** Scrolls to the section and moves focus with it, without raising the phone keyboard. */
-function showSection(target: string) {
-  const section = document.querySelector(target);
-  section?.scrollIntoView();
+/** Moves focus to a section's heading, without raising the phone keyboard. */
+function focusHeading(section: Element | null) {
   const heading = section?.querySelector<HTMLElement>('h2');
   heading?.setAttribute('tabindex', '-1');
   heading?.focus({ preventScroll: true });
@@ -32,6 +31,8 @@ function showSection(target: string) {
 export function useOnboarding() {
   const [phase, setPhase] = useState<'pending' | 'open' | 'leaving' | 'closed'>('pending');
   const [step, setStep] = useState(0);
+  // Which way the last step went, so the new one can come in from that side. Unset on the first screen.
+  const [direction, setDirection] = useState<'on' | 'back' | undefined>();
   const [name, setName] = useState('');
   const [answers, setAnswers] = useState<Answers>({});
   const timer = useRef<number | undefined>(undefined);
@@ -65,12 +66,16 @@ export function useOnboarding() {
     if (leaving.current) return;
     window.clearTimeout(timer.current);
     setAnswers((prev) => ({ ...prev, [question.id]: choiceId }));
-    timer.current = window.setTimeout(() => setStep((s) => s + 1), ADVANCE_MS);
+    timer.current = window.setTimeout(() => {
+      setDirection('on');
+      setStep((s) => s + 1);
+    }, ADVANCE_MS);
   };
 
   const go = (to: number) => {
     if (leaving.current) return;
     window.clearTimeout(timer.current);
+    setDirection(to > step ? 'on' : 'back');
     setStep(to);
   };
 
@@ -84,19 +89,22 @@ export function useOnboarding() {
     window.dispatchEvent(new CustomEvent(DONE_EVENT, { detail: record }));
   }, [name, answers]);
 
-  /** Saves, lifts the screen and, when given, scrolls to a section of the page. */
+  /** Saves, wipes the screen away and, when given, opens the page on one of its sections. */
   const finish = useCallback((target?: string) => {
     if (leaving.current) return;
     leaving.current = true;
     window.clearTimeout(timer.current);
     save();
+    // The page moves while it is still covered, so the wipe opens on the section that was asked for.
+    const section = target ? document.querySelector(target) : null;
+    section?.scrollIntoView({ behavior: 'instant' });
     setPhase('leaving');
     timer.current = window.setTimeout(() => {
       document.documentElement.removeAttribute('data-onb');
       setPhase('closed');
-      if (target) showSection(target);
+      focusHeading(section);
     }, LEAVE_MS);
   }, [save]);
 
-  return { phase, step, name, answers, setName, pick, go, save, finish };
+  return { phase, step, direction, name, answers, setName, pick, go, save, finish };
 }

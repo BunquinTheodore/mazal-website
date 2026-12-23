@@ -4,6 +4,8 @@ import { useRef, useState, type FormEvent, type RefObject } from 'react';
 import type { CheckRequest } from '@/lib/moneyCheck/api';
 import type { MoneyResult } from '@/lib/moneyCheck/score';
 import { MAX_NAME_LENGTH } from '@/lib/moneyCheck/validation';
+import BusyLabel from '../BusyLabel';
+import Problem from '../Problem';
 import { checkRequest, MISSING_ANSWERS_ERROR } from './checks';
 import type { Fields } from './flow';
 import { submitCheck } from './submitCheck';
@@ -20,14 +22,13 @@ type Props = {
 };
 
 /** `field` is unset when the problem is not one particular input, such as no connection. */
-type Problem = { error: string; field?: 'firstName' | 'email' };
+type GateProblem = { error: string; field?: 'firstName' | 'email' };
 
-const ERROR_ID = 'mc-gate-error';
 const MAX_EMAIL_LENGTH = 254;
 
 function useGateSubmit({ makeRequest, onSuccess }: Pick<Props, 'makeRequest' | 'onSuccess'>) {
   const [sending, setSending] = useState(false);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<GateProblem | null>(null);
   const inFlight = useRef(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -69,9 +70,9 @@ export default function GateStep({ fields, headingRef, onEdit, onBack, makeReque
   }
 
   return (
-    <div className="mc-step mc-narrow mc-centered">
+    <div className="mc-step mc-gate">
       <h1 className="mc-title" ref={headingRef} tabIndex={-1}>
-        Your result is <span className="grad">ready.</span>
+        Your result is ready.
       </h1>
       <p className="mc-sub">Where should we send it?</p>
       <form className="mc-form" onSubmit={onSubmit} noValidate>
@@ -89,7 +90,8 @@ export default function GateStep({ fields, headingRef, onEdit, onBack, makeReque
           value={fields.firstName}
           onValue={(value) => edit('firstName', value)}
           invalid={problem?.field === 'firstName'}
-          errorId={ERROR_ID}
+          errorId="mc-name-error"
+          error={problem?.field === 'firstName' ? problem.error : null}
         />
         <TextField
           ref={emailRef}
@@ -105,17 +107,16 @@ export default function GateStep({ fields, headingRef, onEdit, onBack, makeReque
           value={fields.email}
           onValue={(value) => edit('email', value)}
           invalid={problem?.field === 'email'}
-          errorId={ERROR_ID}
+          errorId="mc-email-error"
+          error={problem?.field === 'email' ? problem.error : null}
         />
         <input type="text" name="mz_trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-        <p id={ERROR_ID} className="mc-error" role="alert">
-          {problem?.error}
-        </p>
+        <Problem id="mc-gate-error" message={problem && !problem.field ? problem.error : null} />
         {/* aria-disabled keeps keyboard focus on the button while the request runs. */}
-        <button type="submit" className="pill-btn mc-submit" aria-disabled={sending}>
-          {sending ? 'One moment...' : 'Show my result'}
+        <button type="submit" className="btn mc-submit" aria-disabled={sending}>
+          <BusyLabel busy={sending} rest="Show my result" working="One moment..." />
         </button>
-        <p className="mc-help mc-fine">Your result shows right away. Confirm your email to get a copy and new free lessons. Unsubscribe anytime.</p>
+        <p className="mc-help">Your result shows right away. Confirm your email to get a copy and new free lessons. Unsubscribe anytime.</p>
         <p className="sr-only" role="status">
           {sending ? 'Getting your result.' : ''}
         </p>

@@ -2,57 +2,52 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-export default function Counter({
-  to,
-  prefix = '',
-  suffix = '',
-  duration = 1400,
-}: {
-  to: number;
-  prefix?: string;
-  suffix?: string;
-  duration?: number;
-}) {
+const DURATION = 1100;
+/** The loading screen starts to clear .62 s in (.ld in app/globals.css). */
+const COVERED_UNTIL = 600;
+
+/**
+ * A number that counts up once as it comes into view. The page's HTML holds the real number, so it is right without
+ * JavaScript, and a number that people can already read is never set back to zero.
+ */
+export default function Counter({ to, prefix = '', suffix = '' }: { to: number; prefix?: string; suffix?: string }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const started = useRef(false);
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(to);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      setValue(to);
-      return;
-    }
+    const loader = document.querySelector('.ld');
+    const time = loader?.getAnimations().find((a) => (a as CSSAnimation).animationName === 'ld')?.currentTime;
+    const covered = typeof time === 'number' && time < COVERED_UNTIL;
+    if (!covered && el.getBoundingClientRect().top < innerHeight) return;
 
+    let frame = 0;
+    setValue(0);
     const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !started.current) {
-            started.current = true;
-            const start = performance.now();
-            const tick = (now: number) => {
-              const p = Math.min(1, (now - start) / duration);
-              const eased = 1 - Math.pow(1 - p, 3);
-              setValue(Math.round(to * eased));
-              if (p < 1) requestAnimationFrame(tick);
-              else setValue(to);
-            };
-            requestAnimationFrame(tick);
-            io.unobserve(el);
-          }
-        });
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now() + (covered ? COVERED_UNTIL + 100 - time : 0);
+        const tick = (now: number) => {
+          const p = Math.min(1, Math.max(0, (now - start) / DURATION));
+          setValue(Math.round(to * (1 - (1 - p) ** 3)));
+          if (p < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
       },
       { threshold: 0.5 }
     );
     io.observe(el);
-    return () => io.disconnect();
-  }, [to, duration]);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [to]);
 
   return (
-    <span ref={ref} className="counter">
+    <span ref={ref}>
       {prefix}
       {value}
       {suffix}

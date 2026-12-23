@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { kitMail } from '../lib/kitMail.ts';
 import { isListId, joinList, leaveList, retry } from '../lib/mailingList.ts';
 import { TOPICS } from '../lib/lessons.ts';
@@ -9,16 +9,30 @@ import { problems, readSeries, saveTemplate, workflow } from '../scripts/email-s
 const ID = '520784e2-887d-4c25-b53c-4ad46ad38100';
 const lessons = TOPICS.flatMap((t) => t.lessons);
 
-test('the kit email has both sheets as copies, the lessons and the Discord invite', () => {
-  const { html, text, from } = kitMail(ID);
+test('the kit email links the kit, the Discord and the risk line, with no leftovers', () => {
+  const { html, text, from, subject } = kitMail(ID);
   assert.equal(from, 'MAZAL <hello@joinmazal.org>');
+  assert.equal(subject, "you're in. here's your free mazal kit");
   for (const body of [html, text]) {
-    assert.equal(body.match(/docs\.google\.com\/spreadsheets\/d\/[\w-]+\/copy/g).length, 2);
-    assert.match(body, /https:\/\/www\.joinmazal\.org\/lessons/);
+    assert.match(body, /https:\/\/www\.joinmazal\.org\/kit/);
     assert.match(body, /https:\/\/discord\.gg\/joinmazal/);
-    assert.match(body, /not financial advice|Nothing here is financial advice/);
-    assert.doesNotMatch(body, /\{|\[|\*\*|###|undefined|BingX|starter package/);
+    assert.match(body, /[Nn]ot financial advice/);
+    assert.match(body, /we earn a share of the fees/);
+    assert.doesNotMatch(body, /\$\{|\[KIT LINK\]|\[UNSUBSCRIBE|undefined|href="#"|data:image/);
   }
+});
+
+test('every picture in the kit email exists on the site', () => {
+  const files = [...kitMail(ID).html.matchAll(/<img src="https:\/\/www\.joinmazal\.org(\/mail\/[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(files.length, 9);
+  for (const file of files) assert.ok(existsSync(`public${file}`), file);
+});
+
+test('every file on the kit page exists', () => {
+  const page = readFileSync('app/kit/page.tsx', 'utf8');
+  const files = [...page.matchAll(/href: '(\/kit\/[^']+)'/g)].map((m) => m[1]);
+  assert.equal(files.length, 3);
+  for (const file of files) assert.ok(existsSync(`public${file}`), file);
 });
 
 test('the kit email can be stopped, by link and by the mail app button', () => {

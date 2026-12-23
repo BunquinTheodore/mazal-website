@@ -1,5 +1,4 @@
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 export default function HowItWorks({
   steps,
@@ -9,8 +8,8 @@ export default function HowItWorks({
   return (
     <section id="how">
       <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">How it works</span>
-        <h2><Words>Three steps to <span className="g">your slot</span></Words></h2>
+        <p className="eyebrow">How it works</p>
+        <h2>Three steps to your slot</h2>
       </Reveal>
       <Reveal as="div" className="wrap rv">
         <div className="wsteps">

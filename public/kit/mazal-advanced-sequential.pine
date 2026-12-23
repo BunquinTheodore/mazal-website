@@ -1,0 +1,321 @@
+//@version=6
+// Advanced Sequential 9-13 (free)
+// Setup 1-9, countdown 1-13, setup support/resistance, flip-confirmed trade plan, alerts and on-chart results.
+// Signals are only confirmed at bar close. Educational tool, not financial advice.
+indicator("Advanced Sequential 9-13", shorttitle="Adv Seq 9-13", overlay=true, max_labels_count=500, max_lines_count=500)
+
+// ───────────── Inputs ─────────────
+string G1 = "Sequential count"
+bool showSetup   = input.bool(true, "Show setup numbers 1-9", group=G1)
+bool showCD      = input.bool(true, "Show countdown numbers 1-13", group=G1)
+bool showLevels  = input.bool(true, "Show setup support / resistance", group=G1)
+bool recycle     = input.bool(true, "Restart countdown on a new same-side setup", group=G1)
+
+string G2 = "Signals"
+string sigMode   = input.string("9 and 13", "Trade signals from", options=["9 and 13", "9 only", "13 only"], group=G2)
+bool needPerfect = input.bool(true, "Setup 9 must be perfected", group=G2, tooltip="Buy: the low of bar 8 or 9 is at or below the lows of bars 6 and 7. Sell: the mirror image.")
+bool needFlip    = input.bool(true, "Wait for a price flip before entry", group=G2, tooltip="Buy entry waits for a close above the close 4 bars earlier. Sell is the mirror image.")
+int flipBars     = input.int(8, "Bars allowed for the flip", minval=1, maxval=50, group=G2)
+float rr         = input.float(2.0, "Reward to risk (TP)", minval=0.5, step=0.5, group=G2)
+
+string G3 = "Filters"
+bool useTrend    = input.bool(false, "Only trade with the higher-timeframe trend", group=G3)
+string htfIn     = input.timeframe("240", "Higher timeframe", group=G3)
+int emaLen       = input.int(50, "Trend EMA length", minval=2, group=G3)
+bool useKZ       = input.bool(false, "Only enter inside killzones (New York time)", group=G3, tooltip="Intraday charts only. Ignored on daily and above.")
+string kzLondon  = input.session("0200-0500", "London", group=G3)
+string kzNYAM    = input.session("0830-1100", "New York AM", group=G3)
+string kzNYPM    = input.session("1330-1600", "New York PM", group=G3)
+
+string G4 = "Display"
+bool showTrade   = input.bool(true, "Draw Entry / TP / SL", group=G4)
+bool showTable   = input.bool(true, "Show dashboard", group=G4)
+string tblSizeIn = input.string("Normal", "Dashboard text", options=["Normal", "Large"], group=G4)
+
+color BUY   = #16A34A
+color SELL  = #DC2626
+color ENTRY = #2563EB
+
+// ───────────── Shared values ─────────────
+float atr      = ta.atr(14)
+float prevC    = nz(close[1], close)
+float trueHigh = math.max(high, prevC)
+float trueLow  = math.min(low, prevC)
+float trueRng  = trueHigh - trueLow
+float hi9      = ta.highest(trueHigh, 9)
+float lo9      = ta.lowest(trueLow, 9)
+int hi9Off     = int(math.abs(nz(ta.highestbars(trueHigh, 9))))
+int lo9Off     = int(math.abs(nz(ta.lowestbars(trueLow, 9))))
+float hi9Rng   = trueRng[hi9Off]
+float lo9Rng   = trueRng[lo9Off]
+
+// ───────────── Setup 1-9 ─────────────
+bool flipUp   = close > close[4]
+bool flipDown = close < close[4]
+var int buyS  = 0
+var int sellS = 0
+buyS  := flipDown ? buyS + 1 : 0
+sellS := flipUp ? sellS + 1 : 0
+bool buy9  = buyS == 9
+bool sell9 = sellS == 9
+bool buyPerfect  = buy9 and math.min(low, low[1]) <= math.min(low[2], low[3])
+bool sellPerfect = sell9 and math.max(high, high[1]) >= math.max(high[2], high[3])
+
+var float resLevel = na
+var float supLevel = na
+if buy9
+    resLevel := hi9
+if sell9
+    supLevel := lo9
+
+// ───────────── Countdown 1-13 ─────────────
+var bool  buyOn      = false
+var int   buyCD      = 0
+var float buyC8      = na
+var float buyCancel  = na
+var float buyExt     = na
+var float buyExtRng  = na
+var bool  sellOn     = false
+var int   sellCD     = 0
+var float sellC8     = na
+var float sellCancel = na
+var float sellExt    = na
+var float sellExtRng = na
+bool buy13   = false
+bool sell13  = false
+bool buyTick  = false
+bool sellTick = false
+bool buyDefer  = false
+bool sellDefer = false
+
+// Price fully clearing the setup level cancels the countdown
+if buyOn and trueLow > buyCancel
+    buyOn := false
+if sellOn and trueHigh < sellCancel
+    sellOn := false
+
+// A completed setup starts its own countdown and cancels the opposite one
+if buy9
+    sellOn := false
+    if not buyOn or recycle
+        buyOn     := true
+        buyCD     := 0
+        buyC8     := na
+        buyCancel := hi9
+        buyExt    := lo9
+        buyExtRng := lo9Rng
+if sell9
+    buyOn := false
+    if not sellOn or recycle
+        sellOn     := true
+        sellCD     := 0
+        sellC8     := na
+        sellCancel := lo9
+        sellExt    := hi9
+        sellExtRng := hi9Rng
+
+if buyOn
+    if trueLow < buyExt
+        buyExt    := trueLow
+        buyExtRng := trueRng
+    if close <= low[2]
+        if buyCD < 12
+            buyCD   += 1
+            buyTick := true
+            if buyCD == 8
+                buyC8 := close
+        else if low <= buyC8
+            buyCD := 13
+            buy13 := true
+            buyOn := false
+        else
+            buyDefer := true
+
+if sellOn
+    if trueHigh > sellExt
+        sellExt    := trueHigh
+        sellExtRng := trueRng
+    if close >= high[2]
+        if sellCD < 12
+            sellCD   += 1
+            sellTick := true
+            if sellCD == 8
+                sellC8 := close
+        else if high >= sellC8
+            sellCD := 13
+            sell13 := true
+            sellOn := false
+        else
+            sellDefer := true
+
+// ───────────── Filters ─────────────
+// Uses the last CLOSED higher-timeframe bar, so it does not repaint
+string htf = timeframe.in_seconds(htfIn) < timeframe.in_seconds() ? timeframe.period : htfIn
+float htfEma   = request.security(syminfo.tickerid, htf, ta.ema(close, emaLen)[1], lookahead=barmerge.lookahead_on)
+float htfClose = request.security(syminfo.tickerid, htf, close[1], lookahead=barmerge.lookahead_on)
+bool trendUp   = htfClose > htfEma
+bool trendDown = htfClose < htfEma
+
+bool inLondon = not na(time(timeframe.period, kzLondon, "America/New_York"))
+bool inNYAM   = not na(time(timeframe.period, kzNYAM, "America/New_York"))
+bool inNYPM   = not na(time(timeframe.period, kzNYPM, "America/New_York"))
+bool inKZ     = inLondon or inNYAM or inNYPM
+bool kzOK     = not useKZ or not timeframe.isintraday or inKZ
+
+// ───────────── Trade plan (bar close only) ─────────────
+bool use9  = sigMode != "13 only"
+bool use13 = sigMode != "9 only"
+bool buyRaw  = (use9 and buy9 and (buyPerfect or not needPerfect)) or (use13 and buy13)
+bool sellRaw = (use9 and sell9 and (sellPerfect or not needPerfect)) or (use13 and sell13)
+
+var int    pendDir  = 0
+var int    pendBar  = 0
+var float  pendSL   = na
+var string pendSrc  = ""
+var int    tradeDir = 0
+var float  entryP   = na
+var float  slP      = na
+var float  tpP      = na
+var int    wins     = 0
+var int    losses   = 0
+var float  sumR     = 0.0
+var line   entryLn  = na
+var line   tpLn     = na
+var line   slLn     = na
+var label  entryLb  = na
+var label  tpLb     = na
+var label  slLb     = na
+bool longSig  = false
+bool shortSig = false
+bool tpHit    = false
+bool slHit    = false
+
+if barstate.isconfirmed
+    // Manage the open plan. If one bar touches both levels it counts as a loss.
+    if tradeDir != 0
+        slHit := tradeDir == 1 ? low <= slP : high >= slP
+        tpHit := not slHit and (tradeDir == 1 ? high >= tpP : low <= tpP)
+        if showTrade
+            line.set_x2(entryLn, bar_index)
+            line.set_x2(tpLn, bar_index)
+            line.set_x2(slLn, bar_index)
+            label.set_x(entryLb, bar_index)
+            label.set_x(tpLb, bar_index)
+            label.set_x(slLb, bar_index)
+        if tpHit
+            wins += 1
+            sumR += rr
+            tradeDir := 0
+        else if slHit
+            losses += 1
+            sumR -= 1
+            tradeDir := 0
+
+    // Arm a pending idea
+    if buyRaw
+        pendDir := 1
+        pendBar := bar_index
+        pendSL  := buy13 ? buyExt - buyExtRng : lo9 - lo9Rng
+        pendSrc := buy13 ? "13" : "9"
+    else if sellRaw
+        pendDir := -1
+        pendBar := bar_index
+        pendSL  := sell13 ? sellExt + sellExtRng : hi9 + hi9Rng
+        pendSrc := sell13 ? "13" : "9"
+
+    // Drop it when it expires or price closes through the stop
+    if pendDir != 0
+        bool broken = pendDir == 1 ? close <= pendSL : close >= pendSL
+        if broken or bar_index - pendBar > flipBars
+            pendDir := 0
+
+    // Trigger, one plan at a time
+    if pendDir != 0 and tradeDir == 0 and kzOK
+        bool flipOK  = not needFlip or (pendDir == 1 ? flipUp : flipDown)
+        bool trendOK = not useTrend or (pendDir == 1 ? trendUp : trendDown)
+        if flipOK and trendOK
+            tradeDir := pendDir
+            pendDir  := 0
+            entryP   := close
+            slP      := pendSL
+            tpP      := entryP + (entryP - slP) * rr
+            longSig  := tradeDir == 1
+            shortSig := tradeDir == -1
+            if showTrade
+                entryLn := line.new(bar_index, entryP, bar_index + 1, entryP, color=ENTRY, width=2)
+                tpLn    := line.new(bar_index, tpP, bar_index + 1, tpP, color=BUY, width=2)
+                slLn    := line.new(bar_index, slP, bar_index + 1, slP, color=SELL, width=2)
+                entryLb := label.new(bar_index, entryP, "Entry " + str.tostring(entryP, format.mintick), style=label.style_label_left, color=ENTRY, textcolor=color.white, size=size.normal)
+                tpLb    := label.new(bar_index, tpP, "TP " + str.tostring(tpP, format.mintick), style=label.style_label_left, color=BUY, textcolor=color.white, size=size.normal)
+                slLb    := label.new(bar_index, slP, "SL " + str.tostring(slP, format.mintick), style=label.style_label_left, color=SELL, textcolor=color.white, size=size.normal)
+            string side = longSig ? "LONG" : "SHORT"
+            alert(side + " " + syminfo.ticker + " " + timeframe.period + " from sequential " + pendSrc + " | Entry " + str.tostring(entryP, format.mintick) + " | TP " + str.tostring(tpP, format.mintick) + " | SL " + str.tostring(slP, format.mintick) + " | RR 1:" + str.tostring(rr), alert.freq_once_per_bar_close)
+
+// ───────────── Drawing: counts ─────────────
+plotchar(showSetup and buyS == 1, "Buy 1", "1", location.belowbar, #16A34A, size=size.tiny)
+plotchar(showSetup and buyS == 2, "Buy 2", "2", location.belowbar, #16A34A, size=size.tiny)
+plotchar(showSetup and buyS == 3, "Buy 3", "3", location.belowbar, #16A34A, size=size.tiny)
+plotchar(showSetup and buyS == 4, "Buy 4", "4", location.belowbar, #16A34A, size=size.tiny)
+plotchar(showSetup and buyS == 5, "Buy 5", "5", location.belowbar, #16A34A, size=size.tiny)
+plotchar(showSetup and buyS == 6, "Buy 6", "6", location.belowbar, #16A34A, size=size.tiny)
+plotchar(showSetup and buyS == 7, "Buy 7", "7", location.belowbar, #16A34A, size=size.tiny)
+plotchar(showSetup and buyS == 8, "Buy 8", "8", location.belowbar, #16A34A, size=size.tiny)
+plotchar(showSetup and buy9, "Buy 9", "9", location.belowbar, #16A34A, size=size.small)
+plotchar(showSetup and sellS == 1, "Sell 1", "1", location.abovebar, #DC2626, size=size.tiny)
+plotchar(showSetup and sellS == 2, "Sell 2", "2", location.abovebar, #DC2626, size=size.tiny)
+plotchar(showSetup and sellS == 3, "Sell 3", "3", location.abovebar, #DC2626, size=size.tiny)
+plotchar(showSetup and sellS == 4, "Sell 4", "4", location.abovebar, #DC2626, size=size.tiny)
+plotchar(showSetup and sellS == 5, "Sell 5", "5", location.abovebar, #DC2626, size=size.tiny)
+plotchar(showSetup and sellS == 6, "Sell 6", "6", location.abovebar, #DC2626, size=size.tiny)
+plotchar(showSetup and sellS == 7, "Sell 7", "7", location.abovebar, #DC2626, size=size.tiny)
+plotchar(showSetup and sellS == 8, "Sell 8", "8", location.abovebar, #DC2626, size=size.tiny)
+plotchar(showSetup and sell9, "Sell 9", "9", location.abovebar, #DC2626, size=size.small)
+
+float gap = nz(atr, high - low)
+if showCD and barstate.isconfirmed
+    if buyTick or buyDefer
+        label.new(bar_index, low - gap * 1.2, buyDefer ? "+" : str.tostring(buyCD), style=label.style_none, textcolor=#0EA5E9, size=size.normal)
+    if sellTick or sellDefer
+        label.new(bar_index, high + gap * 1.2, sellDefer ? "+" : str.tostring(sellCD), style=label.style_none, textcolor=#F59E0B, size=size.normal)
+    if buy13
+        label.new(bar_index, low - gap * 1.2, "13", style=label.style_label_up, color=BUY, textcolor=color.white, size=size.normal)
+    if sell13
+        label.new(bar_index, high + gap * 1.2, "13", style=label.style_label_down, color=SELL, textcolor=color.white, size=size.normal)
+
+plot(showLevels ? resLevel : na, "Setup resistance", color=#DC2626, style=plot.style_circles)
+plot(showLevels ? supLevel : na, "Setup support", color=#16A34A, style=plot.style_circles)
+
+// ───────────── Dashboard ─────────────
+var table dash = table.new(position.top_right, 2, 6, bgcolor=#111827, border_color=#374151, border_width=1)
+string tSize = tblSizeIn == "Large" ? size.large : size.normal
+
+row(int r, string k, string v, color c) =>
+    table.cell(dash, 0, r, k, text_color=#D1D5DB, text_size=tSize, text_halign=text.align_left)
+    table.cell(dash, 1, r, v, text_color=c, text_size=tSize, text_halign=text.align_right)
+
+if showTable and barstate.islast
+    string setupTxt = buyS > 0 ? "Buy " + str.tostring(math.min(buyS, 9)) + "/9" : sellS > 0 ? "Sell " + str.tostring(math.min(sellS, 9)) + "/9" : "None"
+    color setupCol  = buyS > 0 ? #4ADE80 : sellS > 0 ? #F87171 : color.white
+    string cdTxt    = buyOn ? "Buy " + str.tostring(buyCD) + "/13" : sellOn ? "Sell " + str.tostring(sellCD) + "/13" : "None"
+    color cdCol     = buyOn ? #4ADE80 : sellOn ? #F87171 : color.white
+    string trTxt    = trendUp ? "Up" : trendDown ? "Down" : "N/A"
+    color trCol     = trendUp ? #4ADE80 : trendDown ? #F87171 : color.white
+    string stTxt    = tradeDir == 1 ? "Long open" : tradeDir == -1 ? "Short open" : pendDir == 1 ? "Waiting: long" : pendDir == -1 ? "Waiting: short" : "No setup"
+    int total       = wins + losses
+    string wrTxt    = total > 0 ? str.tostring(wins) + "W / " + str.tostring(losses) + "L (" + str.tostring(100.0 * wins / total, "#.#") + "%)" : "No trades"
+    row(0, "Setup", setupTxt, setupCol)
+    row(1, "Countdown", cdTxt, cdCol)
+    row(2, "HTF trend", trTxt, trCol)
+    row(3, "Plan", stTxt, color.white)
+    row(4, "Results", wrTxt, color.white)
+    row(5, "Net R (no fees)", str.tostring(sumR, "#.##") + "R", sumR >= 0 ? #4ADE80 : #F87171)
+
+// ───────────── Alerts ─────────────
+alertcondition(longSig, "Long entry", "Adv Seq: LONG entry on {{ticker}} {{interval}} at {{close}}")
+alertcondition(shortSig, "Short entry", "Adv Seq: SHORT entry on {{ticker}} {{interval}} at {{close}}")
+alertcondition(barstate.isconfirmed and buy9, "Buy setup 9", "Adv Seq: buy setup 9 on {{ticker}} {{interval}}")
+alertcondition(barstate.isconfirmed and sell9, "Sell setup 9", "Adv Seq: sell setup 9 on {{ticker}} {{interval}}")
+alertcondition(barstate.isconfirmed and buy13, "Buy countdown 13", "Adv Seq: buy countdown 13 on {{ticker}} {{interval}}")
+alertcondition(barstate.isconfirmed and sell13, "Sell countdown 13", "Adv Seq: sell countdown 13 on {{ticker}} {{interval}}")
+alertcondition(tpHit, "TP hit", "Adv Seq: TP hit on {{ticker}} {{interval}}")
+alertcondition(slHit, "SL hit", "Adv Seq: SL hit on {{ticker}} {{interval}}")

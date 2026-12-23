@@ -1,29 +1,37 @@
 /* /lessons: the 14 lessons of the free kit, listed under the shared black page (app/discord/discord.css). */
-.dj-long { gap: 32px; }
-.dj-long .dj-body { flex: none; padding-block: 16px; }
+.dj-long .dj-body { flex: none; }
 .dj-long .dj-glass { width: min(100%, 280px); }
 
-.ls { width: 100%; max-width: 1180px; margin: 0 auto; display: grid; gap: 64px; padding-bottom: 32px; }
-.ls section { padding: 0; }
-.ls h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.05; }
-.ls ul { list-style: none; margin: 16px 0 0; padding: 0; border-bottom: 1px solid #333; }
+.ls { width: 100%; max-width: 1244px; margin: 0 auto; padding: 0 32px 56px; }
+.ls section { padding: 40px 0 24px; }
+.ls h2 { font-size: clamp(30px, 3.4vw, 44px); }
+.ls ul { list-style: none; margin: 18px -14px 0; border-bottom: 1px solid var(--gstroke); }
 
+/* a row lights up as far as the finger or pointer reaches, the same way as the session rows on the homepage */
 .ls li a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 24px;
-  padding: 16px 0;
-  border-top: 1px solid #333;
+  padding: 18px 14px;
+  border-top: 1px solid var(--gstroke);
+  transition: background-color 0.15s;
 }
-.ls li b { font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
-.ls li span { font-size: 17px; line-height: 1.4; color: #a1a1aa; }
-.ls li i { grid-area: 1 / 2 / 3 / 3; font-style: normal; font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.ls li a:hover span { color: #d4d4d8; }
+.ls li b { font: 700 22px/1.25 var(--f-display); letter-spacing: -0.025em; }
+.ls li span { color: var(--t3); transition: color 0.15s; }
+.ls li i { grid-area: 1 / 2 / 3 / 3; color: var(--t1); font: 700 17px/1 var(--f-display); letter-spacing: -0.015em; text-decoration: underline; text-underline-offset: 5px; }
+/* lessons this visitor has already opened */
+.ls li a:visited i { color: var(--dim); }
+.ls li a:active { background: rgba(255, 255, 255, 0.12); }
+.ls li a:focus-visible { outline-offset: -3px; border-radius: 12px; }
+@media (hover: hover) {
+  .ls li a:hover { background: rgba(255, 255, 255, 0.07); }
+  .ls li a:hover span { color: var(--t2); }
+}
 
-.ls-end { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+.ls-end { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding-top: 48px; }
 
 @media (max-width: 820px) {
   .dj-long .dj-glass { width: 130px; }
-  .ls { gap: 48px; }
+  .ls { padding: 0 20px 48px; }
 }

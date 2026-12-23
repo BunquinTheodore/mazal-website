@@ -1,11 +1,10 @@
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 export default function GNWhy() {
   return (
-    <Reveal as="section" className="gwhy grv" activeClass="gin">
-      <p className="gmono geyebrow">WHY CHOOSE US</p>
-      <h2><Words>The network. The experience.<br />The execution.</Words></h2>
+    <Reveal as="section" className="gwhy rv">
+      <p className="eyebrow">WHY CHOOSE US</p>
+      <h2>The network. The experience.<br />The execution.</h2>
       <p className="gwhy-lede">When you partner with GN Club, you&rsquo;re tapping into one of the most connected and established community networks in the Philippine Web3 scene.</p>
       <div className="gwhy-grid">
         <div className="gwhy-card">

@@ -1,75 +1,63 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { SITE } from '@/lib/site';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import BusyLabel from './BusyLabel';
+import type { JoinProblem } from './useJoin';
 
-type Status = 'idle' | 'sending' | 'done' | 'error';
+type Props = {
+  sending: boolean;
+  problem: JoinProblem | null;
+  /** Id of the text that explains the problem. */
+  problemId: string;
+  onJoin: (email: string, company: string) => void;
+  onEdit: () => void;
+};
 
-export default function WaitlistForm() {
+export default function WaitlistForm({ sending, problem, problemId, onJoin, onEdit }: Props) {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<Status>('idle');
-  const [message, setMessage] = useState('');
+  const emailRef = useRef<HTMLInputElement>(null);
+  const wrongAddress = Boolean(problem?.inField);
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  // A wrong address puts the cursor back in the field. For anything else the focus stays
+  // on the button, ready to be pressed again.
+  useEffect(() => {
+    if (problem?.inField) emailRef.current?.focus();
+  }, [problem]);
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (status === 'sending') return;
-    const company = String(new FormData(e.currentTarget).get('mz_trap') ?? '');
-    setStatus('sending');
-    setMessage('');
-    try {
-      const res = await fetch('/api/join', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, company }),
-      });
-      const data: { ok?: boolean; error?: string } = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        setStatus('done');
-        return;
-      }
-      setStatus('error');
-      setMessage(data.error || 'Something went wrong. Please try again.');
-    } catch {
-      setStatus('error');
-      setMessage('No connection. Check your internet and try again.');
-    }
-  }
-
-  if (status === 'done') {
-    return (
-      <div className="success" role="status">
-        <p className="success-title">you&apos;re on the list.</p>
-        <p className="success-sub">check your inbox for our welcome email. if you signed up before, we already have you.</p>
-        <a className="pill-btn" href={SITE.discord} target="_blank" rel="noopener noreferrer">
-          join the discord
-        </a>
-      </div>
-    );
+    onJoin(email, String(new FormData(e.currentTarget).get('mz_trap') ?? ''));
   }
 
   return (
     <form className="form" onSubmit={onSubmit} noValidate>
       <label htmlFor="email" className="sr-only">email address</label>
-      <div className="row">
-        <input
-          id="email"
-          name="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="youremail@gmail.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          aria-invalid={status === 'error'}
-          aria-describedby={status === 'error' ? 'form-error' : undefined}
-          required
-        />
-        <button type="submit" className="pill-btn" disabled={status === 'sending'}>
-          {status === 'sending' ? 'saving...' : 'tell me first'}
-        </button>
-      </div>
+      <input
+        ref={emailRef}
+        id="email"
+        className="field"
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        enterKeyHint="send"
+        placeholder="youremail@gmail.com"
+        value={email}
+        onChange={(e) => {
+          setEmail(e.target.value);
+          onEdit();
+        }}
+        readOnly={sending}
+        aria-invalid={wrongAddress}
+        aria-describedby={problem ? problemId : undefined}
+        required
+      />
+      {/* aria-disabled keeps the focus on the button while the email is being saved. */}
+      <button type="submit" className="btn" aria-disabled={sending}>
+        <BusyLabel busy={sending} rest="tell me first" working="saving..." />
+      </button>
       <input type="text" name="mz_trap" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-      <p id="form-error" className="error" role="alert">{status === 'error' ? message : ''}</p>
+      <p className="sr-only" role="status">{sending ? 'saving...' : ''}</p>
     </form>
   );
 }
