@@ -3,6 +3,7 @@
  * same answers, stored as JSON under .data/. Keep the two in step.
  */
 import { readRows, withLocalLock, writeRows } from '@/lib/localData';
+import { mailbox } from '@/lib/mailbox';
 import type { SheetAction, SheetReply } from '@/lib/sheet';
 
 const WAITLIST_FILE = 'waitlist.json';
@@ -25,6 +26,8 @@ type Change = { state: State; reply: SheetReply };
 
 /** A confirmation email sent this recently is not sent again. Mirrors CONFIRMATION_WINDOW_MS in apps-script/Code.gs. */
 export const CONFIRMATION_WINDOW_MS = 30 * 60 * 1000;
+/** After this many counters on one day a new tag is counted as direct. Mirrors FUNNEL_ROWS_PER_DAY in apps-script/Code.gs. */
+export const FUNNEL_ROWS_PER_DAY = 200;
 
 const NOT_FOUND = 'Sheet webhook rejected: not found';
 
@@ -35,14 +38,20 @@ const markAt = <T extends Row>(rows: T[], index: number, emailed: boolean): T[] 
   return rows.map((row, i) => (i === index ? { ...row, emailed: emailedLabel(emailed) } : row));
 };
 
+/** The same inbox, however the address is spelled. */
+const isFor = (email: string) => {
+  const wanted = mailbox(email);
+  return (row: Row): boolean => mailbox(row.email) === wanted;
+};
+
 const unsubscribeRows = <T extends Row>(rows: T[], email: string): T[] =>
-  rows.some((row) => row.email === email)
-    ? rows.map((row): T => (row.email === email ? { ...row, status: 'unsubscribed' } : row))
+  rows.some(isFor(email))
+    ? rows.map((row): T => (isFor(email)(row) ? { ...row, status: 'unsubscribed' } : row))
     : rows;
 
 /** Taking the quiz again never subscribes an address that has unsubscribed. */
 const statusFor = ({ waitlist, checks }: State, email: string): Status =>
-  [...waitlist, ...checks].some((row) => row.email === email && row.status === 'unsubscribed')
+  [...waitlist, ...checks].some((row) => isFor(email)(row) && row.status === 'unsubscribed')
     ? 'unsubscribed'
     : 'subscribed';
 
@@ -50,14 +59,14 @@ const wasEmailedRecently = (row: CheckRow, now: number): boolean =>
   row.emailed === 'yes' && now - Date.parse(row.date) < CONFIRMATION_WINDOW_MS;
 
 /**
- * One row per address: a repeat submission replaces the newest row's date, name, currency, result and
- * answers, and asks for a fresh confirmation. A confirmation email sent less than thirty minutes ago stays
- * marked as sent, so a retry is not mailed twice.
+ * One row per inbox: a repeat submission replaces the newest row's date, name, currency, result and answers, and
+ * asks for a fresh confirmation. A row its owner confirmed is left alone, and the repeat gets a new row. A
+ * confirmation email sent less than thirty minutes ago stays marked as sent, so a retry is not mailed twice.
  */
 function upsertCheck(state: State, payload: Extract<SheetAction, { action: 'checkUpsert' }>, date: string): Change {
   const { checks } = state;
   const { firstName, email, currency, result, answers } = payload;
-  const index = checks.map((row) => row.email).lastIndexOf(email);
+  const index = checks.findLastIndex(isFor(email));
   const existing = index >= 0 ? checks[index] : undefined;
   // A retake without a real tag keeps the tag the row already has.
   const source = payload.source !== DIRECT ? payload.source : (existing?.source ?? DIRECT);
@@ -75,7 +84,8 @@ function upsertCheck(state: State, payload: Extract<SheetAction, { action: 'chec
     confirmed: 'no',
     source,
   };
-  const next = existing ? checks.map((old, i) => (i === index ? row : old)) : [...checks, row];
+  const mayUpdate = existing && existing.confirmed !== 'yes';
+  const next = mayUpdate ? checks.map((old, i) => (i === index ? row : old)) : [...checks, row];
   return {
     state: { ...state, checks: next },
     reply: { ok: true, duplicate: Boolean(existing), status, recentlyEmailed },
@@ -88,7 +98,7 @@ function upsertCheck(state: State, payload: Extract<SheetAction, { action: 'chec
  */
 function confirmCheck(state: State, payload: Extract<SheetAction, { action: 'checkConfirm' }>): Change {
   const { checks } = state;
-  const index = checks.map((row) => row.email).lastIndexOf(payload.email);
+  const index = checks.findLastIndex(isFor(payload.email));
   if (index < 0) throw new Error(NOT_FOUND);
   if (statusFor(state, payload.email) === 'unsubscribed') return { state, reply: { ok: true, status: 'unsubscribed' } };
   const row = checks[index];
@@ -115,18 +125,18 @@ function apply(state: State, payload: SheetAction, date: string): Change {
   const email = payload.email;
   switch (payload.action) {
     case 'add': {
-      if (waitlist.some((row) => row.email === email)) return { state, reply: { ok: true, duplicate: true } };
+      if (waitlist.some(isFor(email))) return { state, reply: { ok: true, duplicate: true } };
       const row: WaitlistRow = { date, email, source: payload.source, emailed: 'pending', status: 'subscribed' };
       return { state: { ...state, waitlist: [...waitlist, row] }, reply: { ok: true, duplicate: false } };
     }
     case 'mark': {
-      const index = waitlist.findIndex((row) => row.email === email);
+      const index = waitlist.findIndex(isFor(email));
       return { state: { ...state, waitlist: markAt(waitlist, index, payload.emailed) }, reply: { ok: true } };
     }
     case 'checkUpsert':
       return upsertCheck(state, payload, date);
     case 'checkMark': {
-      const index = checks.map((row) => row.email).lastIndexOf(email);
+      const index = checks.findLastIndex(isFor(email));
       return { state: { ...state, checks: markAt(checks, index, payload.emailed) }, reply: { ok: true } };
     }
     case 'checkConfirm':
@@ -140,10 +150,13 @@ function apply(state: State, payload: SheetAction, date: string): Change {
 }
 
 /** Adds one to the counter for the date, source and event, or starts it at one. */
-export const bumpFunnel = (rows: FunnelRow[], date: string, source: string, event: string): FunnelRow[] =>
-  rows.some((row) => row.date === date && row.source === source && row.event === event)
-    ? rows.map((row) => (row.date === date && row.source === source && row.event === event ? { ...row, count: row.count + 1 } : row))
-    : [...rows, { date, source, event, count: 1 }];
+export function bumpFunnel(rows: FunnelRow[], date: string, source: string, event: string): FunnelRow[] {
+  const isCounter = (row: FunnelRow) => row.date === date && row.source === source && row.event === event;
+  if (rows.some(isCounter)) return rows.map((row) => (isCounter(row) ? { ...row, count: row.count + 1 } : row));
+  const isFull = rows.filter((row) => row.date === date).length >= FUNNEL_ROWS_PER_DAY;
+  if (isFull && source !== DIRECT) return bumpFunnel(rows, date, DIRECT, event);
+  return [...rows, { date, source, event, count: 1 }];
+}
 
 async function countLocal(payload: Extract<SheetAction, { action: 'funnel' }>, now: string): Promise<SheetReply> {
   const rows = await readRows<FunnelRow>(FUNNEL_FILE);

@@ -1,119 +1,14 @@
-/** Runs apps-script/Code.gs against an in-memory stand-in for the Google services it uses. */
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+/** apps-script/Code.gs, run against the stand-in in helpers/fakeGoogle.ts. */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { fakeSheet, SECRET, startScript, type Sheet } from './helpers/fakeGoogle';
 
-const SOURCE = readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8');
-const SECRET = 's3cret';
-
-/** Like Sheets, a leading apostrophe marks a cell as text and is not part of its value. */
-const stored = (value: unknown) => (typeof value === 'string' ? value.replace(/^'/, '') : value);
-
-/** Text that Sheets would turn into a number (2024, 1e3) when its cell is not formatted as plain text. */
-const NUMBER_LOOKING = /^\d+(\.\d+)?(e\d+)?$/i;
-
-function fakeSheet(initial: unknown[][] = []) {
-  const rows = initial.map((row) => [...row]);
-  const raw: unknown[][] = [];
-  const textRanges: { row: number; col: number; numRows: number; numCols: number }[] = [];
-  const formatCalls: string[] = [];
-  const isText = (row: number, col: number) =>
-    textRanges.some((r) => row >= r.row && row < r.row + r.numRows && col >= r.col && col < r.col + r.numCols);
-  /** An apostrophe marks text. Otherwise number looking text becomes a number, unless the cell is plain text. */
-  const store = (value: unknown, row: number, col: number) => {
-    if (typeof value === 'string' && !value.startsWith("'") && !isText(row, col) && NUMBER_LOOKING.test(value)) return Number(value);
-    return stored(value);
-  };
-  return {
-    rows,
-    raw,
-    formatCalls,
-    isText,
-    getLastRow: () => rows.length,
-    getMaxRows: () => rows.length + 1000,
-    setFrozenRows: () => undefined,
-    appendRow: (row: unknown[]) => {
-      raw.push([...row]);
-      rows.push(row.map((value, j) => store(value, rows.length + 1, j + 1)));
-    },
-    getRange: (row: number, col: number, numRows = 1, numCols = 1) => ({
-      getValues: () => rows.slice(row - 1, row - 1 + numRows).map((r) => r.slice(col - 1, col - 1 + numCols)),
-      setNumberFormat: (format: string) => {
-        formatCalls.push(`${format}@${row},${col}`);
-        if (format === '@') textRanges.push({ row, col, numRows, numCols });
-      },
-      setValue: (value: unknown) => {
-        rows[row - 1][col - 1] = store(value, row, col);
-      },
-      setValues: (values: unknown[][]) => {
-        values.forEach((line, i) => {
-          raw.push([...line]);
-          line.forEach((value, j) => {
-            rows[row - 1 + i][col - 1 + j] = store(value, row + i, col + j);
-          });
-        });
-      },
-    }),
-  };
-}
-
-type Sheet = ReturnType<typeof fakeSheet>;
-
+let script: ReturnType<typeof startScript>;
 let sheets: Record<string, Sheet>;
 let call: (data: Record<string, unknown>) => Record<string, unknown>;
-let callRaw: (contents: string) => Record<string, unknown>;
-let lockWaits: number;
-let funnelLockWaits: number;
-/** A lock held by someone else: its waitLock then fails like a timeout does. */
-let heldLocks: { script: boolean; document: boolean };
-let errors: unknown[];
-let context: Record<string, unknown>;
 
 beforeEach(() => {
-  sheets = { Waitlist: fakeSheet([['Signed up', 'Email', 'Source', 'Welcome sent', 'Status']]) };
-  lockWaits = 0;
-  funnelLockWaits = 0;
-  heldLocks = { script: false, document: false };
-  errors = [];
-  context = {
-    console: { error: (...args: unknown[]) => errors.push(args) },
-    LockService: {
-      getScriptLock: () => ({
-        waitLock: () => {
-          if (heldLocks.script) throw new Error('Could not obtain lock');
-          lockWaits += 1;
-        },
-        releaseLock: () => undefined,
-      }),
-      getDocumentLock: () => ({
-        waitLock: () => {
-          if (heldLocks.document) throw new Error('Could not obtain lock');
-          funnelLockWaits += 1;
-        },
-        releaseLock: () => undefined,
-      }),
-    },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: () => SECRET }) },
-    SpreadsheetApp: {
-      getActive: () => ({
-        getSheetByName: (name: string) => sheets[name] ?? null,
-        insertSheet: (name: string) => (sheets[name] = fakeSheet()),
-      }),
-    },
-    ContentService: {
-      MimeType: { JSON: 'json' },
-      createTextOutput: (text: string) => ({
-        text,
-        setMimeType() {
-          return this;
-        },
-      }),
-    },
-  };
-  runInNewContext(SOURCE, context);
-  const doPost = context.doPost as (e: unknown) => { text: string };
-  callRaw = (contents) => JSON.parse(doPost({ postData: { contents } }).text);
-  call = (data) => callRaw(JSON.stringify({ secret: SECRET, ...data }));
+  script = startScript();
+  ({ sheets, call } = script);
 });
 
 const ANSWERS = 'AACCBBAACAACACB'.split('');
@@ -251,9 +146,23 @@ describe('checkConfirm', () => {
   it('asks a repeat submission to confirm again', () => {
     call(lead);
     confirm();
-    call({ ...lead, firstName: 'Anna' });
-    expect(confirmedCell()).toBe('no');
+    expect(call({ ...lead, firstName: 'Anna' })).toMatchObject({ duplicate: true });
     expect(confirm()).toMatchObject({ alreadyConfirmed: false, firstName: 'Anna' });
+  });
+
+  it('never changes a confirmed row: a repeat gets a row of its own, and only that one is updated from then on', () => {
+    call({ ...lead, source: 'nav' });
+    call({ action: 'checkMark', email: lead.email, emailed: true });
+    confirm();
+    const before = [...sheets['Money Check'].rows[1]];
+    call({ ...lead, firstName: 'Someone', currency: 'EUR', result: 'invest', answers: ANSWERS.map(() => 'D') });
+    call({ ...lead, firstName: 'Else' });
+    const [, first, second, ...more] = sheets['Money Check'].rows;
+    expect(first).toEqual(before);
+    expect(second.slice(1, 4)).toEqual(['Else', lead.email, 'USD']);
+    // The tag and the time of the last confirmation email carry over, so the repeat is not mailed at once.
+    expect(second.slice(20)).toEqual(['yes', 'subscribed', 'no', 'nav']);
+    expect(more).toEqual([]);
   });
 
   it('marks the newest row only', () => {
@@ -330,36 +239,36 @@ describe('funnel action', () => {
 
   it('needs no email, but needs the secret, checked before the lock', () => {
     expect(call({ action: 'funnel', event: 'start', source: 'nav', secret: 'x' })).toEqual({ ok: false, error: 'forbidden' });
-    expect(lockWaits).toBe(0);
-    expect(funnelLockWaits).toBe(0);
+    expect(script.waits.script).toBe(0);
+    expect(script.waits.document).toBe(0);
     expect(sheets.Funnel).toBeUndefined();
   });
 
   it('takes its own lock, not the script lock', () => {
     call({ action: 'funnel', event: 'start', source: 'nav' });
-    expect(funnelLockWaits).toBe(1);
-    expect(lockWaits).toBe(0);
+    expect(script.waits.document).toBe(1);
+    expect(script.waits.script).toBe(0);
   });
 
   it('is not blocked by a held script lock', () => {
-    heldLocks.script = true;
+    script.heldLocks.script = true;
     expect(call({ action: 'funnel', event: 'start', source: 'nav' })).toEqual({ ok: true });
   });
 
   it('does not block a lead write when its own lock is held', () => {
-    heldLocks.document = true;
+    script.heldLocks.document = true;
     expect(call(lead)).toMatchObject({ ok: true, duplicate: false });
     expect(sheets['Money Check'].rows).toHaveLength(2);
   });
 
   it('answers busy at once when it cannot get its lock, and writes nothing', () => {
-    heldLocks.document = true;
+    script.heldLocks.document = true;
     expect(call({ action: 'funnel', event: 'start', source: 'nav' })).toEqual({ ok: false, error: 'busy' });
     expect(sheets.Funnel).toBeUndefined();
   });
 
   it('a lead write that cannot get the script lock still answers the generic error', () => {
-    heldLocks.script = true;
+    script.heldLocks.script = true;
     expect(call(lead)).toEqual({ ok: false, error: 'error' });
   });
 
@@ -490,26 +399,26 @@ describe('formula injection', () => {
 describe('request handling', () => {
   it('checks the secret before taking the script lock', () => {
     call({ action: 'add', email: 'a@b.co', secret: 'wrong' });
-    expect(lockWaits).toBe(0);
-    callRaw(JSON.stringify({ action: 'add', email: 'a@b.co' }));
-    expect(lockWaits).toBe(0);
+    expect(script.waits.script).toBe(0);
+    script.callRaw(JSON.stringify({ action: 'add', email: 'a@b.co' }));
+    expect(script.waits.script).toBe(0);
     call({ action: 'add', email: 'a@b.co' });
-    expect(lockWaits).toBe(1);
+    expect(script.waits.script).toBe(1);
   });
 
   it.each(['not json', '', 'null', '[1]'])('answers an error to the body %j, without taking the lock', (body) => {
-    expect(callRaw(body)).toEqual({ ok: false, error: expect.stringMatching(/^(error|forbidden)$/) });
-    expect(lockWaits).toBe(0);
+    expect(script.callRaw(body)).toEqual({ ok: false, error: expect.stringMatching(/^(error|forbidden)$/) });
+    expect(script.waits.script).toBe(0);
   });
 
   it('replies with a generic error for an internal failure and logs the real one', () => {
-    const spreadsheet = context.SpreadsheetApp as { getActive: () => unknown };
+    const spreadsheet = script.context.SpreadsheetApp as { getActive: () => unknown };
     spreadsheet.getActive = () => {
       throw new Error('secret internal detail');
     };
     const answer = call({ action: 'add', email: 'a@b.co' });
     expect(answer).toEqual({ ok: false, error: 'error' });
     expect(JSON.stringify(answer)).not.toContain('internal');
-    expect(errors.flat().map(String).join(' ')).toContain('secret internal detail');
+    expect(script.errors.flat().map(String).join(' ')).toContain('secret internal detail');
   });
 });
