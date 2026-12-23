@@ -1,16 +1,15 @@
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 export default function WhatYoullLearn() {
   return (
     <section id="learn">
       <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">What you&rsquo;ll learn</span>
-        <h2><Words>Built for people who&rsquo;ve <span className="g">never traded</span></Words></h2>
+        <p className="eyebrow">What you&rsquo;ll learn</p>
+        <h2>Built for people who&rsquo;ve never traded</h2>
       </Reveal>
       <Reveal as="div" className="wrap rv">
         <div className="wtodo">
-          <span className="todo-badge">TODO: course program from Julia</span>
+          <p className="todo-badge">TODO: course program from Julia</p>
           <ul>
             <li>What crypto actually is, in plain language</li>
             <li>How to safely set up and use an exchange account</li>

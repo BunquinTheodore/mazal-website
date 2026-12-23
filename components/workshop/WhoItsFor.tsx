@@ -1,5 +1,4 @@
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 export default function WhoItsFor({
   items,
@@ -9,11 +8,11 @@ export default function WhoItsFor({
   return (
     <section id="who">
       <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">Who it&rsquo;s for</span>
-        <h2><Words>Start exactly where <span className="g">you are</span></Words></h2>
+        <p className="eyebrow">Who it&rsquo;s for</p>
+        <h2>Start exactly where you are</h2>
       </Reveal>
-      <Reveal as="div" className="rv" style={{ display: 'flex', justifyContent: 'center' }}>
-        <ul className="wlist wrap">
+      <Reveal as="div" className="wrap rv">
+        <ul className="wlist">
           {items.map((item, i) => (
             <li key={i}>{item}</li>
           ))}

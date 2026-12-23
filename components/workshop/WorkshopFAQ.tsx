@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 const items = [
   {
@@ -37,18 +36,20 @@ export default function WorkshopFAQ() {
   return (
     <section id="faq">
       <Reveal as="div" className="wrap center rv">
-        <span className="eyebrow">FAQ</span>
-        <h2><Words>Questions, <span className="g">answered</span></Words></h2>
+        <p className="eyebrow">FAQ</p>
+        <h2>Questions, <span className="g">answered</span></h2>
       </Reveal>
       <Reveal as="div" className="wrap faq rv">
         {items.map((item, index) => {
           const isOpen = openIndex === index;
           return (
             <div className={'q' + (isOpen ? ' open' : '')} key={index}>
-              <button aria-expanded={isOpen} onClick={() => handleClick(index)}>
+              <button type="button" aria-expanded={isOpen} aria-controls={`faq-${index}`} onClick={() => handleClick(index)}>
                 {item.question}
               </button>
-              <div className="a">{item.answer}</div>
+              <div className="a" id={`faq-${index}`}>
+                <p>{item.answer}</p>
+              </div>
             </div>
           );
         })}
