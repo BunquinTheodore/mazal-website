@@ -5,8 +5,24 @@
   background: var(--navy); overflow-y: auto; overscroll-behavior: contain;
 }
 :global(html[data-onb='show']) .root { display: grid; }
-:global(html[data-onb='show']):has(.root) { overflow: hidden; }
-.leaving { opacity: 0; transform: translateY(-16px); transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none; }
+/* Unlocked as soon as the screen starts to leave, or the header behind it would not stick. */
+:global(html[data-onb='show']):has(.root:not(.leaving)) { overflow: hidden; }
+/* Leaves the way the loading screen does: a slanted orange edge wipes it away. 18vh is that slant over
+   the height of the screen. LEAVE_MS in useOnboarding.ts goes with the time. */
+.leaving { pointer-events: none; animation: wipe 0.5s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+.leaving::before {
+  --band: clamp(18px, 3vw, 44px);
+  content: ''; position: fixed; inset: 0; z-index: 2; background: var(--orange);
+  animation: edge 0.5s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+@keyframes wipe {
+  from { clip-path: polygon(0 0, calc(100% + 18vh) 0, 100% 100%, -18vh 100%); }
+  to { clip-path: polygon(calc(100% + 18vh) 0, calc(100% + 18vh) 0, 100% 100%, 100% 100%); }
+}
+@keyframes edge {
+  from { clip-path: polygon(0 0, var(--band) 0, calc(var(--band) - 18vh) 100%, -18vh 100%); }
+  to { clip-path: polygon(calc(100% + 18vh) 0, calc(100% + 18vh + var(--band)) 0, calc(100% + var(--band)) 100%, 100% 100%); }
+}
 
 .side {
   display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
@@ -19,7 +35,7 @@
 .cardName { font-size: clamp(30px, 3.4vw, 46px); margin: 6px 0 18px; }
 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; min-height: 52px; padding: 13px 0; border-top: 1px solid var(--stroke); }
 .row dt { color: var(--t3); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; transition: color 0.3s ease; }
-.row dd { font-weight: 700; text-align: right; }
+.row dd { position: relative; font-weight: 700; text-align: right; }
 .filled dt { color: var(--orange); }
 .privacy { color: var(--t3); font-size: 13px; }
 
@@ -42,32 +58,67 @@
   background: color-mix(in srgb, var(--navy-700) 55%, transparent);
   border: 1.5px solid var(--stroke); border-radius: var(--radius);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 14%, transparent);
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 @media (hover: hover) {
   .choice:hover { border-color: color-mix(in srgb, var(--orange) 70%, transparent); transform: translateX(4px); }
 }
 .choice:active { transform: scale(0.98); }
-.choice[aria-pressed='true'] { background: var(--orange); border-color: var(--orange); color: var(--navy-900); }
+.choice[aria-pressed='true'] { background: var(--orange); border-color: var(--orange); color: var(--navy-900); transition-duration: 0.06s; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .foot { display: flex; align-items: center; gap: 20px; min-height: 44px; width: 100%; max-width: 620px; margin: 0 auto; }
-.text { background: none; border: 0; cursor: pointer; padding: 10px 0; min-height: 44px; color: var(--t2); font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-.text:hover { color: var(--orange); }
+.text { background: none; border: 0; cursor: pointer; margin: 0 -10px; padding: 10px; min-height: 44px; color: var(--t2); font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 0.15s ease; }
+@media (hover: hover) { .text:hover { color: var(--orange); } }
+.text:active { color: var(--orange); }
 .progress { flex: 1; display: flex; gap: 8px; }
-.progress span { flex: 1; height: 3px; background: var(--stroke); transition: background 0.3s ease; }
-.progress span.on { background: var(--orange); }
+.progress span { position: relative; flex: 1; height: 3px; background: var(--stroke); }
+.progress span::before { content: ''; position: absolute; inset: 0; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease-out); }
+.progress span.on::before { transform: none; }
 .count { color: var(--t3); font-size: 14px; white-space: nowrap; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .step > * { animation: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .row dd { animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  /* The logo waits for the wordmark of the loading screen, and the first screen is laid down as the wipe passes. */
+  .brand { animation: landed calc(var(--lift) + 0.49s) step-end backwards; }
+  .card, .step:not([data-dir]) > * { animation: laid 0.6s calc(var(--lift) + 0.08s) var(--ease-out) backwards; }
+
+  /* A question is written on like the wordmark, from the side you are heading from. Its answers follow. */
+  .step[data-dir] .title { animation: write-on 0.4s var(--ease-out); }
+  .step[data-dir='back'] .title { animation-name: write-back; }
+  .step[data-dir] :is(.choice, .input, .cta, .actions, .body > :global(.lead)) { animation: come-in 0.34s 0.06s var(--ease-out) backwards; }
+  .step[data-dir] .choice:nth-child(2) { animation-delay: 0.1s; }
+  .step[data-dir] .choice:nth-child(3) { animation-delay: 0.14s; }
+  .step[data-dir='back'] { --from: -28px; }
+
+  /* Your answer is stamped into the seat card by the FX block. */
+  .row dd:not(:empty) { animation: ink 0.46s; }
+  .row dd:not(:empty)::before { content: ''; position: absolute; z-index: 1; inset: -2px -6px; background: var(--orange); transform: skewX(var(--slant)) scaleX(0); animation: stamp 0.46s var(--ease-out); }
+}
+@keyframes landed { from { visibility: hidden; } }
+@keyframes laid { from { transform: translateX(-36px); } }
+@keyframes write-on {
+  from { clip-path: polygon(-0.4em 0, 14% 0, calc(14% - 0.4em) 100%, -0.4em 100%); }
+  to { clip-path: polygon(-0.4em 0, calc(100% + 0.5em) 0, calc(100% + 0.1em) 100%, -0.4em 100%); }
+}
+@keyframes write-back {
+  from { clip-path: polygon(calc(86% + 0.4em) 0, calc(100% + 0.5em) 0, calc(100% + 0.5em) 100%, 86% 100%); }
+  to { clip-path: polygon(0 0, calc(100% + 0.5em) 0, calc(100% + 0.5em) 100%, -0.4em 100%); }
+}
+@keyframes come-in { from { opacity: 0; transform: translateX(var(--from, 28px)); } }
+@keyframes ink { 0%, 44% { color: transparent; } 45% { color: inherit; } }
+@keyframes stamp {
+  0% { transform: skewX(var(--slant)) scaleX(0); transform-origin: left; }
+  45% { transform: skewX(var(--slant)) scaleX(1); transform-origin: left; }
+  46% { transform: skewX(var(--slant)) scaleX(1); transform-origin: right; }
+  100% { transform: skewX(var(--slant)) scaleX(0); transform-origin: right; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .leaving { transform: none; transition: opacity 0.2s linear; }
-  .choice, .choice:hover { transform: none; transition: none; }
+  .leaving { animation: fade 0.2s linear both; }
+  .leaving::before { display: none; }
+  .choice, .choice:hover, .progress span::before, .row::before { transition: none; }
+  .choice:hover { transform: none; }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade { to { opacity: 0; } }
 
 /* Phones first: logo and Skip share one row, the card becomes a three part strip,
    and the answers sit at the bottom of the screen within thumb reach. */
@@ -80,9 +131,11 @@
   .card::after { display: none; }
   .cardKicker, .cardName, .row dd { display: none; }
   .rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .row { min-height: 0; padding: 8px 0 0; border-top-width: 3px; }
+  .row { position: relative; min-height: 0; padding: 8px 0 0; border-top-width: 3px; }
+  .row::before { content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 3px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease-out); }
+  .filled::before { transform: none; }
+  .sideDone .row::before { display: none; }
   .row dt { font-size: 11px; letter-spacing: 0.08em; }
-  .filled { border-top-color: var(--orange); }
   .sideDone .cardDone { border: 1px solid var(--stroke); border-radius: var(--radius); padding: clamp(12px, 2.2svh, 20px) 18px; background: color-mix(in srgb, var(--navy-700) 46%, transparent); align-self: center; }
   .sideDone .cardKicker { display: block; font-size: 11px; }
   .sideDone .cardName { display: block; font-size: clamp(22px, 3.8svh, 32px); margin: 2px 0 8px; overflow-wrap: anywhere; }

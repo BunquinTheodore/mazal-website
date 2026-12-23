@@ -14,6 +14,26 @@ const NAV = [
 
 const SCROLL_THRESHOLD = 12;
 
+/** The nav link whose section sits under the middle of the screen, if any. */
+function useCurrentSection() {
+  const [current, setCurrent] = useState<string | null>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach(({ target, isIntersecting }) => {
+        const href = `#${target.id}`;
+        setCurrent((now) => (isIntersecting ? href : now === href ? null : now));
+      }),
+      { rootMargin: '-45% 0px -55% 0px' },
+    );
+    NAV.forEach(({ href }) => {
+      const section = document.querySelector(href);
+      if (section) observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, []);
+  return current;
+}
+
 function NextClass({ className }: { className?: string }) {
   return (
     <p className={`${styles.nextClass} ${className ?? ''}`}>
@@ -27,6 +47,8 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const tg = telegramHref();
   const root = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const current = useCurrentSection();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
@@ -38,7 +60,9 @@ export default function Header() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      menuButton.current?.focus();
     };
     // A tap outside the header closes the menu too, the same as every GN site.
     const onDown = (e: PointerEvent) => {
@@ -58,14 +82,14 @@ export default function Header() {
     <header ref={root} className={`${styles.header} ${scrolled || open ? styles.scrolled : ''}`}>
       <div className={`wrap ${styles.bar}`}>
         <a href="#top" className={styles.brand} aria-label="MAZAL FX home" onClick={close}>
-          <Logo size="sm" />
+          <Logo size="sm" priority />
         </a>
 
         <nav className={styles.nav} aria-label="Primary">
           <ul className={styles.links}>
             {NAV.map((item) => (
               <li key={item.href}>
-                <a href={item.href} className={styles.link}>{item.label}</a>
+                <a href={item.href} className={styles.link} aria-current={current === item.href ? 'location' : undefined}>{item.label}</a>
               </li>
             ))}
           </ul>
@@ -77,6 +101,7 @@ export default function Header() {
             <span><span className={styles.ctaLead}>Join </span>Telegram</span>
           </a>
           <button
+            ref={menuButton}
             type="button"
             className={`gn-burger-btn ${styles.menuBtn}`}
             aria-expanded={open}
@@ -105,7 +130,7 @@ export default function Header() {
             <ul className={styles.panelLinks}>
               {NAV.map((item, i) => (
                 <li key={item.href} className="gn-sheet-item" style={{ '--i': i } as React.CSSProperties}>
-                  <a href={item.href} className={styles.panelLink} onClick={close}>{item.label}</a>
+                  <a href={item.href} className={styles.panelLink} aria-current={current === item.href ? 'location' : undefined} onClick={close}>{item.label}</a>
                 </li>
               ))}
             </ul>

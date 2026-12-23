@@ -1,3 +1,4 @@
+import Loader from '@/components/Loader';
 import Onboarding from '@/components/onboarding/Onboarding';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
@@ -15,6 +16,7 @@ import Footer from '@/components/Footer';
 export default function Home() {
   return (
     <>
+      <Loader />
       <Onboarding />
       <Header />
       <main id="main">

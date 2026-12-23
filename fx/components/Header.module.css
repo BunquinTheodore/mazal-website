@@ -27,7 +27,12 @@
   gap: 24px;
 }
 
-.brand { display: inline-flex; flex-shrink: 0; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; }
+/* Waits for the wordmark of the loading screen to land on it. */
+@media (prefers-reduced-motion: no-preference) {
+  .brand { animation: landed calc(var(--lift) + 0.49s) step-end backwards; }
+}
+@keyframes landed { from { visibility: hidden; } }
 
 .nav { margin-left: auto; }
 
@@ -44,11 +49,35 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--t2);
-  transition: color 0.2s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease;
 }
+.link { position: relative; display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
 
-.link:hover,
-.panelLink:hover { color: var(--orange); }
+@media (hover: hover) {
+  .link:hover,
+  .panelLink:hover { color: var(--orange); }
+}
+.link:active,
+.panelLink:active { color: var(--orange); }
+.link[aria-current],
+.panelLink[aria-current] { color: var(--t1); }
+
+/* A small FX block marks the section you are in. */
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 22px;
+  height: 5px;
+  background: var(--orange);
+  transform: skewX(var(--slant)) scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s var(--ease-out);
+}
+.link[aria-current]::after { transform: skewX(var(--slant)); }
 
 .actions {
   display: flex;
@@ -75,7 +104,7 @@
 }
 
 .cta {
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 20px;
   font-size: 13px;
   white-space: nowrap;
@@ -107,7 +136,8 @@
 
 .panelLinks { list-style: none; display: grid; gap: 4px; }
 
-.panelLink { display: block; padding: 12px 0; font-size: 15px; }
+.panelLink { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: 15px; }
+.panelLink[aria-current]::before { content: ''; width: 10px; height: 16px; background: var(--orange); transform: skewX(var(--slant)); }
 
 .nextMobile { display: inline-block; margin-top: 12px; white-space: normal; }
 
@@ -128,8 +158,8 @@
 @media (max-width: 480px) {
   .bar { gap: 10px; }
   .actions { gap: 8px; min-width: 0; }
-  .cta { min-height: 40px; padding: 9px 14px; font-size: 12px; letter-spacing: 0.06em; }
-  .menuBtn { width: 42px; height: 42px; flex-shrink: 0; }
+  .cta { padding: 9px 14px; font-size: 12px; letter-spacing: 0.06em; }
+  .menuBtn { flex-shrink: 0; }
 }
 
 @media (max-width: 374px) {
@@ -142,5 +172,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header { transition: none; }
+  .header, .link::after { transition: none; }
 }
