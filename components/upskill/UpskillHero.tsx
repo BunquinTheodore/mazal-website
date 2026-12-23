@@ -1,7 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 import Counter from '@/components/Counter';
 import { JOIN_HREF } from './links';
 
@@ -17,12 +15,10 @@ export default function UpskillHero() {
   return (
     <section className="up-hero">
       <div className="wrap up-hero-grid">
-        <Reveal as="div" className="rv up-hero-copy">
-          <span className="eyebrow">MAZAL Community</span>
-          <h1 className="up-h1">
-            <Words>
-              Join the top community of <span className="g">crypto traders</span>
-            </Words>
+        <div>
+          <p className="eyebrow">MAZAL Community</p>
+          <h1>
+            Join the top community of crypto traders
           </h1>
           <p className="sub">
             Hands-on training in trading, airdrops, and Web3 jobs, inside one community. Trading carries risk.
@@ -32,31 +28,33 @@ export default function UpskillHero() {
               Upskill in Crypto Trading
             </Link>
           </div>
-        </Reveal>
+        </div>
 
-        <Reveal as="div" className="rv up-hero-photo">
-          <Image
-            src="/assets/images/asset-071.jpg"
-            alt="MAZAL members trading on laptops with a live chart on the big screen"
-            fill
-            priority
-            sizes="(max-width: 900px) 100vw, 50vw"
-          />
-          <span className="up-photo-tag">Live trading at a MAZAL session</span>
-        </Reveal>
+        <figure>
+          <div className="up-photo up-hero-photo">
+            <Image
+              src="/assets/images/asset-071.jpg"
+              alt="MAZAL members trading on laptops with a live chart on the big screen"
+              fill
+              priority
+              sizes="(max-width: 900px) 100vw, 50vw"
+            />
+          </div>
+          <figcaption className="up-caption">Live trading at a MAZAL session</figcaption>
+        </figure>
       </div>
 
-      <Reveal as="div" className="wrap rv up-proof">
+      <div className="wrap up-proof">
         <p className="up-proof-lead">The same community that gave multiple success stories</p>
         <div className="up-stats">
           {STATS.map((s) => (
-            <div className="stat up-stat" key={s.label}>
+            <div className="stat" key={s.label}>
               <b>{'text' in s ? s.text : <Counter to={s.to} suffix={s.suffix} />}</b>
-              <span className="up-stat-label">{s.label}</span>
+              <span>{s.label}</span>
             </div>
           ))}
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

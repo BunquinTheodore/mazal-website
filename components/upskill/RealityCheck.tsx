@@ -1,5 +1,4 @@
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 
 const PAINS = [
   'You learned from different mentors and hoarded free resources, but nothing happens, ever.',
@@ -12,11 +11,9 @@ export default function RealityCheck() {
     <section className="up-section">
       <div className="wrap up-split">
         <Reveal as="div" className="rv">
-          <span className="up-kicker">This isn&rsquo;t a secret but...</span>
+          <p className="eyebrow">This isn&rsquo;t a secret but...</p>
           <h2>
-            <Words>
-              Prices are rising. <span className="g">Learning new skills</span> can help.
-            </Words>
+            Prices are rising. <span className="g">Learning new skills can help.</span>
           </h2>
         </Reveal>
 
@@ -34,12 +31,12 @@ export default function RealityCheck() {
 
       <div className="wrap">
         <Reveal as="div" className="rv up-pain-head">
-          <h3 className="up-h3">There is no shortcut.</h3>
+          <h3>There is no shortcut.</h3>
           <p className="sub">This is you. You want to upskill, but you don&rsquo;t know where to start.</p>
         </Reveal>
         <div className="up-pains">
           {PAINS.map((p, i) => (
-            <Reveal as="div" className="rv card up-pain" key={p}>
+            <Reveal as="div" className="rv up-pain" key={p}>
               <span className="up-pain-mark" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>

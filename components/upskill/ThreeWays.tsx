@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
-import Words from '@/components/Words';
 import { JOIN_HREF } from './links';
 
 const WAYS = [
@@ -34,17 +33,15 @@ export default function ThreeWays() {
       <div className="wrap">
         <Reveal as="div" className="rv center">
           <h2>
-            <Words>
-              There are <span className="g">3 ways</span> to build crypto skills
-            </Words>
+            There are 3 ways to build crypto skills
           </h2>
           <p className="sub">Do you know where to start?</p>
         </Reveal>
 
         <div className="up-ways">
           {WAYS.map((w) => (
-            <Reveal as="article" className="rv card up-way" key={w.num}>
-              <div className="up-way-img">
+            <Reveal as="article" className="rv up-way" key={w.num}>
+              <div className="up-photo up-way-img">
                 <Image src={w.img} alt={w.alt} fill sizes="(max-width: 900px) 100vw, 33vw" />
               </div>
               <span className="up-way-num">{w.num}</span>
@@ -54,9 +51,9 @@ export default function ThreeWays() {
           ))}
         </div>
 
-        <Reveal as="div" className="rv up-band">
+        <Reveal as="div" className="rv card up-band">
           <p className="up-band-text">
-            All of these fall under one community: <span className="g">Mazal</span>
+            All of these fall under one community: Mazal
           </p>
           <div className="up-band-cta">
             <span>If you want to learn and master trading</span>

@@ -17,7 +17,7 @@ export default function GNClubPage() {
   return (
     <>
       <Nav />
-      <div id="gnclub-page">
+      <main id="gnclub-page">
         <GNHero />
         <GNTicker />
         <div className="gwrap">
@@ -25,8 +25,8 @@ export default function GNClubPage() {
           <GNWhy />
         </div>
         <GNPartnerCTA />
-        <GNFooter />
-      </div>
+      </main>
+      <GNFooter />
     </>
   );
 }
