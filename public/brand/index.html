@@ -29,6 +29,13 @@
 .ld-mark i{inset:0 auto 0 0;width:170%;background:linear-gradient(90deg,#fff 60%,transparent);animation:ld-white .36s .26s var(--e) both}
 /* set by the page while it builds the live glass */
 .ld.wait,.ld.wait *{animation-play-state:paused}
+/* it greets people when they arrive. from another page of the site to a part of this one it stays away: the old page fades
+   into the new one and the mark never leaves the screen. once that fade is over the long delay keeps it away */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+.ld{transition:translate 0s 9999s}
+:root:active-view-transition:has(.view:not(.q):target,.view :target) .ld{translate:-200vw 0;transition:none}
+.view:not(#start) .logo svg{view-transition-name:mark}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 @keyframes ld{from,to{visibility:visible}}
 @keyframes ld-lit{from{transform:translateX(-46%) skewX(-12deg)}to{transform:translateX(58%) skewX(-12deg)}}
 @keyframes ld-white{from{transform:translateX(-100%)}}
@@ -207,6 +214,8 @@ h1,h2,.n3 b{letter-spacing:-.04em;text-wrap:balance}h1{font-size:clamp(46px,7.4v
 <script>window.MAZAL={endpoint:"/api/mazal-signup"}</script><script>/* liquid glass: one WebGL canvas behind the page. Elements with data-glass become liquid shapes,
    elements with data-box become liquid buttons, drops follow the pointer and melt into both. */
 window.Glass=null;
+// the loader's own clock in ms, 1e4 once it is over
+const ldTime=()=>{const l=document.querySelector('.ld'),a=l&&l.getAnimations&&l.getAnimations().find(a=>a.animationName==='ld');return a?a.currentTime:1e4};
 function buildGlass(){window.Glass=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=document.getElementById('fluid');if(!cv)return null;
@@ -288,7 +297,7 @@ function begin(){
  for(const n of['R','K','T','M','V','BV','G','S','B','D','L','LN','A','C'])U[n]=gl.getUniformLocation(P,n);
  gl.uniform1i(U.A,0);gl.uniform1i(U.C,1);
  // the page opens on the glass M that the loader hands over, and only then melts into the first number
- const l=document.querySelector('.ld'),a=l&&l.getAnimations&&l.getAnimations()[0];if(a&&a.currentTime<980&&!calm)hold=performance.now()+980-a.currentTime;
+ const a=ldTime();if(a<980&&!calm)hold=performance.now()+980-a;
  document.documentElement.classList.add('lit');setTimeout(()=>ready&&still(true),400);
  ready=true;dispatchEvent(new Event('glass'));size();if(calm){once();addEventListener('scroll',()=>requestAnimationFrame(once),{passive:true})}else requestAnimationFrame(loop);
 }
@@ -389,9 +398,9 @@ return{refresh(){if(calm)once()},
 })();if(!window.Glass)dispatchEvent(new Event('noglass'))}
 // building it keeps the graphics card busy, on a first visit for up to a second, and nothing on screen can move meanwhile.
 // so the loader stands still on the white mark until it is done, or .6 s at most. without this script it simply plays on
-{const l=document.querySelector('.ld'),a=l&&l.getAnimations&&l.getAnimations()[0],go=()=>l&&l.classList.remove('wait');
+{const l=document.querySelector('.ld'),go=()=>l&&l.classList.remove('wait');
 addEventListener('glass',go);addEventListener('noglass',go);
-requestAnimationFrame(function when(){const t=a&&a.playState==='running'?a.currentTime:1e4,end=matchMedia('(prefers-reduced-motion:reduce)').matches?400:1200;
+requestAnimationFrame(function when(){const t=ldTime(),end=matchMedia('(prefers-reduced-motion:reduce)').matches?400:1200;
  if(t>700||end<700)return setTimeout(buildGlass,Math.max(0,end-t+20));
  if(t<530)return setTimeout(when,540-t);
  l.classList.add('wait');requestAnimationFrame(()=>setTimeout(()=>{buildGlass();setTimeout(go,600)}))})}
