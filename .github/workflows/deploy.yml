@@ -22,8 +22,13 @@ jobs:
         include:
           - project: mazal-website
             variable: VERCEL_PROJECT_ID
+            directory: .
           - project: mazal-fx
             variable: VERCEL_PROJECT_ID_FX
+            directory: .
+          - project: mazal-waitlist
+            variable: VERCEL_PROJECT_ID_WAITLIST
+            directory: waitlist
     name: deploy ${{ matrix.project }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -58,6 +63,7 @@ jobs:
 
       # Vercel builds remotely, so secret environment variables never reach this runner.
       - name: Deploy to production
+        working-directory: ${{ matrix.directory }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: npx --yes vercel@69.10.0 deploy --prod --yes
