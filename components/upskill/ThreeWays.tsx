@@ -1,69 +1,32 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import Reveal from '@/components/Reveal';
-import { JOIN_HREF } from './links';
-
 const WAYS = [
   {
-    num: '01',
-    title: 'Crypto airdrops',
-    body: 'Learn how to research airdrops and tell high quality projects from low quality ones. It takes your time and effort.',
-    img: '/assets/images/asset-016.jpg',
-    alt: 'Laptop showing a crypto dashboard',
-  },
-  {
-    num: '02',
     title: 'Crypto trading',
-    body: 'Learn to analyze the market on both sides: reading charts, planning trades and managing risk. Trading carries risk.',
-    img: '/assets/images/asset-088.jpg',
-    alt: 'Close-up of a live trading chart on a laptop',
+    body: 'Learn to analyze the market on both sides: reading charts, planning trades and managing risk. We teach you hands-on, from A to Z. Trading carries risk.',
   },
   {
-    num: '03',
+    title: 'Crypto airdrops',
+    body: 'Learn how to research airdrops and tell high quality projects from low quality ones. We teach you how to farm them, from scratch. It takes your time and effort.',
+  },
+  {
     title: 'Crypto jobs',
-    body: 'Learn about working in the Web3 industry: customer service, finance, engineering, and more.',
-    img: '/assets/images/asset-079.jpg',
-    alt: 'MAZAL mentor talking one-on-one with a member',
+    body: 'Learn about working in the Web3 industry: customer service, finance, engineering, and more. We teach you how to find opportunities and become a skilled worker, because the VA space is crowded.',
   },
 ];
 
 export default function ThreeWays() {
   return (
-    <section className="up-section">
+    <section id="ways">
       <div className="wrap">
-        <Reveal as="div" className="rv center">
-          <h2>
-            There are 3 ways to build crypto skills
-          </h2>
-          <p className="sub">Do you know where to start?</p>
-        </Reveal>
-
-        <div className="up-ways">
-          {WAYS.map((w) => (
-            <Reveal as="article" className="rv up-way" key={w.num}>
-              <div className="up-photo up-way-img">
-                <Image src={w.img} alt={w.alt} fill sizes="(max-width: 900px) 100vw, 33vw" />
-              </div>
-              <span className="up-way-num">{w.num}</span>
-              <h3>{w.title}</h3>
-              <p>{w.body}</p>
-            </Reveal>
+        <h2>3 ways to build crypto skills.</h2>
+        <p className="up-lead">Learn them step by step, on your own schedule, from a phone or a laptop.</p>
+        <ul className="up-ways">
+          {WAYS.map(({ title, body }) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
           ))}
-        </div>
-
-        <Reveal as="div" className="rv card up-band">
-          <p className="up-band-text">
-            All of these fall under one community: Mazal
-          </p>
-          <div className="up-band-cta">
-            <span>If you want to learn and master trading</span>
-            <div className="herobtns">
-              <Link className="btn" href={JOIN_HREF}>
-                Join our community
-              </Link>
-            </div>
-          </div>
-        </Reveal>
+        </ul>
       </div>
     </section>
   );

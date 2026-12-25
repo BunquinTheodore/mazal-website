@@ -1,0 +1,75 @@
+/* Layout of /gn-club. Type, buttons and the slideshow itself come from app/globals.css. */
+
+.gc h2 { font-size: clamp(30px, 1.5vw + 24px, 58px); line-height: 1.04; }
+.gc section:not(.first-screen) { padding: clamp(38px, 2.2vw + 24px, 80px) 0; }
+.gc ul { list-style: none; }
+
+/* ---------- First screen ---------- */
+
+@media (max-width: 640px), (max-height: 500px) {
+  /* "view portfolio" leads to the same place */
+  .gc .down { display: none; }
+}
+
+/* ---------- Slideshows ---------- */
+
+/* Every photo is shown whole. A frame has the shape of its photos, and one of another shape stands on the dark panel. */
+.gc-photos .show-stage { aspect-ratio: var(--shape); }
+/* waiting for its turn (components/gn/EventPhotos.tsx): the photo stays and its tick is full */
+.gc-photos:not([data-turn]) .show .show-ticks [aria-current] i::after { animation: none; }
+
+/* ---------- Events ---------- */
+
+/* Two large, then three in a row. Photo, its line, name, text: the names of a row stand on one line. */
+.gc-events { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(26px, 2.6vw, 38px) 32px; margin-top: clamp(20px, 2vw, 28px); }
+.gc-event { grid-column: span 2; display: flex; flex-direction: column; }
+.gc-big { grid-column: span 3; }
+.gc-event :is(.gc-photos, .gc-soon) { order: -1; }
+/* the ticks run along the whole foot of the photo */
+.gc-event .show-bar { gap: 0; margin: 0; }
+.gc-event .show-ticks { flex: 1; margin: 0 -3px; }
+.gc-event .show-ticks button { flex: 1; width: auto; }
+/* codes such as OKX and BTC keep their capitals */
+.gc-event h3 { font-size: 26px; line-height: 1.1; letter-spacing: -.035em; text-transform: none; text-wrap: balance; }
+.gc-big h3 { font-size: clamp(26px, 2.5vw, 34px); }
+.gc-tag { margin-top: 6px; font-weight: 500; font-size: 18px; line-height: 1.4; }
+.gc-body { max-width: 34em; margin-top: 8px; color: var(--t2); font-size: 17px; }
+.gc-soon { display: grid; place-items: center; aspect-ratio: 1000 / 573; margin-bottom: 44px; border: 1px solid var(--stroke); border-radius: 14px; color: var(--t3); font: 700 24px/1.1 var(--f-display); letter-spacing: -.035em; text-transform: lowercase; }
+
+/* ---------- Partner ---------- */
+
+.gc-partner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 28px 72px; align-items: start; }
+.gc-partner > div p { margin: 14px 0 24px; color: var(--t2); }
+.gc-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.gc-reasons li { padding: 18px 0 22px; border-top: 1px solid var(--stroke); }
+.gc-reasons h3 { font-size: 20px; line-height: 1.2; }
+.gc-reasons p { margin-top: 4px; color: var(--t3); font-size: 17px; }
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 999px) {
+  .gc-events .gc-event { grid-column: span 3; }
+}
+/* two in a row leave the last of eleven alone: it takes the whole row, its frame beside its text */
+@media (min-width: 560px) and (max-width: 999px) {
+  .gc-events .gc-event:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  .gc-event:last-child .gc-soon { margin: 0; aspect-ratio: 1000 / 420; font-size: clamp(18px, 3vw, 24px); }
+}
+
+@media (max-width: 900px) {
+  .gc-partner { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .gc-events { gap: 24px; }
+}
+@media (max-width: 559px) {
+  .gc-events .gc-event { grid-column: 1 / -1; }
+  /* nothing to show yet: a line under the text instead of an empty frame */
+  .gc-event .gc-soon { order: 0; display: block; aspect-ratio: auto; margin: 10px 0 0; border: 0; font-size: 20px; }
+}
+
+@media (max-width: 559px) {
+  .gc-reasons { grid-template-columns: minmax(0, 1fr); }
+  .gc-reasons li { padding-bottom: 18px; }
+}

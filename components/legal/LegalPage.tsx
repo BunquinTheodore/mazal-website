@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import PoweredChip from '@/components/PoweredChip';
 import './legal.css';
 
 export type LegalSection = {
@@ -27,15 +26,16 @@ export default function LegalPage({ title, intro, updated, sections }: Props) {
       <main className="lg-page">
         <div className="wrap">
           <header className="lg-head">
-            <p className="eyebrow">Legal</p>
             <h1>{title}</h1>
-            <p className="lg-intro">{intro}</p>
-            <p className="lg-updated">Last updated {updated}</p>
+            <div>
+              <p className="lg-intro">{intro}</p>
+              <p className="lg-updated">Last updated {updated}</p>
+            </div>
           </header>
-          <div className="lg-body">
-            {sections.map((section) => (
-              <section className="lg-section" id={section.id} key={section.id}>
-                <h2>{section.heading}</h2>
+          {sections.map((section) => (
+            <section className="lg-section" id={section.id} key={section.id}>
+              <h2>{section.heading}</h2>
+              <div>
                 {section.paragraphs?.map((text, i) => <p key={`p${i}`}>{text}</p>)}
                 {section.items && (
                   <ul>
@@ -43,13 +43,12 @@ export default function LegalPage({ title, intro, updated, sections }: Props) {
                   </ul>
                 )}
                 {section.after?.map((text, i) => <p key={`a${i}`}>{text}</p>)}
-              </section>
-            ))}
-          </div>
+              </div>
+            </section>
+          ))}
         </div>
       </main>
       <Footer />
-      <PoweredChip />
     </>
   );
 }

@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Nav from '@/components/Nav';
-import Reveal from '@/components/Reveal';
+import Footer from '@/components/Footer';
+import type { Photo } from '@/components/PhotoShow';
 import WorkshopHero from '@/components/workshop/WorkshopHero';
-import PhotoGallery, { PhotoSlot } from '@/components/workshop/PhotoGallery';
+import Points from '@/components/workshop/Points';
+import HowItWorks from '@/components/workshop/HowItWorks';
 import SignupForm from '@/components/workshop/SignupForm';
 import WorkshopFAQ from '@/components/workshop/WorkshopFAQ';
 import StickyJoinBar from '@/components/workshop/StickyJoinBar';
@@ -10,108 +12,61 @@ import RiskDisclaimer from '@/components/workshop/RiskDisclaimer';
 
 export const metadata: Metadata = {
   title: 'Live Trading Workshop Every Saturday | MAZAL',
-  description: 'Want to join us every Saturday? Free live trading workshop by MAZAL, powered by GN Club.',
+  description: 'Want to join us every Saturday? Free live trading workshop by Mazal, powered by GN Club.',
 };
 
-// No dedicated "live" photos exist yet. If live-*.jpg slots aren't supplied
-// by the time this ships, these placeholders can fall back to reusing the
-// trading competition photos (trading-01.jpg..trading-06.jpg) from /workshop
-// instead of shipping empty boxes.
-const liveGallery: PhotoSlot[] = [
-  { filename: 'live-01.jpg', alt: 'MAZAL mentor leading a live Saturday trading session', description: 'Mentor leading the live session, screen-share or whiteboard visible' },
-  { filename: 'live-02.jpg', alt: 'Attendees following along during a live trading session', description: 'Attendees watching / following along, engaged expressions' },
-  { filename: 'live-03.jpg', alt: 'Live chart analysis being discussed during the session', description: 'Close-up of live chart analysis on screen' },
-  { filename: 'live-04.jpg', alt: 'Q&A moment during the live Saturday session', description: 'Q&A moment: attendee asking a question' },
-  { filename: 'live-05.jpg', alt: 'Group photo after a live Saturday trading session', description: 'End-of-session group photo' },
+// Photos of about 7:4, the shape of the stage. The 3:2 event photos have a logo strip over the picture.
+const PHOTOS: Photo[] = [
+  { src: '/assets/images/asset-087.jpg', alt: 'A man looks at prices on his laptop' },
+  { src: '/assets/images/asset-065.jpg', alt: 'Six people around a wooden table with a laptop' },
+  { src: '/assets/images/asset-086.jpg', alt: 'Two men at a table with a laptop, one speaking into a microphone, a third man standing behind them' },
+  { src: '/assets/images/asset-078.jpg', alt: 'Five people around a wooden table, most of them waving' },
 ];
 
 export default function LivePage() {
   return (
     <>
       <Nav />
-      <div className="wpage">
-        <main>
-          <WorkshopHero
-            eyebrow="Mazal Live Trading Workshop"
-            headline={<>Want to join us <span className="g">every Saturday?</span></>}
-            subline="A free live trading workshop by MAZAL, powered by GN Club. Real sessions, real charts, real questions answered."
-            ctaLabel="Join Now"
+      <main>
+        <WorkshopHero
+          headline="Live trading workshop, every Saturday."
+          fit={[9.29, 6.45]}
+          subline="Real sessions, real charts, real questions answered. Free, by Mazal, powered by GN Club."
+          photos={PHOTOS}
+        />
+
+        <section className="band" id="more">
+          <Points
+            title="When and where"
+            items={[
+              'Every Saturday',
+              'Sign up and we send you the day, time and link',
+              'No recordings, no scripts, just live trading with the community',
+            ]}
           />
+          <Points
+            title="What happens live"
+            items={[
+              'Watch a live market read-through',
+              'See setups called in real time',
+              'Ask questions as the session unfolds',
+            ]}
+          />
+        </section>
 
-          <div className="wrap">
-            <div className="wkeymsg">
-              There is no fee for the workshop. The $50 deposit is for desk access, and it
-              stays in your own BingX account.
-            </div>
+        <section className="band trio">
+          <HowItWorks />
+          <div id="signup">
+            <h2>Reserve your Saturday slot</h2>
+            <p className="wsub">Fill out the form. It takes less than two minutes.</p>
+            <SignupForm workshopType="live" />
           </div>
-
-          <section id="what-happens">
-            <Reveal as="div" className="wrap center rv">
-              <p className="eyebrow">What happens live</p>
-              <h2>A real trading session, <span className="g">every week</span></h2>
-              <p className="sub">
-                Watch a live market read-through, see setups called in real time, and ask questions as the
-                session unfolds. No recordings, no scripts, just live trading with the community.
-              </p>
-            </Reveal>
-          </section>
-
-          <section id="schedule">
-            <Reveal as="div" className="wrap rv">
-              <div className="wschedule">
-                <p className="todo-badge">TODO: time and venue/online link</p>
-                <div className="sched-row">
-                  <div><b>Day</b>Every Saturday</div>
-                  <div><b>Time</b>To be confirmed</div>
-                  <div><b>Venue / Link</b>To be confirmed</div>
-                </div>
-              </div>
-            </Reveal>
-          </section>
-
-          <section id="gallery">
-            <Reveal as="div" className="wrap center rv">
-              <p className="eyebrow">Live sessions</p>
-              <h2>See a live session</h2>
-            </Reveal>
-            <PhotoGallery
-              hero={{ filename: 'live-hero.jpg', alt: 'Wide hero shot of a MAZAL live Saturday trading session in progress', description: 'Wide hero shot of the live session in progress' }}
-              grid={liveGallery}
-              layout="grid"
-            />
-          </section>
-
-          <section id="signup">
-            <Reveal as="div" className="wrap center rv">
-              <p className="eyebrow">Sign up</p>
-              <h2>Reserve your Saturday slot</h2>
-              <p className="sub">Fill out the form below. It takes less than two minutes.</p>
-            </Reveal>
-            <Reveal as="div" className="wrap rv">
-              <div className="wformwrap">
-                <SignupForm workshopType="live" />
-                <div className="photo-placeholder ph-form" role="img" aria-label="Photo of a live Saturday trading session beside the sign-up form">
-                  <span className="ph-file">live-form.jpg</span>
-                  <span className="ph-desc">Photo beside the form: a live session mid-flow, screen and attendees visible</span>
-                </div>
-              </div>
-            </Reveal>
-          </section>
-
           <WorkshopFAQ />
-
-          <section id="cta-repeat">
-            <Reveal as="div" className="wrap center rv">
-              <h2>See you this Saturday?</h2>
-              <div className="wherocta">
-                <a className="btn" href="#signup">Join Now</a>
-              </div>
-            </Reveal>
-          </section>
-        </main>
-
+        </section>
+      </main>
+      <Footer>
         <RiskDisclaimer />
-      </div>
+      </Footer>
       <StickyJoinBar />
     </>
   );

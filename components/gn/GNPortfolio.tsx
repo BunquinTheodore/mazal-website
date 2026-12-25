@@ -1,177 +1,153 @@
-import Image from 'next/image';
-import Reveal from '@/components/Reveal';
+import type { Photo } from '@/components/PhotoShow';
+import EventPhotos from './EventPhotos';
 
-const PORTFOLIO_IMG_SIZES = '(max-width: 520px) 100vw, (max-width: 900px) 50vw, 40vw';
+type Event = {
+  name: string;
+  /** Only for what was a first in the country. */
+  tag?: string;
+  body: string;
+  photos: Photo[];
+  /** The two trading events stand in front, with larger photos. */
+  big?: boolean;
+};
+
+const photo = (n: string, alt: string): Photo => ({ src: `/assets/images/asset-${n}.jpg`, alt });
+
+const EVENTS: Event[] = [
+  {
+    name: 'bull vs bear',
+    tag: 'The Philippines’ first ever live trading event',
+    body: 'The country’s top trading communities went head to head, powered by the Paradex platform, with 1,000 USDC on the line for the champion.',
+    big: true,
+    photos: [
+      photo('069', 'Seven people around the 1000 USDC winner board of Bull vs Bear'),
+      photo('071', 'Traders at their laptops in front of a wall with a live chart'),
+      photo('011', 'An audience facing a row of traders at a long table'),
+      photo('070', 'Traders side by side at one long table, with price charts on the wall'),
+    ],
+  },
+  {
+    name: 'OKX major trading competition',
+    body: 'A high stakes battle showcasing the full power of OKX’s DEX capabilities, backed by a 2,000 USDC prize pool. Fifty traders entered the qualifiers. Only eight made it to the final arena.',
+    big: true,
+    photos: [
+      photo('072', 'Six people around the 1000 USDC winner board of Trading Battlegrounds'),
+      photo('009', 'A row of traders at a long table under OKX and GN Club banners'),
+      photo('062', 'A trader with glasses looking at his laptop'),
+      photo('074', 'A group laughing and pointing next to a screen with the OKX Wallet and GN Club logos'),
+    ],
+  },
+  {
+    name: 'GN Club × PizzaDAO: BTC pizza day',
+    body: 'In partnership with PizzaDAO, we celebrated Bitcoin Pizza Day by feeding the community: 500 pizza boxes delivered across 30 cities, in collaboration with our partners at Anytime Fitness.',
+    photos: [
+      photo('081', 'A group in a gym with open pizza boxes and a Global Pizza Party poster'),
+      photo('082', 'Six people in a gym, each holding a pizza box'),
+      photo('080', 'A fitness class lined up with pizza boxes'),
+    ],
+  },
+  {
+    name: 'GN Club pizza party',
+    body: 'We opened the doors and brought the entire Philippine Web3 scene together under one roof. Every community, one celebration, honoring BTC Pizza Day.',
+    photos: [
+      photo('066', 'Guests smiling into the camera in front of a crowd'),
+      photo('008', 'A group of friends laughing into the camera at a party'),
+      photo('085', 'A crowd with their hands in the air'),
+      photo('084', 'Two women taking a photo with a phone in the crowd'),
+    ],
+  },
+  {
+    name: 'education initiatives',
+    body: 'We partner with schools for weekly blockchain education, join community initiatives like donation drives, judge hackathons, and deliver workshops at major events across the Philippines.',
+    photos: [
+      photo('067', 'A speaker with a microphone in front of a full hall at the Technological University of the Philippines'),
+      photo('075', 'A speaker with a microphone and a cap in front of a seated audience'),
+      photo('076', 'A speaker with a microphone between two blocks of seats'),
+    ],
+  },
+  {
+    name: 'trading bootcamps',
+    body: 'Intensive and hands on. Our bootcamps take members from the fundamentals to real market confidence, with the structure, mentorship, and practice to step into the market prepared.',
+    photos: [
+      photo('079', 'Two people in a one on one talk'),
+      photo('077', 'A man in a bucket hat asking a question into a microphone'),
+      photo('065', 'Two people standing at a table, talking to others at a laptop'),
+      photo('078', 'Five people at a table, some of them waving'),
+    ],
+  },
+  {
+    name: 'trading workshops',
+    body: 'Monthly live trading workshops for communities that want to level up together. Real strategies, real market breakdowns, real questions answered.',
+    photos: [
+      photo('086', 'A man speaking into a microphone at a table with a laptop'),
+      photo('064', 'People in the audience watching, one of them clapping'),
+      photo('087', 'A man looking at prices on his laptop'),
+      photo('088', 'A laptop screen with a candlestick chart and an order form'),
+    ],
+  },
+  {
+    name: 'community podcast',
+    body: 'The country’s top blockchain KOLs at one table for honest, unfiltered conversations on finance, markets, and everything in between. Hosted from within our in house community.',
+    photos: [
+      photo('092', 'A man speaking into a microphone on a sofa, next to a woman'),
+      photo('091', 'Five men seated on a stage, one of them speaking into a microphone'),
+      photo('093', 'Three people seated on a stage, one of them speaking into a microphone'),
+      photo('090', 'Three people at a table in front of the screen of an information technology conference'),
+    ],
+  },
+  {
+    name: 'in house community monthly coffee sessions',
+    body: 'Every month, GN Club sits down with the community that started it all. Real talk, shared wins, and a moment to give back to the core members who make GN Club what it is.',
+    photos: [
+      photo('089', 'Two speakers in a cafe, with a slide that says: You don’t trade alone'),
+      photo('068', 'Caps and a bag on a cafe table, with people at the tables behind them'),
+    ],
+  },
+  {
+    name: 'monthly sporting events',
+    body: 'GN Club isn’t just about screens and charts. Every month we bring the community together through sport. Same crew, new game every time.',
+    photos: [
+      photo('097', 'A group of players holding pickleball paddles'),
+      photo('095', 'A large group of players on a pickleball court'),
+      photo('094', 'Players sitting together next to a pickleball court'),
+      photo('096', 'Two players holding up their pickleball paddles'),
+    ],
+  },
+  {
+    name: 'tech run 2026',
+    tag: 'The Philippines’ first tech run pub',
+    body: 'Tech Run 2026 brings together BPOs, telcos, blockchain companies, and fintech innovators to connect as real people over a shared finish line.',
+    photos: [],
+  },
+];
 
 export default function GNPortfolio() {
   return (
-    <>
-      <Reveal as="div" className="gintro rv" id="gn-portfolio">
-        <p className="eyebrow">OUR PORTFOLIO</p>
-        <h2>What we've built with the community</h2>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">01 / 11</p>
-          <h3>Bull vs Bear</h3>
-          <p className="gtag">The Philippines' first ever live trading event</p>
-          <p className="gbody">Two forces. One arena. The country's top trading communities went head to head in the first live trading showdown ever held in the Philippines, powered by the Paradex platform, with 1,000 USDC on the line for the champion. No simulations. No replays. Just real traders, real positions, and one title to claim.</p>
-        </div>
-        <div className="gmedia gm4">
-          <figure><Image src="/assets/images/asset-061.jpg" alt="Bull vs Bear live trading event" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-069.jpg" alt="Bull vs Bear live trading event" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-070.jpg" alt="Bull vs Bear live trading event" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-071.jpg" alt="Bull vs Bear live trading event" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">02 / 11</p>
-          <h3>OKX Major Trading Competition</h3>
-          <p className="gtag">50 traders. 8 finalists. One champion.</p>
-          <p className="gbody">A high stakes battle showcasing the full power of OKX's DEX capabilities, backed by a 2,000 USDC prize pool. Fifty traders entered the qualifiers. Only eight made it to the final arena, going the distance in one long run to be crowned the last one standing.</p>
-        </div>
-        <div className="gmedia gm4">
-          <figure><Image src="/assets/images/asset-062.jpg" alt="OKX trading competition" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-072.jpg" alt="OKX trading competition" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-073.jpg" alt="OKX trading competition" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-074.jpg" alt="OKX trading competition" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">03 / 11</p>
-          <h3>Education Initiatives</h3>
-          <p className="gtag">Empowering communities through blockchain education</p>
-          <p className="gbody">GN Club believes the future of Web3 is built collectively. That's why we actively contribute to the ecosystem: partnering with schools for weekly blockchain education, joining community initiatives like donation drives, judging hackathons, and delivering workshops at major events across the Philippines. We're not building in a bubble. We're building alongside the communities, students, and partners shaping what comes next.</p>
-        </div>
-        <div className="gmedia gm3">
-          <figure><Image src="/assets/images/asset-067.jpg" alt="Blockchain education initiative" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-075.jpg" alt="Blockchain education initiative" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-076.jpg" alt="Blockchain education initiative" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">04 / 11</p>
-          <h3>Trading Bootcamps</h3>
-          <p className="gtag">From beginner to battle ready</p>
-          <p className="gbody">Our trading bootcamps take members from the fundamentals to real market confidence. Intensive, hands on, and built for growth. GN Club's bootcamps give traders the structure, mentorship, and practice they need to sharpen their edge and step into the market prepared. Not just theory. Real skills, built to last.</p>
-        </div>
-        <div className="gmedia gm4">
-          <figure><Image src="/assets/images/asset-077.jpg" alt="GN Club trading bootcamp" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-065.jpg" alt="GN Club trading bootcamp" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-078.jpg" alt="GN Club trading bootcamp" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-079.jpg" alt="GN Club trading bootcamp" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">05 / 11</p>
-          <h3>GN Club × PizzaDAO: BTC Pizza Day</h3>
-          <p className="gtag">30 cities. 500 pizzas. One legendary day.</p>
-          <p className="gbody">In partnership with PizzaDAO, we celebrated Bitcoin Pizza Day the only way that made sense: by feeding the community. 500 pizza boxes delivered across 30 cities, in collaboration with our partners at Anytime Fitness. A tribute to the most famous slice in crypto history.</p>
-        </div>
-        <div className="gmedia gm4">
-          <figure><Image src="/assets/images/asset-063.jpg" alt="BTC Pizza Day with PizzaDAO" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-080.jpg" alt="BTC Pizza Day with PizzaDAO" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-081.jpg" alt="BTC Pizza Day with PizzaDAO" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-082.jpg" alt="BTC Pizza Day with PizzaDAO" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">06 / 11</p>
-          <h3>GN Club Pizza Party</h3>
-          <p className="gtag">One table for every Web3 community</p>
-          <p className="gbody">We opened the doors and brought the entire Philippine Web3 scene together under one roof. Every community, one celebration, honoring BTC Pizza Day the way it was meant to be: loud, connected, and full of good people (and great pizza).</p>
-        </div>
-        <div className="gmedia gm4">
-          <figure><Image src="/assets/images/asset-066.jpg" alt="GN Club Pizza Party" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-083.jpg" alt="GN Club Pizza Party" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-084.jpg" alt="GN Club Pizza Party" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-085.jpg" alt="GN Club Pizza Party" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">07 / 11</p>
-          <h3>Trading Workshops</h3>
-          <p className="gtag">Live. Monthly. Hands on.</p>
-          <p className="gbody">GN Club hosts monthly live trading workshops built for communities that want to level up together. Real strategies, real market breakdowns, real questions answered, created to sharpen traders across every corner of the Philippine trading scene.</p>
-        </div>
-        <div className="gmedia gm4">
-          <figure><Image src="/assets/images/asset-086.jpg" alt="Live trading workshop" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-064.jpg" alt="Live trading workshop" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-087.jpg" alt="Live trading workshop" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-088.jpg" alt="Live trading workshop" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">08 / 11</p>
-          <h3>In House Community Monthly Coffee Sessions</h3>
-          <p className="gtag">Giving back, one conversation at a time</p>
-          <p className="gbody">Every month, GN Club sits down with the community that started it all. Our coffee sessions are our way of staying close: real talk, shared wins, and a moment to give back to the core members who make GN Club what it is.</p>
-        </div>
-        <div className="gmedia gm2">
-          <figure><Image src="/assets/images/asset-068.jpg" alt="In house community monthly session" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-089.jpg" alt="In house community monthly session" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">09 / 11</p>
-          <h3>Community Podcast</h3>
-          <p className="gtag">Real voices. Real finance. Real talk.</p>
-          <p className="gbody">GN Club's community podcast brings the country's top blockchain KOLs to the table for honest, unfiltered conversations on finance, markets, and everything in between. Hosted from within our in house community, it's where big ideas meet real talk, making finance approachable, insightful, and genuinely worth tuning in for.</p>
-        </div>
-        <div className="gmedia gm4">
-          <figure><Image src="/assets/images/asset-090.jpg" alt="GN Club community podcast" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-091.jpg" alt="GN Club community podcast" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-092.jpg" alt="GN Club community podcast" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-093.jpg" alt="GN Club community podcast" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">10 / 11</p>
-          <h3>Monthly Sporting Events</h3>
-          <p className="gtag">Where community meets movement</p>
-          <p className="gbody">GN Club isn't just about screens and charts. Every month we bring the community together through sport, staying active, staying connected, and proving that building strong minds means building strong bodies too. Same crew, new game every time.</p>
-        </div>
-        <div className="gmedia gm4">
-          <figure><Image src="/assets/images/asset-094.jpg" alt="Monthly sporting event, group photo at a pickleball court" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-095.jpg" alt="Monthly sporting event, community gathered courtside" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-096.jpg" alt="Monthly sporting event, members posing with paddles" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-          <figure><Image src="/assets/images/asset-097.jpg" alt="Monthly sporting event, group photo with paddles" fill sizes={PORTFOLIO_IMG_SIZES} /></figure>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="gcard rv">
-        <div className="gtext">
-          <p className="gnum">11 / 11</p>
-          <h3>Tech Run 2026</h3>
-          <p className="gtag">The Philippines' first tech run pub</p>
-          <p className="gbody">A first of its kind. Tech Run 2026 brings together BPOs, telcos, blockchain companies, and fintech innovators, not to network in the usual transactional way, but to connect as real people. It's a new lifestyle movement: raw, refreshing, and built on genuine human connection over a shared finish line.</p>
-        </div>
-        <div className="gmedia gm1">
-          <div className="gcoming">
-            <div className="gbig">Coming Soon</div>
-            <p>Tech Run 2026 · Stay Tuned</p>
-          </div>
-        </div>
-      </Reveal>
-    </>
+    <section id="gn-portfolio">
+      <div className="wrap">
+        <h2>What we&rsquo;ve built with the community.</h2>
+        <ul className="gc-events">
+          {EVENTS.map(({ name, tag, body, photos, big }) => (
+            <li className={big ? 'gc-event gc-big' : 'gc-event'} key={name}>
+              <div className="gc-text">
+                <h3>{name}</h3>
+                {tag && <p className="gc-tag">{tag}</p>}
+                <p className="gc-body">{body}</p>
+              </div>
+              {photos.length > 0 ? (
+                <EventPhotos
+                  photos={photos}
+                  shape={big ? '3 / 2' : '1000 / 573'}
+                  label={`Photos of ${name}`}
+                  sizes={`(max-width: 640px) 100vw, (max-width: 999px) 50vw, ${big ? '(max-width: 1735px) 574px, 904px' : '(max-width: 1735px) 373px, 592px'}`}
+                />
+              ) : (
+                <p className="gc-soon">Coming soon. Stay tuned.</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

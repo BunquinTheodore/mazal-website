@@ -1,17 +1,25 @@
-/* Privacy and Terms: one column of plain text with a line between the parts. */
+/* Privacy and Terms: the name of each part on the left, its text on the right, a line between the parts. */
 
-.lg-page { padding: clamp(48px, 7vw, 96px) 0; }
+.lg-page { padding: clamp(32px, 3.8vw, 52px) 0; }
 .lg-head,
-.lg-body { max-width: 760px; margin: 0 auto; }
-.lg-intro { margin-top: 20px; color: var(--t2); font-size: 21px; line-height: 1.45; }
-.lg-updated { margin-top: 16px; color: var(--t3); }
+.lg-section { display: grid; grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr); gap: 12px clamp(32px, 5vw, 72px); align-items: start; }
+.lg-head { margin-bottom: clamp(28px, 3.4vw, 44px); }
+.lg-intro { color: var(--t2); font-size: 20px; line-height: 1.4; }
+.lg-updated { margin-top: 10px; color: var(--t3); font-size: 16px; }
 
-.lg-body { margin-top: clamp(40px, 5vw, 64px); }
-section.lg-section { padding: 32px 0; border-top: 1px solid var(--stroke); color: var(--t2); scroll-margin-top: 0; }
+section.lg-section { padding: 24px 0; border-top: 1px solid var(--stroke); color: var(--t2); font-size: 17px; scroll-margin-top: 0; }
 /* typed as written, so BingX and MAZAL keep their capitals */
-.lg-section h2 { text-transform: none; margin-bottom: 14px; color: var(--t1); font-size: clamp(26px, 3vw, 34px); line-height: 1.1; }
-.lg-section p + p { margin-top: 12px; }
-.lg-section ul { display: grid; gap: 10px; margin: 14px 0; padding-left: 22px; }
+.lg-section h2 { text-transform: none; color: var(--t1); font-size: 22px; line-height: 1.15; letter-spacing: -0.025em; }
+.lg-section p + p { margin-top: 10px; }
+.lg-section ul { display: grid; gap: 8px; margin: 12px 0; padding-left: 20px; }
+.lg-section ul:first-child { margin-top: 0; }
+.lg-section ul:last-child { margin-bottom: 0; }
 .lg-section li::marker { color: var(--dim); }
-.lg-section a { color: var(--t1); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--dim); overflow-wrap: anywhere; transition: text-decoration-color 0.15s; }
-.lg-section a:hover { text-decoration-color: currentColor; }
+/* no line longer than about 78 letters */
+.lg-section :is(p, li) { max-width: 38em; text-wrap: pretty; }
+.lg-section a { color: var(--t1); overflow-wrap: anywhere; }
+
+@media (max-width: 820px) {
+  .lg-head,
+  .lg-section { grid-template-columns: minmax(0, 1fr); }
+}

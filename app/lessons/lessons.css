@@ -1,37 +1,51 @@
-/* /lessons: the 14 lessons of the free kit, listed under the shared black page (app/discord/discord.css). */
+/* /lessons and /kit: what is in the free kit, listed under the shared black page (app/discord/discord.css). */
+.dj-long { min-height: 0; }
 .dj-long .dj-body { flex: none; }
-.dj-long .dj-glass { width: min(100%, 280px); }
+.dj-long .dj-glass { width: min(100%, 280px, 46vh); }
 
-.ls { width: 100%; max-width: 1244px; margin: 0 auto; padding: 0 32px 56px; }
-.ls section { padding: 40px 0 24px; }
-.ls h2 { font-size: clamp(30px, 3.4vw, 44px); }
-.ls ul { list-style: none; margin: 18px -14px 0; border-bottom: 1px solid var(--gstroke); }
+.ls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 5vw, 72px); width: 100%; max-width: calc(var(--max) + 48px); margin: 0 auto; padding: 8px 24px 40px; }
+.ls section { padding: 0; }
+.ls h2 { font-size: clamp(28px, 2.8vw, 38px); }
+.ls ul { list-style: none; margin-top: 16px; }
 
-/* a row lights up as far as the finger or pointer reaches, the same way as the session rows on the homepage */
 .ls li a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 24px;
-  padding: 18px 14px;
-  border-top: 1px solid var(--gstroke);
-  transition: background-color 0.15s;
+  padding: 14px 0;
+  border-top: 1px solid var(--stroke);
 }
-.ls li b { font: 700 22px/1.25 var(--f-display); letter-spacing: -0.025em; }
-.ls li span { color: var(--t3); transition: color 0.15s; }
-.ls li i { grid-area: 1 / 2 / 3 / 3; color: var(--t1); font: 700 17px/1 var(--f-display); letter-spacing: -0.015em; text-decoration: underline; text-underline-offset: 5px; }
+.ls li b { font: 700 20px/1.25 var(--f-display); letter-spacing: -0.025em; }
+.ls li span { color: var(--t3); font-size: 17px; line-height: 1.4; text-wrap: pretty; transition: color 0.15s; }
+.ls li i { grid-area: 1 / 2 / 3 / 3; color: var(--t1); font: 700 17px/1 var(--f-display); letter-spacing: -0.015em; text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 5px; transition: text-decoration-color 0.15s; }
 /* lessons this visitor has already opened */
 .ls li a:visited i { color: var(--dim); }
-.ls li a:active { background: rgba(255, 255, 255, 0.12); }
-.ls li a:focus-visible { outline-offset: -3px; border-radius: 12px; }
+.ls li a:active b { color: var(--t2); }
+.ls li a:focus-visible { outline-offset: 2px; border-radius: 6px; }
 @media (hover: hover) {
-  .ls li a:hover { background: rgba(255, 255, 255, 0.07); }
+  .ls li a:hover i { text-decoration-color: currentColor; }
   .ls li a:hover span { color: var(--t2); }
 }
 
-.ls-end { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding-top: 48px; }
+/* how to use the indicator (/kit) */
+.ls section p { margin-top: 14px; color: var(--t2); }
+
+/* the way on: what to do next on the left, the button on the right, the risk line under both */
+.ls-end { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 32px; padding-top: 28px; border-top: 1px solid var(--stroke); }
+.ls-end p { max-width: none; }
+.ls-end .dj-note { grid-column: 1 / -1; }
 
 @media (max-width: 820px) {
-  .dj-long .dj-glass { width: 130px; }
-  .ls { padding: 0 20px 48px; }
+  .ls { gap: 36px 32px; padding-inline: 20px; }
+}
+@media (max-width: 719px) {
+  /* the glass M beside the headline, the way the homepage has it on a short phone */
+  .dj-long .dj-body { grid-template-columns: minmax(0, 1fr) 104px; gap: 18px 12px; }
+  .dj-long .dj-copy { display: contents; }
+  .dj-long .dj-copy > * { grid-column: 1 / -1; }
+  .dj-long .dj-copy > h1 { grid-area: 1 / 1; }
+  .dj-long .dj-glass { grid-area: 1 / 2; width: 104px; }
+  .ls { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 4px 20px 32px; }
+  .ls-end { grid-template-columns: minmax(0, 1fr); }
 }

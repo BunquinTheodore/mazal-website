@@ -79,7 +79,7 @@ const SECTIONS: readonly LegalSection[] = [
     heading: 'Who can join',
     items: [
       'You must be 18 or older.',
-      'BingX is not available in some countries and regions. The exchange\'s own rules decide whether you can open an account, and you are responsible for following the laws and the exchange rules where you live.',
+      'BingX is not available in some countries and regions. The exchange’s own rules decide whether you can open an account, and you are responsible for following the laws and the exchange rules where you live.',
       'Do not join or take part if the law where you live does not allow it.',
     ],
   },
@@ -90,7 +90,7 @@ const SECTIONS: readonly LegalSection[] = [
     items: [
       'Be respectful. No harassment, hate or threats.',
       'Do not spam, advertise your own groups or services, or share referral links of your own.',
-      'Do not share scams, fake giveaways, or other people\'s private details.',
+      'Do not share scams, fake giveaways, or other people’s private details.',
       'Do not promise other members guaranteed returns or push them to trade.',
       'Follow the rules of Discord and the channels you are in.',
     ],

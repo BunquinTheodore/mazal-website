@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import PoweredChip from '@/components/PoweredChip';
 import UpskillHero from '@/components/upskill/UpskillHero';
 import ThreeWays from '@/components/upskill/ThreeWays';
-import RealityCheck from '@/components/upskill/RealityCheck';
 import HandsOn from '@/components/upskill/HandsOn';
-import ImagineStory from '@/components/upskill/ImagineStory';
 import ThreeOptions from '@/components/upskill/ThreeOptions';
 import './upskill.css';
 
@@ -32,16 +29,13 @@ export default function UpskillPage() {
   return (
     <>
       <Nav />
-      <main className="up-page">
+      <main className="up">
         <UpskillHero />
         <ThreeWays />
-        <RealityCheck />
         <HandsOn />
-        <ImagineStory />
         <ThreeOptions />
       </main>
       <Footer />
-      <PoweredChip />
     </>
   );
 }
