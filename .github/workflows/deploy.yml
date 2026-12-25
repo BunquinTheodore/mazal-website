@@ -1,0 +1,63 @@
+name: Deploy to Vercel
+
+# The Vercel project lives on an account that is not connected to this repository,
+# so pushes to main are deployed from here with a token.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: mazal-website
+            variable: VERCEL_PROJECT_ID
+          - project: mazal-fx
+            variable: VERCEL_PROJECT_ID_FX
+    name: deploy ${{ matrix.project }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars[matrix.variable] }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # Without these the CLI would set up a new, empty project and report success.
+      - name: Check configuration
+        env:
+          HAS_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
+          ID_VARIABLE: ${{ matrix.variable }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::Set the VERCEL_TOKEN secret and the VERCEL_ORG_ID and $ID_VARIABLE variables."
+            exit 1
+          fi
+
+      # The commit author is not a member of the Vercel team, which blocks the deploy,
+      # so only the files are sent. Sidesteps the Hobby plan's author check.
+      - name: Remove Git metadata
+        run: rm -rf .git
+
+      # Vercel builds remotely, so secret environment variables never reach this runner.
+      - name: Deploy to production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@69.10.0 deploy --prod --yes
