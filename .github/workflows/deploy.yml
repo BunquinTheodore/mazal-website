@@ -44,9 +44,10 @@ jobs:
       - name: Check configuration
         env:
           HAS_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
+          ID_VARIABLE: ${{ matrix.variable }}
         run: |
           if [ "$HAS_TOKEN" != "true" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-            echo "::error::Set the VERCEL_TOKEN secret and the VERCEL_ORG_ID and VERCEL_PROJECT_ID variables."
+            echo "::error::Set the VERCEL_TOKEN secret and the VERCEL_ORG_ID and $ID_VARIABLE variables."
             exit 1
           fi
 
