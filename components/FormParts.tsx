@@ -42,8 +42,8 @@ export function FieldError({ name, text }: { name: string; text?: string }) {
   return text ? <p className="err" id={`${name}-error`}>{text}</p> : null;
 }
 
-/** Takes the place of a form once it is sent, and moves the reader to its headline. */
-export function Sent({ title, children }: { title: string; children: ReactNode }) {
+/** Takes the place of a form once it is sent, and moves the reader to its headline. "h1" is for a page that has no other left. */
+export function Sent({ title, as: Head = 'h3', children }: { title: string; as?: 'h1' | 'h3'; children: ReactNode }) {
   const head = useRef<HTMLHeadingElement | null>(null);
   useEffect(() => head.current?.focus(), []);
   return (
@@ -51,7 +51,7 @@ export function Sent({ title, children }: { title: string; children: ReactNode }
       <svg className="tick" viewBox="0 0 48 48" aria-hidden="true">
         <path pathLength={1} d="M7 25.5 18.5 37 41 12" />
       </svg>
-      <h3 ref={head} tabIndex={-1}>{title}</h3>
+      <Head ref={head} tabIndex={-1}>{title}</Head>
       {children}
     </div>
   );
