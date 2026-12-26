@@ -1,4 +1,3 @@
-// Every "join" CTA on /upskill points at the site's existing join wizard so
-// sign-ups land in the same flow as the rest of the site.
-export const JOIN_HREF = '/join';
+/** The one main action of the whole site: the free kit, by email. The homepage is a static page, so this is a full page load. */
+export const KIT_HREF = '/#claim';
 export const DISCORD_URL = 'https://discord.com/invite/joinmazal';

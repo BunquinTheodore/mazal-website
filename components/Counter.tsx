@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 
 const DURATION = 1100;
-/** The loading screen starts to clear .62 s in (.ld in app/globals.css). */
-const COVERED_UNTIL = 600;
 
 /**
  * A number that counts up once as it comes into view. The page's HTML holds the real number, so it is right without
@@ -18,10 +16,7 @@ export default function Counter({ to, prefix = '', suffix = '' }: { to: number; 
     const el = ref.current;
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const loader = document.querySelector('.ld');
-    const time = loader?.getAnimations().find((a) => (a as CSSAnimation).animationName === 'ld')?.currentTime;
-    const covered = typeof time === 'number' && time < COVERED_UNTIL;
-    if (!covered && el.getBoundingClientRect().top < innerHeight) return;
+    if (el.getBoundingClientRect().top < innerHeight) return;
 
     let frame = 0;
     setValue(0);
@@ -29,7 +24,7 @@ export default function Counter({ to, prefix = '', suffix = '' }: { to: number; 
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        const start = performance.now() + (covered ? COVERED_UNTIL + 100 - time : 0);
+        const start = performance.now();
         const tick = (now: number) => {
           const p = Math.min(1, Math.max(0, (now - start) / DURATION));
           setValue(Math.round(to * (1 - (1 - p) ** 3)));

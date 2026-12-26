@@ -6,7 +6,6 @@ import Benefits from '@/components/Benefits';
 import FAQ from '@/components/FAQ';
 import CTA from '@/components/CTA';
 import Footer from '@/components/Footer';
-import PoweredChip from '@/components/PoweredChip';
 import UpskillBanner from '@/components/UpskillBanner';
 import SystemMessage from '@/components/funnel/SystemMessage';
 import Shift from '@/components/home/Shift';
@@ -37,7 +36,6 @@ export default function Home() {
         <CTA />
       </main>
       <Footer />
-      <PoweredChip />
     </>
   );
 }

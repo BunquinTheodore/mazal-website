@@ -43,7 +43,7 @@ export default async function DiscordPage({ searchParams }: { searchParams: Prom
       </p>
       {button && <a className="btn" href={button.href}>{button.label}</a>}
       {button === login && !copy && (
-        <p className="dj-note">you press authorize on discord&apos;s own page. we don&apos;t see your password, email or messages.</p>
+        <p className="dj-note">you press authorize on discord’s own page. we don’t see your password, email or messages.</p>
       )}
       {button === login && <a className="dj-alt" href={INVITE_URL}>or use the normal invite</a>}
     </GlassPage>

@@ -1,60 +1,30 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import Counter from '@/components/Counter';
-import { JOIN_HREF } from './links';
+import FirstScreen, { ScrollDown } from '@/components/FirstScreen';
+import PhotoShow, { type Photo } from '@/components/PhotoShow';
+import { KIT_HREF } from './links';
 
-// Counter only animates whole numbers, so 1.5K is rendered as static text.
-type Stat = { label: string } & ({ text: string } | { to: number; suffix?: string });
-const STATS: Stat[] = [
-  { text: '1.5K', label: 'members' },
-  { to: 500, suffix: '+', label: 'crypto signals' },
-  { to: 100, label: 'TP hits' },
+const PHOTOS: Photo[] = [
+  { src: '/assets/images/asset-088.jpg', alt: 'A laptop with a price chart and an order book on its screen' },
+  { src: '/assets/images/asset-065.jpg', alt: 'Six people around a wooden table with a laptop' },
+  { src: '/assets/images/asset-078.jpg', alt: 'Five people around a wooden table, most of them waving' },
 ];
 
 export default function UpskillHero() {
   return (
-    <section className="up-hero">
-      <div className="wrap up-hero-grid">
-        <div>
-          <p className="eyebrow">MAZAL Community</p>
-          <h1>
-            Join the top community of crypto traders
-          </h1>
-          <p className="sub">
-            Hands-on training in trading, airdrops, and Web3 jobs, inside one community. Trading carries risk.
-          </p>
-          <div className="herobtns">
-            <Link className="btn" href={JOIN_HREF}>
-              Upskill in Crypto Trading
-            </Link>
-          </div>
-        </div>
-
-        <figure>
-          <div className="up-photo up-hero-photo">
-            <Image
-              src="/assets/images/asset-071.jpg"
-              alt="MAZAL members trading on laptops with a live chart on the big screen"
-              fill
-              priority
-              sizes="(max-width: 900px) 100vw, 50vw"
-            />
-          </div>
-          <figcaption className="up-caption">Live trading at a MAZAL session</figcaption>
-        </figure>
+    <FirstScreen
+      fit={[9.75, 6.23]}
+      picture={<PhotoShow photos={PHOTOS} label="Photos from past events" note="From past events" sizes="(max-aspect-ratio: 1/1) 100vw, (max-width: 1735px) 620px, 900px" preload />}
+      facts={(
+        <>
+          <b>1,500+</b>&nbsp;members. <b>500+</b>&nbsp;crypto&nbsp;signals. <b>100</b>&nbsp;TP&nbsp;(take&nbsp;profit)&nbsp;hits. Past results do not predict yours.
+        </>
+      )}
+    >
+      <h1>Join the top community of crypto traders.</h1>
+      <p className="wsub">Hands-on training in trading, airdrops, and Web3 jobs, inside one community. Trading carries risk.</p>
+      <div className="herobtns">
+        <a className="btn" href={KIT_HREF}>Get the free kit</a>
+        <ScrollDown href="#ways" />
       </div>
-
-      <div className="wrap up-proof">
-        <p className="up-proof-lead">The same community that gave multiple success stories</p>
-        <div className="up-stats">
-          {STATS.map((s) => (
-            <div className="stat" key={s.label}>
-              <b>{'text' in s ? s.text : <Counter to={s.to} suffix={s.suffix} />}</b>
-              <span>{s.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    </FirstScreen>
   );
 }

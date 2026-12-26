@@ -25,7 +25,7 @@ const GOALS = [
 ];
 
 const EXCLUSIVE_PERKS = [
-  'Premium winning trade signals',
+  'Premium trade signals',
   'Access to elite traders',
   'Job opportunities & remote work referrals',
   'Premium training and 1-on-1 tips',
@@ -213,7 +213,7 @@ export default function JoinWizard() {
   }
 
   return (
-    <div className={`jpanel${step === 'choice' ? ' jpanel-wide' : ''}`}>
+    <div className="jpanel">
       {step !== 'exclusive-success' && (
         <div className="jprogress" aria-hidden="true">
           <span className={stepIndex >= 0 ? 'jdone' : ''} />
@@ -225,9 +225,8 @@ export default function JoinWizard() {
       {step === 'details' && (
         <StepShell from={from}>
           <div className="jhead">
-            <p className="eyebrow">Join Mazal</p>
-            <h1 tabIndex={-1}>Let&rsquo;s get to know you</h1>
-            <p>Two quick questions, then choose the path that fits you.</p>
+            <h1 tabIndex={-1}>Join Mazal</h1>
+            <p>Let&rsquo;s get to know you. Two quick questions, then choose the path that fits you.</p>
           </div>
 
           <form className="form" ref={form} onSubmit={handleDetails} noValidate>
@@ -274,76 +273,78 @@ export default function JoinWizard() {
 
       {step === 'choice' && (
         <StepShell from={from}>
-          <button type="button" className="jback" onClick={() => go('details', 'back')}>
-            ← Back
-          </button>
           <div className="jhead">
+            <button type="button" className="jback" onClick={() => go('details', 'back')}>
+              ← Back
+            </button>
             <h1 tabIndex={-1}>Choose your path</h1>
             <p>Join free, or unlock Mazal Exclusive.</p>
           </div>
 
-          <div className="jcards">
-            <div className="jcard">
-              <h2>Stay Free</h2>
-              <ul className="ticks">
-                {FREE_PERKS.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-              <a className="btn ghost" href={DISCORD_URL} target="_blank" rel="noopener">
-                Join for Free
-              </a>
-            </div>
+          <div className="jcard">
+            <h2>Stay Free</h2>
+            <ul className="ticks">
+              {FREE_PERKS.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+            <a className="btn ghost" href={DISCORD_URL} target="_blank" rel="noopener">
+              Join for Free
+            </a>
+          </div>
 
-            <div className="jcard jpremium paper">
-              <p className="jbadge">Mazal Exclusive</p>
-              <h2>Go Exclusive</h2>
-              <p>Unlock by depositing at least $50 USD on BingX using our referral code.</p>
-              <div className="jcode">
-                <span ref={code}>{REFERRAL_CODE}</span>
-                <button type="button" onClick={handleCopy} aria-live="polite">{copied ? 'Copied!' : 'Copy code'}</button>
-              </div>
-              <ul className="ticks">
-                {EXCLUSIVE_PERKS.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-              <div className="jreassure">
-                <p>
-                  <strong>Your funds stay yours.</strong> The $50 deposit stays in your own BingX account. It&rsquo;s never sent to Mazal or GN Club.
-                </p>
-                <p>
-                  The referral code simply lets us track your trading volume on the exchange, which is what determines your rewards and perks tier as an Exclusive member.
-                </p>
-                <p>
-                  That same volume-based referral relationship is what funds free perks for Exclusive members: things like community food, coffee, and events.
-                </p>
-              </div>
-              <button type="button" className="btn" onClick={() => go('exclusive', 'next')}>
-                Continue
-              </button>
+          <div className="jcard jpremium paper">
+            <h2>Go Exclusive</h2>
+            <p>Unlock by depositing at least $50 USD on BingX using our referral code.</p>
+            <div className="jcode">
+              <span ref={code}>{REFERRAL_CODE}</span>
+              <button type="button" onClick={handleCopy} aria-live="polite">{copied ? 'Copied!' : 'Copy code'}</button>
             </div>
+            <ul className="ticks">
+              {EXCLUSIVE_PERKS.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+            <div className="jreassure">
+              <p>
+                <strong>Your funds stay yours.</strong> The $50 deposit stays in your own BingX account. It&rsquo;s never sent to Mazal or GN Club.
+              </p>
+              <p>
+                The referral code simply lets us track your trading volume on the exchange, which is what determines your rewards and perks tier as an Exclusive member.
+              </p>
+              <p>
+                That same volume-based referral relationship is what funds free perks for Exclusive members: things like community food, coffee, and events.
+              </p>
+            </div>
+            <button type="button" className="btn" onClick={() => go('exclusive', 'next')}>
+              Continue
+            </button>
           </div>
         </StepShell>
       )}
 
       {step === 'exclusive' && (
         <StepShell from={from}>
-          <button type="button" className="jback" onClick={() => go('choice', 'back')}>
-            ← Back
-          </button>
           <div className="jhead">
+            <button type="button" className="jback" onClick={() => go('choice', 'back')}>
+              ← Back
+            </button>
             <h1 tabIndex={-1}>Verify your deposit</h1>
             <p>Upload your proof and confirm your account to finish unlocking Mazal Exclusive.</p>
           </div>
 
+          <div className="jreassure">
+            <p><strong>Your funds stay yours.</strong> The $50 deposit stays in your own BingX account. It&rsquo;s never sent to Mazal or GN Club.</p>
+            <ul>
+              <li>The referral code simply lets us track your trading volume on the exchange, which is what determines your rewards and perks tier as an Exclusive member.</li>
+              <li>That same volume-based referral relationship is what funds free perks for Exclusive members: things like community food, coffee, and events.</li>
+            </ul>
+          </div>
+
           <form className="paper form" ref={form} onSubmit={handleExclusiveSubmit} onInput={(e) => clear((e.target as HTMLInputElement).name)} noValidate>
-            <div className="jcallout">
-              <span className="jcallout-icon" aria-hidden="true">i</span>
-              <p>
-                Confirm your <strong>$50 USD</strong> deposit on BingX under referral code <strong>{REFERRAL_CODE}</strong>.
-              </p>
-            </div>
+            <p className="jcallout">
+              Confirm your <strong>$50 USD</strong> deposit on BingX under referral code <strong>{REFERRAL_CODE}</strong>.
+            </p>
 
             <div className="honeypot" aria-hidden="true">
               <label htmlFor="mz-trap">Leave this empty</label>
@@ -383,21 +384,13 @@ export default function JoinWizard() {
             {status === 'error' && serverError && <p className="err" role="alert">{serverError}</p>}
 
             <p className="jsubmitnote">Your submission will be reviewed by our team. Expect a response within 1&ndash;3 business days.</p>
-
-            <div className="jreassure">
-              <p><strong>Your funds stay yours.</strong> The $50 deposit stays in your own BingX account. It&rsquo;s never sent to Mazal or GN Club.</p>
-              <ul>
-                <li>The referral code simply lets us track your trading volume on the exchange, which is what determines your rewards and perks tier as an Exclusive member.</li>
-                <li>That same volume-based referral relationship is what funds free perks for Exclusive members: things like community food, coffee, and events.</li>
-              </ul>
-            </div>
           </form>
         </StepShell>
       )}
 
       {step === 'exclusive-success' && (
-        <div className="paper">
-          <Sent title="You&rsquo;re in review">
+        <div className="paper jsent">
+          <Sent as="h1" title="You&rsquo;re in review">
             <p>
               Thanks, {fullName || 'trader'}. Our team will verify your deposit and reach out with your Mazal
               Exclusive access soon. In the meantime, join the community so you don&rsquo;t miss anything.

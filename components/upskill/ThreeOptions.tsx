@@ -1,73 +1,36 @@
-import Link from 'next/link';
-import Reveal from '@/components/Reveal';
-import { JOIN_HREF, DISCORD_URL } from './links';
-
-const OPTIONS = [
-  {
-    num: '1',
-    title: 'Learn alone',
-    body: 'Learn everything alone, for free. Walang guidance, walang step 1. You are on your own.',
-  },
-  {
-    num: '2',
-    title: 'Pay another coach',
-    body: 'Learn from a different coach who asks you to buy their book for Php 5K.',
-  },
-  {
-    num: '3',
-    title: 'One program, with Mazal',
-    body: 'Learn everything in one program, guided for months, inside the community.',
-    best: true,
-  },
-];
+import { KIT_HREF, DISCORD_URL } from './links';
 
 export default function ThreeOptions() {
   return (
-    <section className="up-section">
-      <div className="wrap">
-        <Reveal as="div" className="rv center">
-          <p className="up-quote">
-            Pero I know you&rsquo;re probably mumbling, &ldquo;May kapalit yan, eh. May YouTube naman.&rdquo;
-          </p>
-          <h2>
-            Don&rsquo;t worry. <span className="g">Libre ang pag-aaral.</span>
-          </h2>
-          <p className="sub">
-            And honestly, you have 3 ways to learn and implement all of these. I&rsquo;d gladly share them
-            with you.
-          </p>
-        </Reveal>
-
-        <div className="up-options">
-          {OPTIONS.map((o) => (
-            <Reveal
-              as="div"
-              className={`rv up-option ${o.best ? 'paper' : 'card'}`}
-              key={o.num}
-            >
-              <p className="up-option-num">
-                {o.num}
-                {o.best && <span>The Mazal way</span>}
-              </p>
-              <h3>{o.title}</h3>
-              <p>{o.body}</p>
-            </Reveal>
-          ))}
+    <section>
+      <div className="wrap up-options">
+        <div>
+          <h2>Libre ang pag-aaral.</h2>
+          <p className="up-lead">You have 3 ways to learn all of this.</p>
+          <ul className="up-others">
+            <li>
+              <h3>Learn alone</h3>
+              <p>Learn everything alone, for free. Walang guidance, walang step 1. You are on your own.</p>
+            </li>
+            <li>
+              <h3>Pay another coach</h3>
+              <p>Learn from a different coach who asks you to buy their book for Php 5K.</p>
+            </li>
+          </ul>
         </div>
-
-        <Reveal as="div" className="rv cta">
-          <h2>
-            Take action, <span className="g">or miss out.</span>
-          </h2>
+        <div className="card up-ours">
+          <h3>One program, with Mazal</h3>
+          <p>Learn everything in one program, guided for months, inside the community.</p>
           <div className="herobtns">
-            <Link className="btn" href={JOIN_HREF}>
-              Join MAZAL for free
-            </Link>
-            <a className="btn dark" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+            <a className="btn" href={KIT_HREF}>Get the free kit</a>
+            <a className="btn ghost" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
               Open the Discord
             </a>
           </div>
-        </Reveal>
+          <p className="up-note">
+            Learning, workshops and community are free. Analyst setups and mentorship need a funded account.
+          </p>
+        </div>
       </div>
     </section>
   );

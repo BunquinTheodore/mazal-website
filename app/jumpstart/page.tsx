@@ -1,253 +1,154 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Footer from '@/components/Footer';
+import type { Photo } from '@/components/PhotoShow';
+import WorkshopHero from '@/components/workshop/WorkshopHero';
+import Points from '@/components/workshop/Points';
+import HowItWorks from '@/components/workshop/HowItWorks';
 import SignupForm from '@/components/workshop/SignupForm';
-import Reveal from '@/components/Reveal';
+import WorkshopFAQ from '@/components/workshop/WorkshopFAQ';
+import StickyJoinBar from '@/components/workshop/StickyJoinBar';
 import './jumpstart.css';
 
 export const metadata: Metadata = {
   title: 'Free Beginner Trading Jumpstart | MAZAL',
   description:
-    'Go from zero to your first trade, in one sitting. Join the free MAZAL Beginner Trading Jumpstart, powered by GN Club.',
+    'Go from zero to your first trade, in one sitting. Join the free Mazal Beginner Trading Jumpstart, powered by GN Club.',
 };
 
 const DISCORD_URL = 'https://discord.com/invite/joinmazal';
-const X_URL = 'https://x.com/joinmazal';
+
+// Photos of about 7:4, the shape of the stage. The 3:2 event photos have a logo strip over the picture.
+const PHOTOS: Photo[] = [
+  { src: '/assets/images/asset-086.jpg', alt: 'Two men at a table with a laptop, one speaking into a microphone, a third man standing behind them' },
+  { src: '/assets/images/asset-077.jpg', alt: 'A man in the audience speaks into a microphone while the others listen' },
+  { src: '/assets/images/asset-019.jpg', alt: 'Two men sit and talk over cold drinks' },
+  { src: '/assets/images/asset-065.jpg', alt: 'Six people around a wooden table with a laptop' },
+];
+
+const FREE = ['Daily market analysis', '8-part workshop', 'Discord community', 'Events & meetups', 'Partner perks'];
+
+const DESK = [
+  'Elite trader access',
+  'Trade setups & alerts*',
+  'Jobs & referrals',
+  'Live trading sessions',
+  'Mentorship & 1-on-1 tips',
+  'Priority support',
+  'Early access',
+  'Elite badge',
+  'Merch giveaway',
+];
+
+const QUESTIONS = [
+  {
+    question: 'Is it really free?',
+    answer:
+      'There is no fee for the community or the workshop. The $50 deposit is only for desk access. You do not need it to claim a workshop seat.',
+  },
+  {
+    question: 'Why the $50 deposit?',
+    answer: 'It’s a deposit into your own BingX account, not a fee, and it gives you desk access.',
+  },
+  {
+    question: 'Are trade setups guaranteed to win?',
+    answer: 'No. Trading involves real risk, and past results don’t guarantee future outcomes.',
+  },
+];
 
 export default function JumpstartPage() {
   return (
-    <div className="jp-page">
-      <header className="bar jp-bar">
+    <>
+      <header className="bar">
         <a href="/" className="brand">
           <Image src="/brand/mark.svg" alt="" width={130} height={120} unoptimized />
-          MAZAL
+          Mazal
         </a>
-        <span className="jp-tag">A GN Club Community</span>
-        <a
-          href={DISCORD_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="jp-discord"
-          aria-label="Join MAZAL on Discord"
-        >
+        <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="jp-discord" aria-label="Join Mazal on Discord">
           <svg width="22" height="18" viewBox="0 0 24 20" fill="none" aria-hidden="true">
             <path
               d="M19.5 2.5C18 1.8 16.4 1.3 14.7 1c-.2.4-.5 1-.6 1.4-1.8-.3-3.5-.3-5.3 0-.2-.4-.4-1-.6-1.4-1.7.3-3.3.8-4.8 1.5C.6 7 -.3 11.4.1 15.8c1.9 1.4 3.7 2.2 5.5 2.8.4-.6.8-1.3 1.1-2-.6-.2-1.2-.5-1.7-.9.1-.1.3-.2.4-.3 3.4 1.6 7.1 1.6 10.4 0 .1.1.3.2.4.3-.5.4-1.1.7-1.7.9.3.7.7 1.4 1.1 2 1.8-.6 3.6-1.4 5.5-2.8.5-5.1-.8-9.5-3.6-13.3ZM8 12.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.9 2.1-1.9 2.1Zm8 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.9 2.1-1.9 2.1Z"
               fill="currentColor"
             />
           </svg>
+          Discord
         </a>
       </header>
 
       <main>
-        {/* HERO: photo behind, copy on top */}
-        <div className="jp-hero">
-          <Image
-            src="/assets/images/asset-007.jpg"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="jp-hero-photo"
+        <WorkshopHero
+          headline="Go from zero to your first trade, in one sitting."
+          fit={[9.99, 6.4]}
+          subline="The Beginner Trading Jumpstart is a free, live workshop by Mazal, powered by GN Club. No jargon, no scammy FB groups."
+          note="No experience needed. Small batches. 24 partners."
+          ctaLabel="Claim your free seat"
+          photos={PHOTOS}
+        />
+
+        <section className="band trio" id="more">
+          <Points
+            title="Is this for you?"
+            items={[
+              'Never traded before, not even once',
+              'Curious about crypto, don’t know where to start',
+              'Want to learn the right way, not from a random FB group',
+            ]}
           />
-          <div className="jp-hero-body">
-            <p className="eyebrow">The Beginner Trading Jumpstart</p>
-            <h1>
-              Go from zero to your
-              <br />
-              <span className="g">first trade, in one sitting.</span>
-            </h1>
-            <p className="jp-subline">
-              A free, live beginner workshop by <strong>MAZAL</strong>, powered by GN Club. No jargon, no
-              scammy FB groups.
-            </p>
-            <a href="#signup" className="btn">
-              CLAIM YOUR FREE SEAT →
-            </a>
-            <ul className="jp-trust-row">
-              <li>0% held by MAZAL</li>
-              <li>No experience needed</li>
-              <li>Small batches</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* COMPACT PROOF ROW */}
-        <div className="jp-section">
-          <div className="stat">
-            <b>24</b>
-            <span>partners</span>
-          </div>
-        </div>
-
-        {/* WHO IT'S FOR */}
-        <Reveal as="div" className="jp-section rv">
-          <h2>Is this for you?</h2>
-          <ul className="ticks jp-rows">
-            <li>Never traded before, not even once</li>
-            <li>Curious about crypto, don&rsquo;t know where to start</li>
-            <li>Want to learn the right way, not from a random FB group</li>
-          </ul>
-        </Reveal>
-
-        {/* VALUE STACK: free vs exclusive */}
-        <Reveal as="div" className="jp-section rv">
-          <h2>What&rsquo;s inside MAZAL</h2>
-          <div className="jp-value-group">
-            <div className="jp-value-head">
-              <h3>Free</h3>
-              <span>joining needs no deposit</span>
+          <div>
+            <h2>What’s inside Mazal</h2>
+            <div className="jp-inside">
+              <div>
+                <h3>Free</h3>
+                <p>joining needs no deposit</p>
+                <ul>
+                  {FREE.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
+              <div>
+                <h3>Desk access</h3>
+                <p>needs your $50 deposit</p>
+                <ul>
+                  {DESK.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
             </div>
-            <ul className="chips">
-              <li>Daily market analysis</li>
-              <li>8-part workshop</li>
-              <li>Discord community</li>
-              <li>Events &amp; meetups</li>
-              <li>Partner perks</li>
-            </ul>
+            <p className="wnote">*No setup or alert guarantees profit.</p>
           </div>
-          <div className="jp-value-group">
-            <div className="jp-value-head">
-              <h3>Desk access</h3>
-              <span>needs your $50 deposit</span>
-            </div>
-            <ul className="chips jp-desk">
-              <li>Elite trader access</li>
-              <li>Trade setups &amp; alerts*</li>
-              <li>Jobs &amp; referrals</li>
-              <li>Live trading sessions</li>
-              <li>Mentorship &amp; 1-on-1 tips</li>
-              <li>Priority support</li>
-              <li>Early access</li>
-              <li>Elite badge</li>
-              <li>Merch giveaway</li>
-            </ul>
-            <p className="hint">*No setup or alert guarantees profit.</p>
+          <div>
+            <h2>We never touch your $50.</h2>
+            <p className="wsub">It stays in your own BingX account the whole time, 0% held by Mazal. There is no fee for the workshop itself. The deposit is for desk access.</p>
           </div>
-        </Reveal>
-
-        {/* HOW IT WORKS */}
-        <Reveal as="div" className="jp-section rv">
-          <h2>How it works</h2>
-          <ol className="jp-rows jp-steps">
-            <li>
-              <b>01</b>
-              <span>Fill up the form below. The workshop is free</span>
-            </li>
-            <li>
-              <b>02</b>
-              <span>Get your workshop slot confirmed</span>
-            </li>
-            <li>
-              <b>03</b>
-              <span>
-                For desk access, deposit $50 USD with code <strong>JOINMAZAL</strong> and add your proof
-              </span>
-            </li>
-          </ol>
-        </Reveal>
-
-        {/* GUARANTEE + KEY MESSAGE */}
-        <Reveal as="div" className="jp-section rv">
-          <div className="jp-guarantee">
-            <p className="jp-statement">We never touch your $50.</p>
-            <p>
-              It stays in your own BingX account the whole time. There is no fee for the workshop itself; the
-              deposit is for desk access.
-            </p>
-          </div>
-        </Reveal>
-
-        {/* PHOTO STRIP */}
-        <Reveal as="div" className="jp-section rv">
-          <div className="jp-photo-strip">
-            <Image src="/assets/images/asset-086.jpg" alt="" fill sizes="(max-width: 820px) 100vw, 768px" />
-            <span>Real people, real reps</span>
-          </div>
-        </Reveal>
-
-        {/* SIGN-UP */}
-        <section id="signup" className="jp-section">
-          <p className="eyebrow">MAZAL x GN Club</p>
-          <h2>Claim your seat</h2>
-          <p className="jp-urgency">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Small batches. Once a session fills, applications close.
-          </p>
-          <SignupForm workshopType="jumpstart" />
         </section>
 
-        {/* FAQ */}
-        <Reveal as="div" className="jp-section rv">
-          <h2>FAQ</h2>
-          <div className="jp-rows">
-            <div>
-              <h3>Is it really free?</h3>
-              <p>
-                There is no fee for the community or the workshop. The $50 deposit is only for desk access. You do not need it to claim a workshop seat.
-              </p>
-            </div>
-            <div>
-              <h3>Why the $50 deposit?</h3>
-              <p>
-                It&rsquo;s a deposit into your own BingX account, not a fee, and it gives you desk
-                access.
-              </p>
-            </div>
-            <div>
-              <h3>Are trade setups guaranteed to win?</h3>
-              <p>
-                No. Trading involves real risk, and past results don&rsquo;t guarantee future outcomes.
-              </p>
-            </div>
+        <section className="band trio">
+          <HowItWorks
+            steps={[
+              { title: 'Fill up the form', body: 'The workshop is free.' },
+              { title: 'Get your slot', body: 'We confirm your workshop slot.' },
+            ]}
+            deposit={{ title: 'Want desk access?', body: 'Deposit $50 USD with code JOINMAZAL and add your proof.' }}
+          />
+          <div id="signup">
+            <h2>Claim your seat</h2>
+            <p className="wsub">Small batches. Once a session fills, applications close.</p>
+            <SignupForm workshopType="jumpstart" />
           </div>
-        </Reveal>
-
-        {/* REPEAT CTA */}
-        <Reveal as="div" className="jp-section rv center">
-          <a href="#signup" className="btn">
-            CLAIM YOUR FREE SEAT →
-          </a>
-        </Reveal>
+          <WorkshopFAQ items={QUESTIONS} />
+        </section>
       </main>
 
-      {/* DISCLAIMER + FOOTER */}
-      <footer className="jp-footer">
-        <p>
+      <Footer>
+        <p className="frisk">
           Trading cryptocurrencies and other financial instruments involves substantial risk and may
           result in the loss of your entire capital. The $50 USD deposit referenced on this page stays in
-          your own BingX account at all times. MAZAL never collects, holds, or has access to your funds.
+          your own BingX account at all times. Mazal never collects, holds, or has access to your funds.
           Content shared in this workshop is for educational purposes only and does not constitute
           financial, investment, or trading advice. Past performance does not guarantee future results.
           Always do your own research and consult a licensed financial advisor before making investment
           decisions.
         </p>
-        <div className="jp-footer-meta">
-          <span>MAZAL</span>
-          <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
-            Discord
-          </a>
-          <a href={X_URL} target="_blank" rel="noopener noreferrer">
-            @JoinMazal
-          </a>
-          <span>Powered by GN Ventures</span>
-        </div>
-      </footer>
-
-      {/* FOLLOWS ALONG AT THE BOTTOM */}
-      <div className="jp-sticky">
-        <div className="jp-sticky-in">
-          <p>
-            Free beginner workshop
-            <span>Small batches</span>
-          </p>
-          <a href="#signup" className="btn">
-            CLAIM SEAT →
-          </a>
-        </div>
-      </div>
-    </div>
+      </Footer>
+      <StickyJoinBar label="Claim your free seat" />
+    </>
   );
 }

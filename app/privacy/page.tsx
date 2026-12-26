@@ -28,7 +28,7 @@ const SECTIONS: readonly LegalSection[] = [
     id: 'who',
     heading: 'Who we are',
     paragraphs: [
-      'MAZAL is a trading community powered by GN Club. This page covers the MAZAL websites: joinmazal.org, the Money Check and waitlist at early.joinmazal.org, and fx.joinmazal.org. In this policy, "we" and "us" mean the MAZAL team.',
+      'MAZAL is a trading community powered by GN Club. This page covers the MAZAL websites: joinmazal.org, the Money Check and waitlist at early.joinmazal.org, and fx.joinmazal.org. In this policy, “we” and “us” mean the MAZAL team.',
       'We collect only what we need to run the Money Check, the waitlist, the workshops and the community. We write it plainly so you can see exactly what happens to your details.',
     ],
   },
@@ -40,7 +40,7 @@ const SECTIONS: readonly LegalSection[] = [
       'Money Check: your first name, your email, your currency, your answers to the quiz, your result type, the date you took it, and where you came from, as a short tag on the link you clicked.',
       'Waitlist: your email, the date you signed up and which page you signed up from.',
       'Workshop and join forms: your name, your BingX UID, your message or your reasons and goals, and the deposit screenshot you upload.',
-      'Starter package and live session forms: your email, the session you picked if you booked one, and your answers to the three questions on the homepage if you answered them. These are emailed to the team through Resend. If you ask for the package, your email is also kept on our mailing list at Resend, so we can send you the kit and the free lessons.',
+      'Starter package and live session forms: your email, the session you picked if you booked one, and your answers to the two questions on the homepage if you answered them. These are emailed to the team through Resend. If you ask for the package, your email is also kept on our mailing list at Resend, so we can send you the kit and the free lessons.',
       'MAZAL FX registration: your name, email, Philippine mobile number, trading experience, and where you heard about us (optional).',
       'Messages you send us by email or on social media, if you contact us.',
     ],
@@ -91,7 +91,7 @@ const SECTIONS: readonly LegalSection[] = [
       'Vercel hosts the websites and keeps the usual server logs.',
       'Google Fonts serves the typeface on our homepage, so your browser contacts Google when the page loads.',
       'Discord, when you choose to join our server. Discord has its own policy for your account and messages.',
-      'BingX, only when you choose to open an account with our referral code. We do not send your details to BingX. You deal with the exchange directly, and the exchange\'s own policy applies to everything you give it.',
+      'BingX, only when you choose to open an account with our referral code. We do not send your details to BingX. You deal with the exchange directly, and the exchange’s own policy applies to everything you give it.',
     ],
     after: [
       'We do not sell your personal details.',

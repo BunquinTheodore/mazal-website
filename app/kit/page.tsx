@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import GlassPage from '@/components/GlassPage';
-import Reveal from '@/components/Reveal';
 import { INVITE_URL } from '@/lib/discordJoin';
 import '../lessons/lessons.css';
 
@@ -20,7 +19,7 @@ const ITEMS = [
 
 const items = (
   <div className="ls">
-    <Reveal as="section" className="rv">
+    <section>
       <h2>your kit</h2>
       <ul>
         {ITEMS.map((item) => (
@@ -33,17 +32,17 @@ const items = (
           </li>
         ))}
       </ul>
-    </Reveal>
-    <Reveal as="section" className="rv">
+    </section>
+    <section>
       <h2>using the indicator</h2>
-      <p className="dj-note">open the file and copy everything. in tradingview, open the pine editor, paste it, then press add to chart.</p>
-      <p className="dj-note">it counts a setup from 1 to 9, then a countdown from 1 to 13. signals come after a 9 or a 13 once price turns, and are only confirmed when the candle closes. it draws the entry, target and stop.</p>
-    </Reveal>
-    <Reveal className="rv ls-end">
+      <p>open the file and copy everything. in tradingview, open the pine editor, paste it, then press add to chart.</p>
+      <p>it counts a setup from 1 to 9, then a countdown from 1 to 13. signals come after a 9 or a 13 once price turns, and are only confirmed when the candle closes. it draws the entry, target and stop.</p>
+    </section>
+    <div className="ls-end">
       <p className="dj-lead">want the signals too? start in our discord.</p>
       <a className="btn" href={INVITE_URL}>join the discord</a>
       <p className="dj-note">trading involves risk. any signal can lose. only trade what you can afford to lose. not financial advice.</p>
-    </Reveal>
+    </div>
   </div>
 );
 
