@@ -129,7 +129,8 @@ footer .frisk{margin:8px 0 12px;columns:2 440px;column-gap:72px;color:var(--t3)}
 @media(hover:hover){.show-stop:hover{color:var(--t1)}}
 @media(prefers-reduced-motion:no-preference){
   .show[data-run] .show-ticks [aria-current] i::after{animation:tick var(--hold) linear both}
-  .show:has(.show-item:hover,:focus-visible:not(.show-stop)) .show-ticks i::after{animation-play-state:paused!important}
+  .show:has(:focus-visible:not(.show-stop)) .show-ticks i::after{animation-play-state:paused!important}
+  @media(hover:hover){.show:has(.show-item:hover) .show-ticks i::after{animation-play-state:paused!important}}
 }
 @media(prefers-reduced-motion:reduce){.show-stop{display:none}}
 @keyframes tick{from{transform:scaleX(0)}to{transform:none}}

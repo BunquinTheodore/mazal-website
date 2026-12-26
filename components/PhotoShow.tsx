@@ -28,6 +28,7 @@ type Props = {
 export default function PhotoShow({ photos, label, sizes, className = '', note, preload = false }: Props) {
   const box = useRef<HTMLDivElement | null>(null);
   const startX = useRef<number | null>(null);
+  const startY = useRef(0);
   const [live, setLive] = useState(false);
   const [inView, setInView] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -57,11 +58,12 @@ export default function PhotoShow({ photos, label, sizes, className = '', note, 
     >
       <div
         className="show-stage"
-        onTouchStart={(e) => { startX.current = e.touches[0].clientX; }}
+        onTouchStart={(e) => { startX.current = e.touches[0].clientX; startY.current = e.touches[0].clientY; }}
         onTouchEnd={(e) => {
           const moved = e.changedTouches[0].clientX - (startX.current ?? e.changedTouches[0].clientX);
           startX.current = null;
-          if (live && many && Math.abs(moved) > 40) step(moved < 0 ? 1 : -1);
+          const down = e.changedTouches[0].clientY - startY.current;
+          if (live && many && Math.abs(moved) > 40 && Math.abs(moved) > Math.abs(down)) step(moved < 0 ? 1 : -1);
         }}
       >
         {photos.map((photo, i) => (

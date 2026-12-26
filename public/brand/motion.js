@@ -93,5 +93,5 @@ function open(){
     const fill=$('.ld-mark svg+svg');if(fill)await fill.animate([{clipPath:getComputedStyle(fill).clipPath},{clipPath:'inset(0% 0 0)'}],{duration:280,easing:EZ,fill:'forwards'}).finished;
   }
   open();
-})().catch(()=>root.classList.add('ld-open','ld-done'));
+})().catch(()=>{for(const el of $$('[data-m="wait"]'))delete el.dataset.m;root.classList.add('ld-open','ld-done')});
 })();
