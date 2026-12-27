@@ -12,7 +12,7 @@ export default function JoinPage() {
     <>
       <Nav />
       <main className="jpage">
-        <div className="wrap">
+        <div className="wrap jwrap">
           <JoinWizard />
         </div>
       </main>

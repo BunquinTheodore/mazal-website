@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Nav from '@/components/Nav';
 import GNHero from '@/components/gn/GNHero';
+import GNTicker from '@/components/gn/GNTicker';
 import GNPortfolio from '@/components/gn/GNPortfolio';
-import GNPartner from '@/components/gn/GNPartner';
-import Footer from '@/components/Footer';
-import './gn-club.css';
+import GNWhy from '@/components/gn/GNWhy';
+import GNPartnerCTA from '@/components/gn/GNPartnerCTA';
+import GNFooter from '@/components/gn/GNFooter';
 
 export const metadata: Metadata = {
   title: 'GN Club: The Network. The Experience. The Execution.',
@@ -16,14 +17,16 @@ export default function GNClubPage() {
   return (
     <>
       <Nav />
-      <main id="gnclub-page" className="gc">
+      <main id="gnclub-page">
         <GNHero />
-        <GNPortfolio />
-        <GNPartner />
+        <GNTicker />
+        <div className="gwrap">
+          <GNPortfolio />
+          <GNWhy />
+        </div>
+        <GNPartnerCTA />
       </main>
-      <Footer>
-        <p><strong>GN Club</strong>, @gnclubofficial. Powered by the Philippine Web3 Community.</p>
-      </Footer>
+      <GNFooter />
     </>
   );
 }

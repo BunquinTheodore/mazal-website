@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import GlassPage from '@/components/GlassPage';
+import Reveal from '@/components/Reveal';
 import { INVITE_URL } from '@/lib/discordJoin';
 import { TOPICS } from '@/lib/lessons';
 import './lessons.css';
@@ -14,26 +15,26 @@ export const metadata: Metadata = {
 const list = (
   <div className="ls">
     {TOPICS.map((topic) => (
-      <section key={topic.name}>
+      <Reveal as="section" className="rv" key={topic.name}>
         <h2>{topic.name}</h2>
         <ul>
           {topic.lessons.map((lesson) => (
             <li key={lesson.file}>
               <a href={`/lessons/${lesson.file}.pdf`}>
                 <b>{lesson.title}</b>
-                <span>{lesson.hook.replaceAll("'", '’')}</span>
+                <span>{lesson.hook}</span>
                 <i aria-hidden="true">open</i>
               </a>
             </li>
           ))}
         </ul>
-      </section>
+      </Reveal>
     ))}
-    <div className="ls-end">
-      <p className="dj-lead">want to see this applied on live charts? that’s what the mazal discord is for.</p>
+    <Reveal className="rv ls-end">
+      <p className="dj-lead">want to see this applied on live charts? that&apos;s what the mazal discord is for.</p>
       <a className="btn" href={INVITE_URL}>join the discord</a>
       <p className="dj-note">education only, not financial advice. futures trading with leverage can lose money fast, including the money you put up.</p>
-    </div>
+    </Reveal>
   </div>
 );
 
@@ -41,7 +42,7 @@ export default function LessonsPage() {
   return (
     <GlassPage below={list}>
       <h1>14 free trading lessons.</h1>
-      <p className="dj-lead">each one takes about three minutes and stands on its own, so start with whatever’s costing you most right now.</p>
+      <p className="dj-lead">each one takes about three minutes and stands on its own, so start with whatever&apos;s costing you most right now.</p>
     </GlassPage>
   );
 }
