@@ -193,3 +193,18 @@ Read this before editing the homepage.
 - Some slow phone runs show a small layout shift (0.063).
 
 **Correction to the 2026-12-17 deploy note:** a push to `main` now deploys all three Vercel projects, `waitlist/` included, through `.github/workflows/deploy.yml`.
+
+### 2026-12-28: Handoff, work still in progress
+
+**State**
+
+- PR #21 is merged and live on www.joinmazal.org. All three deploy jobs succeeded.
+- A follow up pull request (branch `fix/review-followups`) has these fixes: closing a dialog opened from a moving row's copy now returns focus to the original card, "hide" releases the rows that "view all" added, and the privacy, terms and waitlist headings use title case. Reviewed and checked in headless Chromium. `npm test` 83/83, waitlist 426/426.
+
+**Not done**
+
+- Testing on a tablet, a real phone, Safari and Firefox.
+- Money Check quiz questions and result headlines in `waitlist/lib/moneyCheck` are still sentence case.
+- Other page headers (`components/GlassPage.tsx`, `waitlist/components/Lockup.tsx`) still read "mazal".
+- Desktop largest paint and the small slow phone layout shift (see above) are not investigated.
+- `response.html` (a saved page from another project) and the drafts under `docs/` are untracked. Do not commit them by accident.
