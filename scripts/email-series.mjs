@@ -19,7 +19,8 @@ const ROOT = new URL('../', import.meta.url);
 const STOP = '<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#d4d4d8">Stop these emails</a>';
 
 export function readSeries(markdown = readFileSync(new URL('emails/series.md', ROOT), 'utf8')) {
-  const [, end, ...parts] = markdown.split(/^## /m);
+  // A Windows checkout has CRLF line endings, which the patterns below do not expect.
+  const [, end, ...parts] = markdown.replace(/\r\n/g, '\n').split(/^## /m);
   const lessonEnd = end.replace(/^.*\n+/, '');
   return parts.map((part) => {
     const found = /^day (\d+): (.+)\n+\*\*Subject:\*\* (.+?) *\n\*\*Preview:\*\* (.+?) *\n+([\s\S]+)$/.exec(part);

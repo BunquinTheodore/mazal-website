@@ -15,7 +15,7 @@ export default async function StopPage({ searchParams }: { searchParams: Promise
   if (done) {
     return (
       <GlassPage>
-        <h1>you&apos;re off the list.</h1>
+        <h1>You&apos;re Off the List</h1>
         <p className="dj-lead">we won&apos;t send you any more kit or lesson emails.</p>
       </GlassPage>
     );
@@ -23,14 +23,14 @@ export default async function StopPage({ searchParams }: { searchParams: Promise
   if (!isListId(c)) {
     return (
       <GlassPage>
-        <h1>this link is incomplete.</h1>
+        <h1>This Link Is Incomplete</h1>
         <p className="dj-lead">reply &quot;stop&quot; to any of our emails and we take you off the list.</p>
       </GlassPage>
     );
   }
   return (
     <GlassPage>
-      <h1>{failed ? "that didn't work." : 'stop these emails?'}</h1>
+      <h1>{failed ? "That Didn't Work" : 'Stop These Emails?'}</h1>
       <p className="dj-lead">{failed ? 'try once more, or reply "stop" to any of our emails.' : 'we take you off the list, so the kit and lesson emails end here.'}</p>
       <form action={`/api/stop?page=1&c=${c}`} method="post">
         <button className="btn" type="submit">{failed ? 'try again' : 'stop the emails'}</button>

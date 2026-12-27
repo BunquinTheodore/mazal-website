@@ -12,16 +12,16 @@ export const metadata: Metadata = {
 };
 
 const ITEMS = [
-  { href: '/kit/mazal-advanced-sequential.pine', title: 'advanced sequential trading indicator', hint: 'the code for tradingview.', action: 'download', file: true },
-  { href: '/lessons', title: 'trading guides', hint: '14 short lessons on plans, risk and more.', action: 'open', file: false },
-  { href: '/kit/mazal-trading-journal.xlsx', title: 'trading journal', hint: 'log your entry, stop, target, result and reason.', action: 'download', file: true },
-  { href: '/kit/mazal-money-tracker.xlsx', title: 'money tracker', hint: 'see where your money goes each month.', action: 'download', file: true },
+  { href: '/kit/mazal-advanced-sequential.pine', title: 'Advanced Sequential Trading Indicator', hint: 'the code for tradingview.', action: 'download', file: true },
+  { href: '/lessons', title: 'Trading Guides', hint: '14 short lessons on plans, risk and more.', action: 'open', file: false },
+  { href: '/kit/mazal-trading-journal.xlsx', title: 'Trading Journal', hint: 'log your entry, stop, target, result and reason.', action: 'download', file: true },
+  { href: '/kit/mazal-money-tracker.xlsx', title: 'Money Tracker', hint: 'see where your money goes each month.', action: 'download', file: true },
 ];
 
 const items = (
   <div className="ls">
     <Reveal as="section" className="rv">
-      <h2>your kit</h2>
+      <h2>Your Kit</h2>
       <ul>
         {ITEMS.map((item) => (
           <li key={item.href}>
@@ -35,7 +35,7 @@ const items = (
       </ul>
     </Reveal>
     <Reveal as="section" className="rv">
-      <h2>using the indicator</h2>
+      <h2>Using the Indicator</h2>
       <p className="dj-note">open the file and copy everything. in tradingview, open the pine editor, paste it, then press add to chart.</p>
       <p className="dj-note">it counts a setup from 1 to 9, then a countdown from 1 to 13. signals come after a 9 or a 13 once price turns, and are only confirmed when the candle closes. it draws the entry, target and stop.</p>
     </Reveal>
@@ -50,7 +50,7 @@ const items = (
 export default function KitPage() {
   return (
     <GlassPage below={items}>
-      <h1>your free kit.</h1>
+      <h1>Your Free Kit</h1>
       <p className="dj-lead">the indicator, the guides, a trading journal and a money tracker.</p>
     </GlassPage>
   );

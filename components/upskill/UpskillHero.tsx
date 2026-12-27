@@ -18,7 +18,7 @@ export default function UpskillHero() {
         <div>
           <p className="eyebrow">MAZAL Community</p>
           <h1>
-            Join the top community of crypto traders
+            Join the Top Community of Crypto Traders
           </h1>
           <p className="sub">
             Hands-on training in trading, airdrops, and Web3 jobs, inside one community. Trading carries risk.

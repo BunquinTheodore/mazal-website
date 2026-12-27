@@ -23,7 +23,7 @@ export default async function Unsubscribe({ searchParams }: { searchParams: Prom
       </header>
       {/* No splash screen here, so the text does not wait for one. */}
       <section className="hero" style={{ animation: 'none' }}>
-        <h1 className="headline small">stop these emails?</h1>
+        <h1 className="headline small">Stop These Emails?</h1>
         <p className="sub say">we take you off the list, so our emails to you end here.</p>
         {/* The button takes its place in the page by itself, as if the form around it were not there. */}
         <form style={{ display: 'contents' }} action={`/api/unsubscribe?${new URLSearchParams({ page: '1', e: email, t })}`} method="post">

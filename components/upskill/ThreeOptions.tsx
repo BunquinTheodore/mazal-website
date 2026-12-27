@@ -5,17 +5,17 @@ import { JOIN_HREF, DISCORD_URL } from './links';
 const OPTIONS = [
   {
     num: '1',
-    title: 'Learn alone',
+    title: 'Learn Alone',
     body: 'Learn everything alone, for free. Walang guidance, walang step 1. You are on your own.',
   },
   {
     num: '2',
-    title: 'Pay another coach',
+    title: 'Pay Another Coach',
     body: 'Learn from a different coach who asks you to buy their book for Php 5K.',
   },
   {
     num: '3',
-    title: 'One program, with Mazal',
+    title: 'One Program, With Mazal',
     body: 'Learn everything in one program, guided for months, inside the community.',
     best: true,
   },
@@ -30,7 +30,7 @@ export default function ThreeOptions() {
             Pero I know you&rsquo;re probably mumbling, &ldquo;May kapalit yan, eh. May YouTube naman.&rdquo;
           </p>
           <h2>
-            Don&rsquo;t worry. <span className="g">Libre ang pag-aaral.</span>
+            Don&rsquo;t Worry. <span className="g">Libre ang Pag-aaral</span>
           </h2>
           <p className="sub">
             And honestly, you have 3 ways to learn and implement all of these. I&rsquo;d gladly share them
@@ -57,7 +57,7 @@ export default function ThreeOptions() {
 
         <Reveal as="div" className="rv cta">
           <h2>
-            Take action, <span className="g">or miss out.</span>
+            Take Action, <span className="g">or Miss Out</span>
           </h2>
           <div className="herobtns">
             <Link className="btn" href={JOIN_HREF}>

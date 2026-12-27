@@ -33,7 +33,7 @@ function BadLink() {
   return (
     <div className="mc">
       <div className="mc-step">
-        <h1 className="mc-title">That link did not work.</h1>
+        <h1 className="mc-title">That link did not work</h1>
         <p className="mc-sub">It may be incomplete or out of date. Take the Money Check again to get a new one.</p>
         <a className="btn mc-submit" href="/check">Take the Money Check</a>
       </div>

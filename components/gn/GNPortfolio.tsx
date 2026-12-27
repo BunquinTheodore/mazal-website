@@ -8,7 +8,7 @@ export default function GNPortfolio() {
     <>
       <Reveal as="div" className="gintro rv" id="gn-portfolio">
         <p className="eyebrow">OUR PORTFOLIO</p>
-        <h2>What we've built with the community</h2>
+        <h2>What We've Built With the Community</h2>
       </Reveal>
 
       <Reveal as="section" className="gcard rv">

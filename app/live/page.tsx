@@ -33,7 +33,7 @@ export default function LivePage() {
         <main>
           <WorkshopHero
             eyebrow="Mazal Live Trading Workshop"
-            headline={<>Want to join us <span className="g">every Saturday?</span></>}
+            headline={<>Want to Join Us <span className="g">Every Saturday?</span></>}
             subline="A free live trading workshop by MAZAL, powered by GN Club. Real sessions, real charts, real questions answered."
             ctaLabel="Join Now"
           />
@@ -48,7 +48,7 @@ export default function LivePage() {
           <section id="what-happens">
             <Reveal as="div" className="wrap center rv">
               <p className="eyebrow">What happens live</p>
-              <h2>A real trading session, <span className="g">every week</span></h2>
+              <h2>A Real Trading Session, <span className="g">Every Week</span></h2>
               <p className="sub">
                 Watch a live market read-through, see setups called in real time, and ask questions as the
                 session unfolds. No recordings, no scripts, just live trading with the community.
@@ -72,7 +72,7 @@ export default function LivePage() {
           <section id="gallery">
             <Reveal as="div" className="wrap center rv">
               <p className="eyebrow">Live sessions</p>
-              <h2>See a live session</h2>
+              <h2>See a Live Session</h2>
             </Reveal>
             <PhotoGallery
               hero={{ filename: 'live-hero.jpg', alt: 'Wide hero shot of a MAZAL live Saturday trading session in progress', description: 'Wide hero shot of the live session in progress' }}
@@ -84,7 +84,7 @@ export default function LivePage() {
           <section id="signup">
             <Reveal as="div" className="wrap center rv">
               <p className="eyebrow">Sign up</p>
-              <h2>Reserve your Saturday slot</h2>
+              <h2>Reserve Your Saturday Slot</h2>
               <p className="sub">Fill out the form below. It takes less than two minutes.</p>
             </Reveal>
             <Reveal as="div" className="wrap rv">
@@ -102,7 +102,7 @@ export default function LivePage() {
 
           <section id="cta-repeat">
             <Reveal as="div" className="wrap center rv">
-              <h2>See you this Saturday?</h2>
+              <h2>See You This Saturday?</h2>
               <div className="wherocta">
                 <a className="btn" href="#signup">Join Now</a>
               </div>

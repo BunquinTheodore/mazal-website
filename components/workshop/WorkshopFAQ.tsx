@@ -5,22 +5,22 @@ import Reveal from '@/components/Reveal';
 
 const items = [
   {
-    question: 'Is it really free?',
+    question: 'Is It Really Free?',
     answer:
       'There is no fee for the workshop itself. The $50 deposit is for desk access, and it stays in your own BingX account the entire time.',
   },
   {
-    question: 'Why the $50 deposit?',
+    question: 'Why the $50 Deposit?',
     answer:
       "It's not a fee. It is what gives you desk access, the part of MAZAL with analyst setups, live sessions and mentorship. The deposit goes straight into your own BingX account, not to us.",
   },
   {
-    question: 'Where does my money go?',
+    question: 'Where Does My Money Go?',
     answer:
       'Nowhere near us. The $50 you deposit goes directly into your own personal BingX account, under your own name and control. MAZAL never touches, holds, or has access to your funds.',
   },
   {
-    question: 'Do I need experience?',
+    question: 'Do I Need Experience?',
     answer:
       "None at all. This workshop is built for people who've never traded before. We start from the absolute basics: what crypto is, how exchanges work, and how to read a chart for the first time.",
   },
@@ -37,7 +37,7 @@ export default function WorkshopFAQ() {
     <section id="faq">
       <Reveal as="div" className="wrap center rv">
         <p className="eyebrow">FAQ</p>
-        <h2>Questions, <span className="g">answered</span></h2>
+        <h2>Questions, <span className="g">Answered</span></h2>
       </Reveal>
       <Reveal as="div" className="wrap faq rv">
         {items.map((item, index) => {

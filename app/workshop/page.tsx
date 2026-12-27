@@ -35,7 +35,7 @@ export default function WorkshopPage() {
         <main>
           <WorkshopHero
             eyebrow="Mazal Beginner Workshop"
-            headline={<>Perfect for those who don&rsquo;t know<br /><span className="g">anything about trading.</span></>}
+            headline={<>Perfect for Those Who Don&rsquo;t Know<br /><span className="g">Anything About Trading</span></>}
             subline="A free beginner workshop by MAZAL, powered by GN Club. No experience needed, just show up ready to learn."
             ctaLabel="Join Now"
           />
@@ -60,7 +60,7 @@ export default function WorkshopPage() {
           <section id="gallery">
             <Reveal as="div" className="wrap center rv">
               <p className="eyebrow">The trading competition</p>
-              <h2>See the community in action</h2>
+              <h2>See the Community in Action</h2>
               <p className="sub">Photos from past MAZAL trading competitions and community events.</p>
             </Reveal>
             <PhotoGallery
@@ -72,9 +72,9 @@ export default function WorkshopPage() {
 
           <HowItWorks
             steps={[
-              { title: 'Fill up the form', body: 'Submit the sign-up form below with a few details. The workshop is free.' },
-              { title: 'Get your slot', body: 'We confirm your spot and send you everything you need for workshop day.' },
-              { title: 'Want desk access?', body: 'Deposit $50 USD to your own BingX account with code JOINMAZAL and add your proof and UID to the form. This money stays yours, always.' },
+              { title: 'Fill Up the Form', body: 'Submit the sign-up form below with a few details. The workshop is free.' },
+              { title: 'Get Your Slot', body: 'We confirm your spot and send you everything you need for workshop day.' },
+              { title: 'Want Desk Access?', body: 'Deposit $50 USD to your own BingX account with code JOINMAZAL and add your proof and UID to the form. This money stays yours, always.' },
             ]}
           />
 
@@ -83,7 +83,7 @@ export default function WorkshopPage() {
           <section id="signup">
             <Reveal as="div" className="wrap center rv">
               <p className="eyebrow">Sign up</p>
-              <h2>Reserve your workshop slot</h2>
+              <h2>Reserve Your Workshop Slot</h2>
               <p className="sub">Fill out the form below. It takes less than two minutes.</p>
             </Reveal>
             <Reveal as="div" className="wrap rv">
@@ -101,7 +101,7 @@ export default function WorkshopPage() {
 
           <section id="cta-repeat">
             <Reveal as="div" className="wrap center rv">
-              <h2>Ready to start learning?</h2>
+              <h2>Ready to Start Learning?</h2>
               <div className="wherocta">
                 <a className="btn" href="#signup">Join Now</a>
               </div>

@@ -21,11 +21,11 @@ export default function GNHero() {
       <div className="gheroin">
         <p className="eyebrow">PHILIPPINE WEB3 · TRADING · COMMUNITY</p>
         <h1>
-          THE NETWORK.
+          The Network.
           <br />
-          THE EXPERIENCE.
+          The Experience.
           <br />
-          THE EXECUTION.
+          The Execution
         </h1>
         <p className="gsub">
           Mazal is one of the most connected and established community networks in the Philippine Web3 scene, delivering the country&rsquo;s first live trading events, nationwide education programs, large scale activations, and flagship level experiences.

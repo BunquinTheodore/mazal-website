@@ -14,14 +14,14 @@ export const metadata: Metadata = {
 type Copy = { title: string; text: string; next: 'open' | 'retry' | 'invite' | 'none' };
 
 const COPY: Record<JoinResult, Copy> = {
-  joined: { title: "you're in.", text: 'discord added you to the mazal server. open it to finish the welcome steps.', next: 'open' },
-  already: { title: "you're already in.", text: 'this discord account is a member of the mazal server.', next: 'open' },
-  cancelled: { title: 'nothing changed.', text: 'you pressed cancel, so we did not add you. you can try again any time.', next: 'retry' },
-  banned: { title: "this account can't join.", text: 'the mazal server has blocked this discord account. if that is a mistake, contact the team.', next: 'none' },
-  full: { title: 'the server is full.', text: 'there is no free spot in the mazal server right now. please try again later.', next: 'retry' },
-  limit: { title: 'your server list is full.', text: 'discord limits how many servers one account can join. leave one, then try again.', next: 'retry' },
-  expired: { title: 'please try again.', text: 'the request ran out or was already used. it takes one more press.', next: 'retry' },
-  error: { title: "that didn't work.", text: 'we could not add you this time. the normal invite still works.', next: 'invite' },
+  joined: { title: "You're In", text: 'discord added you to the mazal server. open it to finish the welcome steps.', next: 'open' },
+  already: { title: "You're Already In", text: 'this discord account is a member of the mazal server.', next: 'open' },
+  cancelled: { title: 'Nothing Changed', text: 'you pressed cancel, so we did not add you. you can try again any time.', next: 'retry' },
+  banned: { title: "This Account Can't Join", text: 'the mazal server has blocked this discord account. if that is a mistake, contact the team.', next: 'none' },
+  full: { title: 'The Server Is Full', text: 'there is no free spot in the mazal server right now. please try again later.', next: 'retry' },
+  limit: { title: 'Your Server List Is Full', text: 'discord limits how many servers one account can join. leave one, then try again.', next: 'retry' },
+  expired: { title: 'Please Try Again', text: 'the request ran out or was already used. it takes one more press.', next: 'retry' },
+  error: { title: "That Didn't Work", text: 'we could not add you this time. the normal invite still works.', next: 'invite' },
 };
 
 export default async function DiscordPage({ searchParams }: { searchParams: Promise<{ result?: string | string[] }> }) {
@@ -37,7 +37,7 @@ export default async function DiscordPage({ searchParams }: { searchParams: Prom
 
   return (
     <GlassPage>
-      <h1>{copy?.title ?? 'join the mazal discord.'}</h1>
+      <h1>{copy?.title ?? 'Join the Mazal Discord'}</h1>
       <p className="dj-lead">
         {copy?.text ?? (config ? 'this adds you to the mazal discord server. nothing else.' : 'open the invite, then follow the welcome steps in discord.')}
       </p>

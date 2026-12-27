@@ -34,7 +34,7 @@ export default function Waitlist() {
       {joined ? (
         <Fragment key="joined">
           <h1 className="headline" ref={headingRef} tabIndex={-1} aria-describedby="joined-note">
-            you&rsquo;re on the list.
+            You&rsquo;re on the List
           </h1>
           <div className="say slot">
             <p className="sub" id="joined-note">
@@ -44,7 +44,7 @@ export default function Waitlist() {
         </Fragment>
       ) : (
         <Fragment key="early">
-          <h1 className="headline">you&rsquo;re early.</h1>
+          <h1 className="headline">You&rsquo;re Early</h1>
           <div className="say slot" data-problem={Boolean(problem)}>
             <p className="sub">something is opening at mazal. leave your email and you hear about it first.</p>
             <Problem id={PROBLEM_ID} className="say-problem" message={problem?.message} />

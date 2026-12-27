@@ -226,7 +226,7 @@ export default function JoinWizard() {
         <StepShell from={from}>
           <div className="jhead">
             <p className="eyebrow">Join Mazal</p>
-            <h1 tabIndex={-1}>Let&rsquo;s get to know you</h1>
+            <h1 tabIndex={-1}>Let&rsquo;s Get to Know You</h1>
             <p>Two quick questions, then choose the path that fits you.</p>
           </div>
 
@@ -278,7 +278,7 @@ export default function JoinWizard() {
             ← Back
           </button>
           <div className="jhead">
-            <h1 tabIndex={-1}>Choose your path</h1>
+            <h1 tabIndex={-1}>Choose Your Path</h1>
             <p>Join free, or unlock Mazal Exclusive.</p>
           </div>
 
@@ -333,7 +333,7 @@ export default function JoinWizard() {
             ← Back
           </button>
           <div className="jhead">
-            <h1 tabIndex={-1}>Verify your deposit</h1>
+            <h1 tabIndex={-1}>Verify Your Deposit</h1>
             <p>Upload your proof and confirm your account to finish unlocking Mazal Exclusive.</p>
           </div>
 
@@ -397,7 +397,7 @@ export default function JoinWizard() {
 
       {step === 'exclusive-success' && (
         <div className="paper">
-          <Sent title="You&rsquo;re in review">
+          <Sent title="You&rsquo;re in Review">
             <p>
               Thanks, {fullName || 'trader'}. Our team will verify your deposit and reach out with your Mazal
               Exclusive access soon. In the meantime, join the community so you don&rsquo;t miss anything.

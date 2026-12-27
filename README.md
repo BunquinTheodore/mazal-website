@@ -37,9 +37,8 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 - `components/*.tsx` — one component per MAZAL homepage section (`Hero`, `About`, `Highlights`, `Benefits`, `Performance`, `Partners`, `Testimonials`, `FAQ`, `CTA`, `Footer`, `Nav`), plus shared primitives `Reveal.tsx` (scroll-reveal), `Words.tsx` (per-word span splitting for the headline animation), `Counter.tsx` (animated stat counter), `AutoVideo.tsx` (plays/pauses video on scroll into view), `PoweredChip.tsx`.
 - `components/gn/*.tsx` — GN Club page sections: `GNHero`, `GNTicker`, `GNPortfolio`, `GNWhy`, `GNPartnerCTA`, `GNFooter`.
 - `components/workshop/*.tsx` — shared building blocks for `/workshop` and `/live`: `WorkshopHero`, `WhoItsFor`, `WhatYoullLearn`, `PhotoGallery` (renders dashed-border placeholder boxes, no real photos yet), `HowItWorks`, `Perks`, `SignupForm`, `WorkshopFAQ`, `StickyJoinBar`, `RiskDisclaimer`.
-- `public/assets/images/` (94 files) and `public/assets/fonts/` — real site assets, extracted via `scripts/extract-assets.cjs` from the original single-file HTML export.
+- `public/assets/images/` (94 files) and `public/assets/fonts/` — real site assets, extracted from the original single-file HTML export.
 - `public/videos/` — the two event aftermovie `.mp4` files used by `Highlights.tsx`.
-- `mazal-website/` — the original pre-Next.js single-file HTML export, kept in the repo as source-of-truth reference (not served by the app).
 
 ## 4. What exists
 
@@ -166,3 +165,31 @@ Every call-to-action button/link on the site, by page. A CTA reused by a shared 
 - Deploy note: `waitlist/` (early.joinmazal.org) is a separate Vercel project that does not deploy on merge to `main`. It needs its own deploy.
 - Open: upload forms advertise 10 MB, but Vercel rejects request bodies over 4.5 MB.
 - Open: the signup rate limit is 30 per IP per 10 minutes, which a room on one venue wifi could hit during a live workshop.
+
+### 2026-12-28: Homepage polish and speed pass ([PR #21](https://github.com/BunquinTheodore/mazal-website/pull/21))
+
+Read this before editing the homepage.
+
+**Where things are**
+
+- The homepage `/` is the static file `public/brand/index.html`, not `app/page.tsx`. It has very long lines, CRLF line endings and many non-breaking spaces, so plain find and replace can miss text.
+- Liquid metal buttons come from `scripts/metal-home.jsx`, bundled into `public/brand/metal-home.js` (both committed). After editing the source, rebuild with the command in its header. The page loads the bundle only when a button that wears it comes near view.
+- Booking answers and session values are matched exactly by `lib/mazalSignup.ts`. Change visible text only, never `value` or data attributes.
+
+**Decided**
+
+- Headings, titles and navigation use title case. Month names are capitalized. Headings carry no ending period.
+- The homepage wordmark is the glass logo followed by "azal", because the logo is the M. Other pages still say "mazal" and were not changed.
+- Certificate, winning trade, trade card and past event rows move from left to right across the full width. No "pause motion" button: the owner said no. Rows pause on hover, focus and touch, and stay still under reduced motion.
+- Inter is self hosted in `public/brand/fonts`. No Google Fonts request on the homepage.
+- The old `mazal-website/` export and `scripts/extract-assets.cjs` were removed.
+
+**Measured** (simulated slow phone, single runs): first load 2.92 MB to 329 KB, DOMContentLoaded 16.8 s to 2.1 s.
+
+**Open**
+
+- Not checked on a tablet, a real phone, Safari or Firefox.
+- Desktop largest paint rose from about 0.34 s to 1.2 s. The cause is not confirmed.
+- Some slow phone runs show a small layout shift (0.063).
+
+**Correction to the 2026-12-17 deploy note:** a push to `main` now deploys all three Vercel projects, `waitlist/` included, through `.github/workflows/deploy.yml`.

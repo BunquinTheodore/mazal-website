@@ -52,9 +52,9 @@ export default function JumpstartPage() {
           <div className="jp-hero-body">
             <p className="eyebrow">The Beginner Trading Jumpstart</p>
             <h1>
-              Go from zero to your
+              Go From Zero to Your
               <br />
-              <span className="g">first trade, in one sitting.</span>
+              <span className="g">First Trade, in One Sitting</span>
             </h1>
             <p className="jp-subline">
               A free, live beginner workshop by <strong>MAZAL</strong>, powered by GN Club. No jargon, no
@@ -81,7 +81,7 @@ export default function JumpstartPage() {
 
         {/* WHO IT'S FOR */}
         <Reveal as="div" className="jp-section rv">
-          <h2>Is this for you?</h2>
+          <h2>Is This for You?</h2>
           <ul className="ticks jp-rows">
             <li>Never traded before, not even once</li>
             <li>Curious about crypto, don&rsquo;t know where to start</li>
@@ -91,7 +91,7 @@ export default function JumpstartPage() {
 
         {/* VALUE STACK: free vs exclusive */}
         <Reveal as="div" className="jp-section rv">
-          <h2>What&rsquo;s inside MAZAL</h2>
+          <h2>What&rsquo;s Inside Mazal</h2>
           <div className="jp-value-group">
             <div className="jp-value-head">
               <h3>Free</h3>
@@ -107,7 +107,7 @@ export default function JumpstartPage() {
           </div>
           <div className="jp-value-group">
             <div className="jp-value-head">
-              <h3>Desk access</h3>
+              <h3>Desk Access</h3>
               <span>needs your $50 deposit</span>
             </div>
             <ul className="chips jp-desk">
@@ -127,7 +127,7 @@ export default function JumpstartPage() {
 
         {/* HOW IT WORKS */}
         <Reveal as="div" className="jp-section rv">
-          <h2>How it works</h2>
+          <h2>How It Works</h2>
           <ol className="jp-rows jp-steps">
             <li>
               <b>01</b>
@@ -149,7 +149,7 @@ export default function JumpstartPage() {
         {/* GUARANTEE + KEY MESSAGE */}
         <Reveal as="div" className="jp-section rv">
           <div className="jp-guarantee">
-            <p className="jp-statement">We never touch your $50.</p>
+            <p className="jp-statement">We Never Touch Your $50</p>
             <p>
               It stays in your own BingX account the whole time. There is no fee for the workshop itself; the
               deposit is for desk access.
@@ -161,14 +161,14 @@ export default function JumpstartPage() {
         <Reveal as="div" className="jp-section rv">
           <div className="jp-photo-strip">
             <Image src="/assets/images/asset-086.jpg" alt="" fill sizes="(max-width: 820px) 100vw, 768px" />
-            <span>Real people, real reps</span>
+            <span>Real People, Real Reps</span>
           </div>
         </Reveal>
 
         {/* SIGN-UP */}
         <section id="signup" className="jp-section">
           <p className="eyebrow">MAZAL x GN Club</p>
-          <h2>Claim your seat</h2>
+          <h2>Claim Your Seat</h2>
           <p className="jp-urgency">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
@@ -184,20 +184,20 @@ export default function JumpstartPage() {
           <h2>FAQ</h2>
           <div className="jp-rows">
             <div>
-              <h3>Is it really free?</h3>
+              <h3>Is It Really Free?</h3>
               <p>
                 There is no fee for the community or the workshop. The $50 deposit is only for desk access. You do not need it to claim a workshop seat.
               </p>
             </div>
             <div>
-              <h3>Why the $50 deposit?</h3>
+              <h3>Why the $50 Deposit?</h3>
               <p>
                 It&rsquo;s a deposit into your own BingX account, not a fee, and it gives you desk
                 access.
               </p>
             </div>
             <div>
-              <h3>Are trade setups guaranteed to win?</h3>
+              <h3>Are Trade Setups Guaranteed to Win?</h3>
               <p>
                 No. Trading involves real risk, and past results don&rsquo;t guarantee future outcomes.
               </p>

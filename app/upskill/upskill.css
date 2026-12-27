@@ -42,7 +42,7 @@
 .up-option p:not(.up-option-num) { margin-top: 10px; color: var(--t2); }
 
 .up-band { display: flex; align-items: center; justify-content: space-between; gap: 28px 48px; margin-top: 56px; padding: 34px; }
-.up-band-text { max-width: 560px; font: 700 clamp(26px, 3vw, 38px)/1.08 var(--f-display); letter-spacing: -0.035em; text-transform: lowercase; text-wrap: balance; }
+.up-band-text { max-width: 560px; font: 700 clamp(26px, 3vw, 38px)/1.08 var(--f-display); letter-spacing: -0.035em; text-wrap: balance; }
 .up-band-cta { flex: none; color: var(--t2); }
 .up-band-cta .herobtns { margin-top: 12px; }
 

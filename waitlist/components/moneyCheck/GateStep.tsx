@@ -72,7 +72,7 @@ export default function GateStep({ fields, headingRef, onEdit, onBack, makeReque
   return (
     <div className="mc-step mc-gate">
       <h1 className="mc-title" ref={headingRef} tabIndex={-1}>
-        Your result is ready.
+        Your result is ready
       </h1>
       <p className="mc-sub">Where should we send it?</p>
       <form className="mc-form" onSubmit={onSubmit} noValidate>
