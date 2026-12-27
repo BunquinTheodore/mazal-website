@@ -607,6 +607,9 @@ section>.w,section.cp>.w{padding-block:var(--s5)!important;gap:var(--s4)!importa
 <dialog class="pd" id="pd" aria-label="Larger Picture"><button type="button" class="b wh">close</button><img alt="" src="data:,"></dialog><dialog class="cd" id="cd" aria-labelledby="cdt"><div class="cdh"><h2 id="cdt"></h2><button type="button" class="b wh cdx">close</button></div><div class="cdg"></div></dialog><dialog class="evd" id="evd" aria-labelledby="evt"><button type="button" class="evx arr" aria-label="close"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div class="evg"><div class="evs"></div><div class="evn"><button type="button" class="arr" data-d="-1" aria-label="previous photo"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4 L7 11 L14 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="evc" aria-live="polite"></span><button type="button" class="arr" data-d="1" aria-label="next photo"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M8 4 L15 11 L8 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="evi"><h3 id="evt"></h3><a class="b gh" href="https://www.facebook.com/joinmazal" target="_blank" rel="noopener">See the post on facebook</a></div></dialog><script type="application/json" id="evdata">{"okx": {"t": "Trading Battlegrounds", "g": [["okx", 870, 498, "Trading Battlegrounds group photo with the winner"], ["okx2", 870, 498, "A finalist trading at Trading Battlegrounds"]]}, "bvb": {"t": "Bull vs Bear", "g": [["bvb", 1294, 740, "Everyone at Bull vs Bear, Metro Manila"], ["bvb2", 870, 498, "Traders at their laptops at Bull vs Bear"]]}, "fxyz": {"t": "Uptober Competition", "g": [["fxyz", 738, 392, "FundedXyz Philippines Uptober Trading Competition banner"]]}, "party": {"t": "Pizza Party", "g": [["party", 870, 488, "Guests at the Pizza Party"]]}, "coffee": {"t": "Coffee Consensus", "g": [["coffee", 870, 488, "Talk at Unlikely cafe"]]}, "ams3": {"t": "Web3 Amsterdam", "g": [["ams3", 360, 305, "After party at Web3 Amsterdam"], ["ams1", 361, 305, "Bitunix booth at Web3 Amsterdam"], ["ams2", 361, 305, "Panel at Web3 Amsterdam"]]}, "pizza": {"t": "Bitcoin Pizza Day", "g": [["pizza", 870, 488, "Gym members with pizza on Bitcoin Pizza Day"]]}, "lbank": {"t": "LBank Academy", "g": [["lbank", 693, 214, "Group photo at an LBank Academy event"], ["lbank2", 693, 208, "Group photo at LBank Academy, Empowering the Next"]]}, "pickle": {"t": "Pickleball Meetups", "g": [["pickle", 1044, 585, "Members after a pickleball game"]]}, "work": {"t": "Trading Workshops", "g": [["work", 870, 498, "Audience at a live trading workshop"]]}, "edu2": {"t": "Campus Talks", "g": [["edu2", 870, 390, "Talk at the Technological University of the Philippines"]]}, "school": {"t": "School Conferences", "g": [["school", 693, 196, "Students and speakers on stage"]]}, "bvb2": {"t": "Live Trading Floor", "g": [["bvb2", 870, 498, "Traders at their laptops at Bull vs Bear"], ["bvb", 1294, 740, "Everyone at Bull vs Bear, Metro Manila"]]}, "boot": {"t": "Trading Bootcamps", "g": [["boot", 870, 497, "Question time at a trading bootcamp"]]}, "lbank2": {"t": "LBank Academy Meetup", "g": [["lbank2", 693, 208, "Group photo at LBank Academy, Empowering the Next"], ["lbank", 693, 214, "Group photo at an LBank Academy event"]]}, "ams1": {"t": "Web3 Amsterdam Booth", "g": [["ams1", 361, 305, "Bitunix booth at Web3 Amsterdam"], ["ams3", 360, 305, "After party at Web3 Amsterdam"], ["ams2", 361, 305, "Panel at Web3 Amsterdam"]]}, "ams2": {"t": "Web3 Amsterdam Panel", "g": [["ams2", 361, 305, "Panel at Web3 Amsterdam"], ["ams3", 360, 305, "After party at Web3 Amsterdam"], ["ams1", 361, 305, "Bitunix booth at Web3 Amsterdam"]]}, "edu": {"t": "Blockchain Talks", "g": [["edu", 794, 366, "Speaker at a school blockchain event"]]}, "pod": {"t": "IT Conference, Batangas", "g": [["pod", 680, 508, "Panel at an information technology conference in Batangas"]]}, "okx2": {"t": "Battlegrounds Final", "g": [["okx2", 870, 498, "A finalist trading at Trading Battlegrounds"], ["okx", 870, 498, "Trading Battlegrounds group photo with the winner"]]}}</script>
 <div class="ride gl" id="ride" hidden><span>taking you to your free trading/investing kit</span><button type="button">skip</button></div>
 <script>window.MAZAL={endpoint:"/api/mazal-signup"}</script><script>/* one place knows when a full screen dialog is open: it marks <html> and tells whatever moves on its own */
+/* a moving row's copies are hidden from assistive tech, so focus goes back to the same control in the first set */
+window.firstSet=el=>{const copy=el&&el.closest('[data-mq]');if(!copy)return el;const card=copy.parentNode.children[+copy.dataset.mq];
+ return el===copy?card:card.querySelectorAll('*')[[...copy.querySelectorAll('*')].indexOf(el)]};
 window.Veil=(()=>{const dialogs=[...document.querySelectorAll('#pd,#cd,#evd')],open=()=>dialogs.some(d=>d.open);
 const watch=new MutationObserver(()=>{document.documentElement.classList.toggle('veiled',open());document.dispatchEvent(new Event('veil'))});
 dialogs.forEach(d=>watch.observe(d,{attributeFilter:['open']}));
@@ -882,7 +885,9 @@ const pd=$('#pd');
 function openPost(a){const i=$('img',a),o=$('img',pd);
   if(i){o.width=i.getAttribute('width');o.height=i.getAttribute('height')}else{o.removeAttribute('width');o.removeAttribute('height')}
   o.src=a.href;o.alt=i?i.alt.replace(' Open it larger.',''):a.dataset.alt||'';pd.showModal();pd.scrollTo(0,0)}
-document.addEventListener('click',e=>{const a=e.target.closest('.post,[data-post]');if(!a||!pd.showModal||e.metaKey||e.ctrlKey)return;e.preventDefault();openPost(a)});
+document.addEventListener('click',e=>{const a=e.target.closest('.post,[data-post]');if(!a||!pd.showModal||e.metaKey||e.ctrlKey)return;e.preventDefault();postFrom=a;openPost(a)});
+let postFrom=null;
+pd.addEventListener('close',()=>{if(postFrom&&postFrom.isConnected)firstSet(postFrom).focus({preventScroll:true});postFrom=null});
 pd.addEventListener('click',e=>{if(e.target===pd||e.target.closest('button'))pd.close()});
 // tabs
 $$('[role=tablist]').forEach(l=>{const ts=$$('[role=tab]',l);
@@ -981,7 +986,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!
 nv.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)show(n+ +b.dataset.d)});
 s.addEventListener('scroll',()=>{const w=s.clientWidth;if(w){const i=Math.round(s.scrollLeft/w);if(i!==n){n=i;c.textContent=(n+1)+' / '+s.children.length}}},{passive:true});
 d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.evx'))d.close()});
-d.addEventListener('close',()=>{last&&last.focus()});
+d.addEventListener('close',()=>{last&&last.isConnected&&firstSet(last).focus({preventScroll:true})});
 d.addEventListener('keydown',e=>{if(!nv.hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();show(n+(e.key==='ArrowRight'?1:-1))}});})();
 </script><script>
 /* guided first visit: progress line and a claim button that stays in reach */
@@ -1030,7 +1035,10 @@ width();addEventListener('resize',width);if(window.ResizeObserver)new ResizeObse
 /* certificate cards, winning trade posts, trade breakdowns and past event photos drift left to right, without end. Each card is moved by the same
    transform, over the width of one set, so the copies take over exactly where the first set began */
 (()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||!window.IntersectionObserver||!window.ResizeObserver||!Element.prototype.animate)return;
-const SPEED=40,REST=4000,done=new WeakSet();
+const SPEED=40,REST=4000,done=new WeakSet(),rows=new Map();
+// "hide" takes a "view all" row off the page, so let go of it
+const prune=()=>rows.forEach((row,t)=>{if(!t.isConnected){row.stop();rows.delete(t)}});
+document.addEventListener('veil',()=>{prune();rows.forEach(row=>row.play())});
 function start(t){if(done.has(t))return;done.add(t);const s=t.closest('.slider');
  // a section copied by "view all" brings the copies along: drop them and start clean
  t.querySelectorAll(':scope>[data-mq]').forEach(x=>x.remove());
@@ -1041,7 +1049,7 @@ function start(t){if(done.has(t))return;done.add(t);const s=t.closest('.slider')
  const play=()=>{if(!anims.length)return;const on=vis&&!hover&&!keys&&!held&&!t.querySelector('details[open]')&&!Veil.open(),at=anims[0].currentTime||0;
   anims.forEach(a=>{a.pause();a.currentTime=at;if(on)a.play()})};
  const move=x=>{if(!anims.length)return;const at=((((x%P)+P)%P)/P||1-1e-6)*dur();anims.forEach(a=>a.currentTime=at)};
- const copy=()=>own.forEach(card=>{const c=card.cloneNode(true);c.dataset.mq='';c.setAttribute('aria-hidden','true');
+ const copy=()=>own.forEach((card,i)=>{const c=card.cloneNode(true);c.dataset.mq=i;c.setAttribute('aria-hidden','true');
   [c,...c.querySelectorAll('[id]')].forEach(x=>x.removeAttribute('id'));
   [c,...c.querySelectorAll('a,button,summary,input,[tabindex]')].forEach(x=>{if(x.matches('a,button,summary,input,[tabindex]'))x.tabIndex=-1});t.append(c)});
  const layout=()=>{if(!t.clientWidth)return;if(t.children.length===n)copy();
@@ -1051,9 +1059,11 @@ function start(t){if(done.has(t))return;done.add(t);const s=t.closest('.slider')
   const part=P?(pos()+P)/P:0;anims.forEach(a=>a.cancel());P=w;
   anims=[...t.children].map(c=>c.animate([{transform:'translateX('+-P+'px)'},{transform:'translateX(0)'}],{duration:dur(),iterations:Infinity}));
   anims.forEach(a=>{a.pause();a.currentTime=part*dur()});play()};
- document.addEventListener('veil',play);
+ 
  const size=new ResizeObserver(layout);[t,...own].forEach(x=>size.observe(x));
- new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis)t.querySelectorAll('img[loading="lazy"]').forEach(i=>{if(!i.closest('details'))i.loading='eager'});play()}).observe(t);
+ const seen=new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis)t.querySelectorAll('img[loading="lazy"]').forEach(i=>{if(!i.closest('details'))i.loading='eager'});play()});
+  seen.observe(t);
+  rows.set(t,{play,stop:()=>{size.disconnect();seen.disconnect();anims.forEach(a=>a.cancel());clearTimeout(wait)}});
  s.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;play()}});
  s.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;play()}});
  s.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;keys=true;play();
@@ -1075,7 +1085,7 @@ function start(t){if(done.has(t))return;done.add(t);const s=t.closest('.slider')
   [...t.children].forEach((c,k)=>{const d=k%n===i&&c.querySelectorAll('details')[j];if(d&&d.open!==e.target.open)d.open=e.target.open});play()},true);
 }
 const scan=()=>document.querySelectorAll('.track[aria-label="Prop Firm Achievements"],.track[aria-label="Winning Trades"],.track[aria-label="Past Events"],.track[aria-label="Trade Breakdowns"],.track[aria-label^="Ketsu:"]').forEach(start);
-scan();document.addEventListener('click',e=>{if(e.target.closest('[data-more]'))scan()});
+scan();document.addEventListener('click',e=>{if(e.target.closest('[data-more],[data-less]')){prune();scan()}});
 })();
 
 /* certificate buttons: hovering or focusing one fans that person's certificates out above it, pressing it shows them all
@@ -1113,7 +1123,7 @@ document.addEventListener('click',e=>{const s=e.target.closest('.pmd>summary');i
  cd.showModal();cd.scrollTo(0,0)});
 cd.addEventListener('click',e=>{if(e.target===cd||e.target.closest('.cdx'))cd.close()});
 // focus goes back to the button that was pressed, without bringing its fan up again
-cd.addEventListener('close',()=>{grid.replaceChildren();if(from&&from.isConnected)from.focus({preventScroll:true});quiet=null});
+cd.addEventListener('close',()=>{grid.replaceChildren();if(from&&from.isConnected){quiet=firstSet(from);quiet.focus({preventScroll:true})}quiet=null});
 addEventListener('hashchange',()=>{hide();if(cd.open)cd.close()});
 })();
 </script><script>/* the liquid metal rings are a large bundle (scripts/metal-home.jsx): it is fetched once the first button that wears one is about to be seen.

@@ -31,7 +31,7 @@ export default function ResultView({ firstName, result, confirmationSent, headin
       <p className="mc-sub">{result.intro}</p>
       <div className="mc-cards">
         <section className="mc-card" aria-labelledby="mc-numbers">
-          <h2 id="mc-numbers">Your numbers</h2>
+          <h2 id="mc-numbers">Your Numbers</h2>
           <ul className="mc-numbers">
             {result.numbers.map((line) => (
               <li key={line}>{line}</li>
@@ -39,7 +39,7 @@ export default function ResultView({ firstName, result, confirmationSent, headin
           </ul>
         </section>
         <section className="mc-card" aria-labelledby="mc-meaning">
-          <h2 id="mc-meaning">What it means</h2>
+          <h2 id="mc-meaning">What It Means</h2>
           <p>{result.meaning}</p>
         </section>
         <section className="mc-card mc-wide" aria-labelledby="mc-first-steps">

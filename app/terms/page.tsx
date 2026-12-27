@@ -26,7 +26,7 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 const SECTIONS: readonly LegalSection[] = [
   {
     id: 'what',
-    heading: 'What MAZAL is',
+    heading: 'What MAZAL Is',
     paragraphs: [
       'MAZAL is a trading community and a place to learn, powered by GN Club. We run workshops, discussions, events and a Discord server. We are not a broker, not an exchange and not an adviser. We do not take orders, hold money or manage accounts for anyone.',
       'By using our websites, the Money Check, or the community, you agree to these terms. If you do not agree, please do not use them.',
@@ -34,21 +34,21 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'advice',
-    heading: 'No financial advice',
+    heading: 'No Financial Advice',
     paragraphs: [
       'Everything we share is for education. That includes market insights, analyst setups, the Money Check result, live sessions, workshop material and chat in the community. None of it is financial, investment, legal or tax advice, and none of it is a personal recommendation. Think for yourself, do your own research, and speak to a licensed adviser before you make decisions about your money.',
     ],
   },
   {
     id: 'risk',
-    heading: 'Trading carries risk',
+    heading: 'Trading Carries Risk',
     paragraphs: [
       'Trading cryptocurrencies, gold and other instruments involves substantial risk and may result in the loss of all the money you put in. Trading carries risk, and any setup can lose. Past results do not promise future results. We make no guarantee of profit, income or any outcome, and nothing on our sites should be read as one. Only trade with money you can afford to lose.',
     ],
   },
   {
     id: 'access',
-    heading: 'Free access and funded access',
+    heading: 'Free Access and Funded Access',
     paragraphs: ['Learning is free. Setups need a funded account.'],
     items: [
       'Free: market insights, the beginner workshop and learning library, community discussions, and events and coffee meetups.',
@@ -61,14 +61,14 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'referral',
-    heading: 'Referral and fee share',
+    heading: 'Referral and Fee Share',
     paragraphs: [
       'MAZAL earns a share of the trading fees from members who open a BingX account with our referral code. This means we benefit when you trade there. It does not add to the fees you pay. You are free not to use the code and still join the free community.',
     ],
   },
   {
     id: 'funds',
-    heading: 'Your funds stay with you',
+    heading: 'Your Funds Stay with You',
     paragraphs: [
       'Your money sits in your own exchange account, in your own name. MAZAL never holds, receives, manages or trades your funds, and we will never ask you to send money to us or to a person in the community. Anyone who does is not acting for MAZAL, so please report it to us.',
       'Your relationship with the exchange is between you and the exchange. Its terms apply to your account there.',
@@ -76,7 +76,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'eligibility',
-    heading: 'Who can join',
+    heading: 'Who Can Join',
     items: [
       'You must be 18 or older.',
       'BingX is not available in some countries and regions. The exchange\'s own rules decide whether you can open an account, and you are responsible for following the laws and the exchange rules where you live.',
@@ -85,7 +85,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'conduct',
-    heading: 'Community conduct',
+    heading: 'Community Conduct',
     paragraphs: ['In our Discord and at our events, please:'],
     items: [
       'Be respectful. No harassment, hate or threats.',
@@ -98,26 +98,26 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'content',
-    heading: 'Our content',
+    heading: 'Our Content',
     paragraphs: [
       'The MAZAL name, logo, workshop material and site content belong to MAZAL or its partners. You may use them for your own learning. Please do not copy, resell or republish them without asking us first.',
     ],
   },
   {
     id: 'liability',
-    heading: 'Limits of our responsibility',
+    heading: 'Limits of Our Responsibility',
     paragraphs: [
       'We do our best to keep our sites and content accurate and available, but we provide them as they are, without any promise that they are error free or always online. To the extent the law allows, MAZAL and its team are not responsible for any trading loss, lost profit or other loss that comes from using our sites, content or community, or from your decisions with an exchange. Nothing here limits any right you have under the law that cannot be limited.',
     ],
   },
   {
     id: 'privacy',
-    heading: 'Your data',
+    heading: 'Your Data',
     paragraphs: [<>How we handle your details is explained in our <a href="/privacy">Privacy Policy</a>.</>],
   },
   {
     id: 'changes',
-    heading: 'Changes to these terms',
+    heading: 'Changes to These Terms',
     paragraphs: [
       'We may update these terms from time to time. The date at the top shows when they last changed. If you keep using MAZAL after a change, you accept the new terms.',
     ],

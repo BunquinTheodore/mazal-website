@@ -13,15 +13,15 @@ type Screen = { title: string; sub: string };
 
 const DONE: Record<ConfirmOutcome, Screen> = {
   sent: {
-    title: 'Your copy is on its way',
+    title: 'Your Copy Is on Its Way',
     sub: 'Check your inbox in a minute or two, and your spam folder if it is not there. The lessons for your first step are in our free Discord.',
   },
   already: {
-    title: 'You already confirmed',
+    title: 'You Already Confirmed',
     sub: 'Your copy was sent to your inbox. If you cannot find it, check your spam folder.',
   },
   unsubscribed: {
-    title: 'This address is unsubscribed',
+    title: 'This Address Is Unsubscribed',
     sub: 'We sent nothing, because you asked us not to email you.',
   },
 };
@@ -73,7 +73,7 @@ export default function ConfirmPanel({ email, token }: Props) {
   return (
     <div className="mc">
       <div className="mc-step" key="ask">
-        <h1 className="mc-title">One tap and your copy is on its way</h1>
+        <h1 className="mc-title">One Tap and Your Copy Is on Its Way</h1>
         <div className="slot" data-problem={Boolean(error)}>
           <p className="mc-sub">Confirm that this email address is yours and we will send your Money Check result.</p>
           <Problem id="mc-confirm-error" message={error} />

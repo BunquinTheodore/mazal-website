@@ -49,7 +49,7 @@ export default function IntroStep({ fields, headingRef, onEdit, onStart }: Props
   return (
     <div className="mc-step">
       <h1 className="mc-title" ref={headingRef} tabIndex={-1}>
-        See where your money stands in 3 minutes
+        See Where Your Money Stands in 3 Minutes
       </h1>
       <p className="mc-sub">Enter your monthly income and answer 15 questions. You get your numbers and one first step.</p>
       <form className="mc-form" onSubmit={onSubmit} noValidate>

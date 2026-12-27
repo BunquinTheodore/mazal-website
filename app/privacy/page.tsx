@@ -26,7 +26,7 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 const SECTIONS: readonly LegalSection[] = [
   {
     id: 'who',
-    heading: 'Who we are',
+    heading: 'Who We Are',
     paragraphs: [
       'MAZAL is a trading community powered by GN Club. This page covers the MAZAL websites: joinmazal.org, the Money Check and waitlist at early.joinmazal.org, and fx.joinmazal.org. In this policy, "we" and "us" mean the MAZAL team.',
       'We collect only what we need to run the Money Check, the waitlist, the workshops and the community. We write it plainly so you can see exactly what happens to your details.',
@@ -34,7 +34,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'collect',
-    heading: 'What we collect',
+    heading: 'What We Collect',
     paragraphs: ['It depends on what you use.'],
     items: [
       'Money Check: your first name, your email, your currency, your answers to the quiz, your result type, the date you took it, and where you came from, as a short tag on the link you clicked.',
@@ -50,21 +50,21 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'income',
-    heading: 'Your monthly income in the Money Check',
+    heading: 'Your Monthly Income in the Money Check',
     paragraphs: [
       'The monthly income you type into the Money Check is used once, to work out the result shown on your screen. We do not save it and we do not write it to our logs. It has no column in our records.',
     ],
   },
   {
     id: 'counts',
-    heading: 'Anonymous quiz counts',
+    heading: 'Anonymous Quiz Counts',
     paragraphs: [
       'We keep simple counts of how many people reach each step of the Money Check, grouped by the link tag they arrived with. These counts hold no name, no email and no other personal detail. We use them to see which links work and where people drop off.',
     ],
   },
   {
     id: 'use',
-    heading: 'How we use it',
+    heading: 'How We Use It',
     items: [
       'To show your Money Check result and send it to you.',
       'To email you about the waitlist, the community and workshops, if you asked to hear from us.',
@@ -75,7 +75,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'email',
-    heading: 'Emails and confirmation',
+    heading: 'Emails and Confirmation',
     paragraphs: [
       'When you take the Money Check, we show your result on screen right away. We then send one short email to the address you typed, with a link to confirm it is yours. We send at most one such email per address every 30 minutes. Only after you press the confirm button do we send the full result email, once.',
       'We do this so nobody can have a result mailed to an address that is not theirs. Opening the link alone does not confirm anything.',
@@ -83,7 +83,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'processors',
-    heading: 'Who handles your data for us',
+    heading: 'Who Handles Your Data for Us',
     paragraphs: ['We use these services to run the sites. Each one handles your data under its own terms and privacy policy.'],
     items: [
       'Google Sheets, through Google Apps Script, holds the Money Check and waitlist records.',
@@ -100,7 +100,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'cookies',
-    heading: 'Cookies and tracking',
+    heading: 'Cookies and Tracking',
     paragraphs: [
       'We do not use advertising cookies, and we do not run analytics scripts or tracking pixels on our sites. Our pages do not store tracking data in your browser.',
       'Links to Discord, Facebook, Instagram, X and BingX lead to other companies, which may set their own cookies once you are on their sites.',
@@ -109,7 +109,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'keep',
-    heading: 'How long we keep it',
+    heading: 'How Long We Keep It',
     paragraphs: [
       'We keep your details while you are on the list or in the community, and for as long as we need them to run the program. You can ask us to delete them at any time.',
       'If you unsubscribe, we mark your address as unsubscribed instead of erasing the row, so we remember not to email you again. Ask us if you want the row deleted completely.',
@@ -124,7 +124,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'rights',
-    heading: 'See, fix or delete your data',
+    heading: 'See, Fix or Delete Your Data',
     paragraphs: [
       <>Wherever you live, including the Philippines, you can ask us to show you what we hold about you, correct it, or delete it. Email {mail} from the address you used, tell us what you want, and we will reply. We may need to confirm it is really you before we act.</>,
       'Deleting your record from our sheet will not remove copies held by other services, such as your own Discord account or your BingX account. Contact those services for that.',
@@ -132,7 +132,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'referral',
-    heading: 'Our referral relationship with BingX',
+    heading: 'Our Referral Relationship with BingX',
     paragraphs: [
       'MAZAL earns a share of the trading fees when members open a BingX account with our referral code and trade there. This does not change the price you pay. We tell you so you know we have an interest in the code being used. See our Terms for more.',
     ],
@@ -144,7 +144,7 @@ const SECTIONS: readonly LegalSection[] = [
   },
   {
     id: 'changes',
-    heading: 'Changes to this policy',
+    heading: 'Changes to This Policy',
     paragraphs: ['If we change what we collect or how we use it, we will update this page and the date at the top.'],
   },
   {
