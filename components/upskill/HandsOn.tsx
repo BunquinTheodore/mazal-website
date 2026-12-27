@@ -28,7 +28,7 @@ export default function HandsOn() {
         <Reveal as="div" className="rv">
           <p className="eyebrow">You don&rsquo;t need any more courses</p>
           <h2>
-            You need someone to train you hands-on
+            You Need Someone to Train You Hands-On
           </h2>
           <p className="sub">Kaya what we do inside Mazal is:</p>
           <ul className="ticks up-teach">
@@ -46,7 +46,7 @@ export default function HandsOn() {
         <Reveal as="div" className="rv card up-perks">
           <div className="up-perks-copy">
             <h3>
-              Hindi ka lang panalo sa course. <span className="g">Pati sa giveaways rin.</span>
+              Hindi Ka Lang Panalo sa Course. <span className="g">Pati sa Giveaways Rin</span>
             </h3>
             <p>
               Inside, you&rsquo;re not just gonna learn. Tututukan ka namin nang bongga.

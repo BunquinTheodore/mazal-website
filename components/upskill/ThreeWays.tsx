@@ -6,21 +6,21 @@ import { JOIN_HREF } from './links';
 const WAYS = [
   {
     num: '01',
-    title: 'Crypto airdrops',
+    title: 'Crypto Airdrops',
     body: 'Learn how to research airdrops and tell high quality projects from low quality ones. It takes your time and effort.',
     img: '/assets/images/asset-016.jpg',
     alt: 'Laptop showing a crypto dashboard',
   },
   {
     num: '02',
-    title: 'Crypto trading',
+    title: 'Crypto Trading',
     body: 'Learn to analyze the market on both sides: reading charts, planning trades and managing risk. Trading carries risk.',
     img: '/assets/images/asset-088.jpg',
     alt: 'Close-up of a live trading chart on a laptop',
   },
   {
     num: '03',
-    title: 'Crypto jobs',
+    title: 'Crypto Jobs',
     body: 'Learn about working in the Web3 industry: customer service, finance, engineering, and more.',
     img: '/assets/images/asset-079.jpg',
     alt: 'MAZAL mentor talking one-on-one with a member',
@@ -33,7 +33,7 @@ export default function ThreeWays() {
       <div className="wrap">
         <Reveal as="div" className="rv center">
           <h2>
-            There are 3 ways to build crypto skills
+            There Are 3 Ways to Build Crypto Skills
           </h2>
           <p className="sub">Do you know where to start?</p>
         </Reveal>
@@ -53,7 +53,7 @@ export default function ThreeWays() {
 
         <Reveal as="div" className="rv card up-band">
           <p className="up-band-text">
-            All of these fall under one community: Mazal
+            All of These Fall Under One Community: Mazal
           </p>
           <div className="up-band-cta">
             <span>If you want to learn and master trading</span>

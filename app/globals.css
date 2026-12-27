@@ -1,5 +1,5 @@
 /* Every page except the homepage uses this sheet. The homepage is one static file, public/brand/index.html.
-   Both sides share one look: flat black, lowercase Inter Display Bold for headlines, numbers and buttons, Geist for the
+   Both sides share one look: flat black, Inter Display Bold for headlines, numbers and buttons, Geist for the
    rest, white buttons with a 12px corner, one ease. Colour comes only from the glass and from data. */
 
 @font-face{font-family:"Inter Display";font-weight:700;font-display:swap;src:url(/brand/fonts/inter-display-700.woff2) format("woff2")}
@@ -20,7 +20,7 @@
 /* LOADER. The same light, glass and mark as on the homepage (the notes are in public/brand/index.html), markup in
    components/Loader.tsx. It plays on a real page load only, never when moving between pages of this app.
    What differs per page is where the mark lands: --x and --y are the centre of the mark in that page's header.
-   The default is the small bar in the corner. The bar with the menu stands in the middle and is 710px wide.
+   The default is the small bar in the corner. The bar with the menu stands in the middle and is 730px wide.
    The glass goes dark once the mark has left it. Only the pages with a glass of their own keep it (app/discord/discord.css). */
 .ld{--s:300px;--k:.10466;--x:calc(clamp(14px,2.2vw,32px) + 35px);--y:43px;position:fixed;inset:0;z-index:99;overflow:hidden;contain:strict;pointer-events:none;visibility:hidden;animation:ld 1.2s}
 .ld *{position:absolute;display:block}
@@ -40,7 +40,7 @@
 @keyframes ld-out{to{opacity:0}}
 @keyframes ld-dark{from{transform:translateX(-38%) skewX(-8deg)}to{transform:translateX(54%) skewX(-8deg)}}
 @keyframes ld-off{to{opacity:0}}
-:root:has(.navlinks) .ld{--x:calc(50% - 320px)}
+:root:has(.navlinks) .ld{--x:calc(50% - 330px)}
 @media(max-width:820px){:root:has(.bar:not(.only)) .ld{--x:45px}}
 @media(max-width:820px),(max-height:560px){.ld{--s:232px;--k:.13533}}
 @media(prefers-reduced-motion:reduce){.ld{animation:ld .4s!important}.ld *{animation:none!important}.ld .ld-dark{inset:0;width:auto;background:#000;animation:ld-off .2s .2s both!important}.ld .ld-glass,.ld .ld-head{display:none}.ld-fly{transform:translate(calc(var(--x) - 50% - var(--s)*.1136),calc(var(--y) - 50% + var(--s)*.0116))}.ld-mark{transform:scale(var(--k))}}
@@ -58,7 +58,7 @@ button,input,select,textarea{font-family:inherit;touch-action:manipulation}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #fafafa;outline-offset:4px;border-radius:6px}
 
-h1,h2,h3{font-family:var(--f-display);font-weight:700;text-transform:lowercase;text-wrap:balance;overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;overflow-wrap:break-word}
 h1{font-size:clamp(40px,5.8vw,76px);line-height:1;letter-spacing:-.04em}
 h2{font-size:clamp(34px,4.4vw,56px);line-height:1.02;letter-spacing:-.04em}
 h3{font-size:24px;line-height:1.15;letter-spacing:-.025em}
@@ -98,10 +98,10 @@ section[id]{scroll-margin-top:calc(-1*clamp(20px,3.4vw,52px))}
 .brand,.fbrand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:700 23px/1 var(--f-display);letter-spacing:-.04em;text-transform:lowercase;white-space:nowrap}
 .brand img,.fbrand img,.brand svg{width:30px;height:auto;aspect-ratio:626/577}
 .navlinks{display:flex;gap:22px}
-.navlinks a{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--t2);font-weight:500;font-size:17px;text-transform:lowercase;white-space:nowrap;transition:color .15s}
+.navlinks a{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--t2);font-weight:500;font-size:17px;white-space:nowrap;transition:color .15s}
 .navlinks a::after{content:"";position:absolute;inset:auto 0 8px;height:2px;background:#fafafa;transform:scaleX(0);transform-origin:0 0;transition:transform .2s var(--ez)}
 .navlinks [aria-current]{color:#fff}.navlinks [aria-current]::after{transform:none}
-.navbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:11px;background:#fafafa;color:#0a0a0a;font:700 17px/1 var(--f-display);letter-spacing:-.015em;text-transform:lowercase;white-space:nowrap;transition:background-color .2s,transform .25s var(--ez)}
+.navbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:11px;background:#fafafa;color:#0a0a0a;font:700 17px/1 var(--f-display);letter-spacing:-.015em;white-space:nowrap;transition:background-color .2s,transform .25s var(--ez)}
 .navbtn-short,.navburger,.navdrawer{display:none}
 @media(hover:hover){.navlinks a:hover{color:#fff}.navlinks a:hover::after{transform:none}}
 @media(max-width:820px){
@@ -114,7 +114,7 @@ section[id]{scroll-margin-top:calc(-1*clamp(20px,3.4vw,52px))}
   .navdrawer{display:flex;flex-direction:column;position:fixed;inset:0;z-index:80;padding:104px 24px 32px;overflow-y:auto;overscroll-behavior:contain;background:var(--ink);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
   .navdrawer.open{opacity:1;visibility:visible;transition-delay:0s}
   .navdrawer-links{display:flex;flex-direction:column;flex:1}
-  .navdrawer-links a:not(.navbtn){display:flex;align-items:center;min-height:60px;border-bottom:1px solid var(--stroke);font:700 28px/1.1 var(--f-display);letter-spacing:-.035em;text-transform:lowercase}
+  .navdrawer-links a:not(.navbtn){display:flex;align-items:center;min-height:60px;border-bottom:1px solid var(--stroke);font:700 28px/1.1 var(--f-display);letter-spacing:-.035em}
   .navdrawer-links a:not(.navbtn):active{color:var(--dim)}
   .navdrawer-links .navbtn{min-height:56px;margin-top:28px;font-size:18px;border-radius:12px}
 }
@@ -134,7 +134,7 @@ section[id]{scroll-margin-top:calc(-1*clamp(20px,3.4vw,52px))}
 footer{padding:56px 0 48px;border-top:1px solid var(--stroke);color:var(--t3);font-size:16px}
 .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
 .fgrid p{max-width:300px;margin-top:8px}
-.fgrid h4{margin-bottom:6px;color:var(--t1);font-weight:500;font-size:17px;line-height:44px;text-transform:lowercase}
+.fgrid h4{margin-bottom:6px;color:var(--t1);font-weight:500;font-size:17px;line-height:44px}
 .fgrid a{display:flex;align-items:center;min-height:36px;width:fit-content;transition:color .15s}
 #risk{max-width:860px;margin:0 auto}#risk strong{color:var(--t1);font-weight:500}
 .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:40px;padding-top:24px;border-top:1px solid var(--stroke)}
@@ -162,7 +162,7 @@ footer{padding:56px 0 48px;border-top:1px solid var(--stroke);color:var(--t3);fo
 .faq{max-width:820px;margin-top:32px}
 .q{border-top:1px solid var(--gstroke)}
 .q:last-child{border-bottom:1px solid var(--gstroke)}
-.q button{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:72px;padding:18px 4px;border:0;background:none;color:var(--t1);font:700 22px/1.25 var(--f-display);letter-spacing:-.025em;text-align:left;text-transform:lowercase}
+.q button{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:72px;padding:18px 4px;border:0;background:none;color:var(--t1);font:700 22px/1.25 var(--f-display);letter-spacing:-.025em;text-align:left}
 .q button::after{content:"";flex:none;width:18px;height:18px;margin-right:4px;background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat;transition:transform .2s var(--ez)}
 .q button:active{color:var(--dim)}
 .q.open button::after{transform:rotate(45deg)}
@@ -360,7 +360,7 @@ footer{padding:56px 0 48px;border-top:1px solid var(--stroke);color:var(--t3);fo
 .gm3 figure:first-child{grid-column:1/-1;aspect-ratio:16/7.2}
 .gm2,.gm1{grid-template-columns:1fr}.gm2 figure{aspect-ratio:16/8.5}
 .gcoming{display:grid;place-content:center;gap:10px;min-height:280px;border:1px dashed var(--gstroke);border-radius:18px;text-align:center}
-.gbig{font:700 clamp(28px,3.4vw,44px)/1.05 var(--f-display);letter-spacing:-.035em;text-transform:lowercase}
+.gbig{font:700 clamp(28px,3.4vw,44px)/1.05 var(--f-display);letter-spacing:-.035em}
 .gcoming p{color:var(--t3)}
 .gwhy{border-top:1px solid var(--stroke)}
 .gwhy-lede{max-width:660px;margin-top:20px;color:var(--t2);font-size:20px}

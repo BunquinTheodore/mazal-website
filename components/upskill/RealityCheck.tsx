@@ -13,7 +13,7 @@ export default function RealityCheck() {
         <Reveal as="div" className="rv">
           <p className="eyebrow">This isn&rsquo;t a secret but...</p>
           <h2>
-            Prices are rising. <span className="g">Learning new skills can help.</span>
+            Prices Are Rising. <span className="g">Learning New Skills Can Help</span>
           </h2>
         </Reveal>
 
@@ -31,7 +31,7 @@ export default function RealityCheck() {
 
       <div className="wrap">
         <Reveal as="div" className="rv up-pain-head">
-          <h3>There is no shortcut.</h3>
+          <h3>There Is No Shortcut</h3>
           <p className="sub">This is you. You want to upskill, but you don&rsquo;t know where to start.</p>
         </Reveal>
         <div className="up-pains">

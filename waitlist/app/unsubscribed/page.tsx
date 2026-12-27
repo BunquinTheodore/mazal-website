@@ -9,7 +9,7 @@ export default async function Unsubscribed({ searchParams }: { searchParams: Pro
     <main className="page plain">
       <Lockup />
       <section className="hero">
-        <h1 className="headline small">{failed ? 'that link did not work.' : 'you\u2019re unsubscribed.'}</h1>
+        <h1 className="headline small">{failed ? 'That Link Did Not Work' : 'You\u2019re Unsubscribed'}</h1>
         <div className="say">
           <p className="sub">
             {failed

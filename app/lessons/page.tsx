@@ -41,7 +41,7 @@ const list = (
 export default function LessonsPage() {
   return (
     <GlassPage below={list}>
-      <h1>14 free trading lessons.</h1>
+      <h1>14 Free Trading Lessons</h1>
       <p className="dj-lead">each one takes about three minutes and stands on its own, so start with whatever&apos;s costing you most right now.</p>
     </GlassPage>
   );

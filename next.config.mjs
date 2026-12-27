@@ -55,13 +55,11 @@ function homepagePolicy() {
   const html = readFileSync(new URL('public/brand/index.html', import.meta.url), 'utf8').replace(/\r\n?/g, '\n');
   const inline = [...html.matchAll(/<script(?![^>]*\ssrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)];
   const hashes = inline.map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
-  const googleFonts = html.includes('https://fonts.googleapis.com/');
   const humanCheck = 'https://challenges.cloudflare.com';
   return contentPolicy({
     'script-src': `'self' ${isDev ? "'unsafe-inline'" : hashes.join(' ')} ${humanCheck}`,
     // The competition videos load Facebook's player in a frame after a tap.
     'frame-src': `${humanCheck} https://www.facebook.com`,
-    ...(googleFonts && { 'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com", 'font-src': "'self' https://fonts.gstatic.com" }),
   });
 }
 
@@ -97,6 +95,9 @@ const nextConfig = {
           { key: 'Content-Security-Policy', value: contentPolicy() },
         ],
       },
+      // The homepage's pictures and fonts keep their names when they change, so a browser holds them for a while and no longer.
+      { source: '/brand/img/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+      { source: '/brand/fonts/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=604800' }] },
       // For the same header, the last rule that fits a path counts.
       policy('/', homepage),
       policy('/brand/index.html', homepage),

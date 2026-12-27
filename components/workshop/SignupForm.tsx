@@ -72,7 +72,7 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
   if (status === 'success') {
     return (
       <div className="paper" style={{ display: 'grid', minHeight: height }}>
-        <Sent title="You&rsquo;re on the list">
+        <Sent title="You&rsquo;re on the List">
           <p>
             Thanks for signing up. Our team will review your submission and reach out with your workshop slot
             details soon. In the meantime, join the community so you don&rsquo;t miss anything.

@@ -4,7 +4,7 @@ export default function GNWhy() {
   return (
     <Reveal as="section" className="gwhy rv">
       <p className="eyebrow">WHY CHOOSE US</p>
-      <h2>The network. The experience.<br />The execution.</h2>
+      <h2>The Network. The Experience.<br />The Execution</h2>
       <p className="gwhy-lede">When you partner with GN Club, you&rsquo;re tapping into one of the most connected and established community networks in the Philippine Web3 scene.</p>
       <div className="gwhy-grid">
         <div className="gwhy-card">

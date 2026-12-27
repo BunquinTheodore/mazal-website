@@ -2,15 +2,15 @@ import Reveal from '@/components/Reveal';
 
 const IMAGINE = [
   {
-    title: 'Learn at your own pace',
+    title: 'Learn at Your Own Pace',
     body: 'Imagine learning on your own schedule. Easy to start. Hawak mo ang oras mo.',
   },
   {
-    title: 'Both sides of the market',
+    title: 'Both Sides of the Market',
     body: 'Imagine understanding how the market can move in both directions, and how to manage the risk.',
   },
   {
-    title: 'Five years from now',
+    title: 'Five Years From Now',
     body: 'Imagine the skills you could build five years from now, one lesson at a time.',
   },
 ];
@@ -22,7 +22,7 @@ export default function ImagineStory() {
         <Reveal as="div" className="rv center">
           <p className="eyebrow">Now take a moment to</p>
           <h2>
-            Imagine these
+            Imagine These
           </h2>
         </Reveal>
 

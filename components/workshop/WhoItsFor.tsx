@@ -9,7 +9,7 @@ export default function WhoItsFor({
     <section id="who">
       <Reveal as="div" className="wrap center rv">
         <p className="eyebrow">Who it&rsquo;s for</p>
-        <h2>Start exactly where you are</h2>
+        <h2>Start Exactly Where You Are</h2>
       </Reveal>
       <Reveal as="div" className="wrap rv">
         <ul className="wlist">

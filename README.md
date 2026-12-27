@@ -37,9 +37,8 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 - `components/*.tsx` — one component per MAZAL homepage section (`Hero`, `About`, `Highlights`, `Benefits`, `Performance`, `Partners`, `Testimonials`, `FAQ`, `CTA`, `Footer`, `Nav`), plus shared primitives `Reveal.tsx` (scroll-reveal), `Words.tsx` (per-word span splitting for the headline animation), `Counter.tsx` (animated stat counter), `AutoVideo.tsx` (plays/pauses video on scroll into view), `PoweredChip.tsx`.
 - `components/gn/*.tsx` — GN Club page sections: `GNHero`, `GNTicker`, `GNPortfolio`, `GNWhy`, `GNPartnerCTA`, `GNFooter`.
 - `components/workshop/*.tsx` — shared building blocks for `/workshop` and `/live`: `WorkshopHero`, `WhoItsFor`, `WhatYoullLearn`, `PhotoGallery` (renders dashed-border placeholder boxes, no real photos yet), `HowItWorks`, `Perks`, `SignupForm`, `WorkshopFAQ`, `StickyJoinBar`, `RiskDisclaimer`.
-- `public/assets/images/` (94 files) and `public/assets/fonts/` — real site assets, extracted via `scripts/extract-assets.cjs` from the original single-file HTML export.
+- `public/assets/images/` (94 files) and `public/assets/fonts/` — real site assets, extracted from the original single-file HTML export.
 - `public/videos/` — the two event aftermovie `.mp4` files used by `Highlights.tsx`.
-- `mazal-website/` — the original pre-Next.js single-file HTML export, kept in the repo as source-of-truth reference (not served by the app).
 
 ## 4. What exists
 

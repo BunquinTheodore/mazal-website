@@ -47,13 +47,13 @@
 .jp-value-group .hint { margin-top: 14px; }
 
 .jp-guarantee { padding: 40px 0; border-block: 1px solid var(--gstroke); }
-.jp-statement { font: 700 clamp(38px, 6.6vw, 68px)/1 var(--f-display); letter-spacing: -0.04em; text-transform: lowercase; text-wrap: balance; }
+.jp-statement { font: 700 clamp(38px, 6.6vw, 68px)/1 var(--f-display); letter-spacing: -0.04em; text-wrap: balance; }
 .jp-guarantee p + p { max-width: 600px; margin-top: 18px; color: var(--t2); font-size: 20px; }
 
 .jp-photo-strip { position: relative; isolation: isolate; display: flex; align-items: flex-end; width: 100%; aspect-ratio: 16 / 7; min-height: 200px; border-radius: 18px; overflow: hidden; }
 .jp-photo-strip img { z-index: -1; object-fit: cover; object-position: center 30%; filter: grayscale(1) contrast(1.08) brightness(0.8); }
 .jp-photo-strip::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 40%, rgba(0, 0, 0, 0.85)); }
-.jp-photo-strip span { padding: 20px 22px; font: 700 28px/1.1 var(--f-display); letter-spacing: -0.035em; text-transform: lowercase; }
+.jp-photo-strip span { padding: 20px 22px; font: 700 28px/1.1 var(--f-display); letter-spacing: -0.035em; }
 
 .jp-urgency { display: flex; gap: 10px; margin: 16px 0 28px; color: var(--t2); }
 .jp-urgency svg { flex: none; margin-top: 0.27em; }

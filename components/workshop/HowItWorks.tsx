@@ -9,7 +9,7 @@ export default function HowItWorks({
     <section id="how">
       <Reveal as="div" className="wrap center rv">
         <p className="eyebrow">How it works</p>
-        <h2>Three steps to your slot</h2>
+        <h2>Three Steps to Your Slot</h2>
       </Reveal>
       <Reveal as="div" className="wrap rv">
         <div className="wsteps">

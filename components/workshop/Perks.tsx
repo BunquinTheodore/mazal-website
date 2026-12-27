@@ -5,7 +5,7 @@ export default function Perks() {
     <section id="perks">
       <Reveal as="div" className="wrap center rv">
         <p className="eyebrow">Bonus</p>
-        <h2>More than just the workshop</h2>
+        <h2>More Than Just the Workshop</h2>
       </Reveal>
       <Reveal as="div" className="wrap rv">
         <div className="wperk">

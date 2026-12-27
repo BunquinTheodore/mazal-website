@@ -5,7 +5,7 @@ export default function WhatYoullLearn() {
     <section id="learn">
       <Reveal as="div" className="wrap center rv">
         <p className="eyebrow">What you&rsquo;ll learn</p>
-        <h2>Built for people who&rsquo;ve never traded</h2>
+        <h2>Built for People Who&rsquo;ve Never Traded</h2>
       </Reveal>
       <Reveal as="div" className="wrap rv">
         <div className="wtodo">
