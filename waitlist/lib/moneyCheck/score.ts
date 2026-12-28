@@ -93,7 +93,7 @@ function savingsLines(answers: Answers): [string, string] {
 }
 
 const INVEST_COPY = {
-  headline: 'Your money is sitting still',
+  headline: 'Your Money Is Sitting Still',
   intro: 'You keep part of what you earn, and that habit is the hard one to build.',
 };
 
@@ -136,7 +136,7 @@ function copyFor(kind: ResultKind, answers: Answers, incomeMeaning: string): Omi
   const littleLeft = answers[Q_KEPT] === 'A' || answers[Q_KEPT] === 'B';
   return {
     kind,
-    headline: 'Your income is the ceiling',
+    headline: 'Your Income Is the Ceiling',
     intro: littleLeft
       ? 'Almost everything you earn is spent by month-end. Budgeting harder has a limit, because there is little left to cut.'
       : 'You keep part of what you earn, and your answers still point to income as the limit. Saving harder only goes so far, because the amount coming in sets the pace.',

@@ -58,9 +58,3 @@ export function checkRequest(request: CheckRequest): GateCheck {
   const nameIsFine = validateSubmission({ ...request, email: KNOWN_GOOD_EMAIL }).ok;
   return { ok: false, field: nameIsFine ? 'email' : 'firstName', error: checked.error };
 }
-
-/** "Your money is sitting still" becomes "your money is sitting still." to follow a name. */
-export function afterName(headline: string): string {
-  const text = headline.trim().replace(/\.+$/, '');
-  return `${text.charAt(0).toLowerCase()}${text.slice(1)}.`;
-}

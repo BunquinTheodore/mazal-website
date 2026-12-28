@@ -1,6 +1,6 @@
 /** The page logic behind /check: screen changes, field checks and the API call. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { afterName, buildRequest, checkIntro, checkRequest, OTHER_CURRENCY } from '@/components/moneyCheck/checks';
+import { buildRequest, checkIntro, checkRequest, OTHER_CURRENCY } from '@/components/moneyCheck/checks';
 import {
   flowReducer,
   initialState,
@@ -100,10 +100,6 @@ describe('field checks', () => {
     expect(checkRequest(request)).toMatchObject({ ok: false, field: 'email' });
     expect(checkRequest({ ...request, firstName: '' })).toMatchObject({ ok: false, field: 'firstName' });
     expect(checkRequest({ ...request, email: 'a@b.co' })).toEqual({ ok: true });
-  });
-
-  it('lowers a headline so it can follow a name', () => {
-    expect(afterName('Your money is sitting still')).toBe('your money is sitting still.');
   });
 });
 

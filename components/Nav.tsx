@@ -64,9 +64,9 @@ export default function Nav() {
   return (
     <>
     <nav className="bar" aria-label="Main">
-      <a className="brand" href="/#home">
-        <Image src="/brand/mark.svg" alt="MAZAL logo" width={130} height={120} unoptimized />
-        MAZAL
+      <a className="brand" href="/#home" aria-label="Mazal home">
+        <Image src="/brand/mark.svg" alt="" width={130} height={120} unoptimized />
+        azal
       </a>
       <div className="navlinks">
         {NAV_LINKS.map((l) => l.page ? (
