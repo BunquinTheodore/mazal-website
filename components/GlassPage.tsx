@@ -14,7 +14,7 @@ export default function GlassPage({ children, below }: Props) {
       <div className="bar only">
         <a className="brand" href="/" aria-label="Mazal, home">
           <svg viewBox="0 0 626 577" aria-hidden="true"><polygon points="0,0 183,0 313,380 441,0 626,0 626,214 581,214 581,330 626,330 626,577 0,577 0,330 44,330 44,214 0,214" fill="currentColor" /></svg>
-          <span>mazal</span>
+          <span>azal</span>
         </a>
       </div>
       <div className="dj-body">

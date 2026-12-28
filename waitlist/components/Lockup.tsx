@@ -6,7 +6,7 @@ export default function Lockup() {
     <header className="top">
       <span className="lockup" role="img" aria-label="MAZAL">
         <Mark className="lockup-mark" />
-        <span className="lockup-word">mazal</span>
+        <span className="lockup-word">azal</span>
       </span>
     </header>
   );

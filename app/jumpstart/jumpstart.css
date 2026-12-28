@@ -1,8 +1,8 @@
 /* Layout of /jumpstart, a one-column page for people who arrive from an ad. Type, buttons, chips, the form and the reveal
    come from app/globals.css. */
 
-/* where the loader leaves the mark: this header is 361px wide */
-:root:has(.jp-bar) .ld { --x: calc(50% - 145.6px); }
+/* where the loader leaves the mark: this header is 341px wide */
+:root:has(.jp-bar) .ld { --x: calc(50% - 135.8px); }
 
 .jp-bar { gap: 14px; }
 .jp-tag { color: var(--t3); font-size: 16px; line-height: 1.15; text-transform: lowercase; }

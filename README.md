@@ -179,7 +179,7 @@ Read this before editing the homepage.
 **Decided**
 
 - Headings, titles and navigation use title case. Month names are capitalized. Headings carry no ending period.
-- The homepage wordmark is the glass logo followed by "azal", because the logo is the M. Other pages still say "mazal" and were not changed.
+- The homepage wordmark is the glass logo followed by "azal", because the logo is the M. Other page headers changed to match on 2026-12-29.
 - Certificate, winning trade, trade card and past event rows move from left to right across the full width. No "pause motion" button: the owner said no. Rows pause on hover, focus and touch, and stay still under reduced motion.
 - Inter is self hosted in `public/brand/fonts`. No Google Fonts request on the homepage.
 - The old `mazal-website/` export and `scripts/extract-assets.cjs` were removed.
@@ -208,3 +208,11 @@ Read this before editing the homepage.
 - Other page headers (`components/GlassPage.tsx`, `waitlist/components/Lockup.tsx`) still read "mazal".
 - Desktop largest paint and the small slow phone layout shift (see above) are not investigated.
 - `response.html` (a saved page from another project) and the drafts under `docs/` are untracked. Do not commit them by accident.
+
+### 2026-12-29: Quiz title case and "azal" headers ([issue #24](https://github.com/BunquinTheodore/mazal-website/issues/24))
+
+- Money Check questions and result headlines use title case. The result screen shows "Name, Your Money Is Sitting Still" with no ending period.
+- Page headers on the Next.js and waitlist pages show the logo followed by "azal", like the homepage.
+- A centered header is 20px narrower with the shorter word, so the two loader landing positions were updated (`app/globals.css`, `app/jumpstart/jumpstart.css`). No other style changed.
+- Not changed: footers, body copy, the two onboarding screens, and `fx/`, whose wordmark already reads as M and AZAL FX. Answer options and the result's "Your first step" card titles stay in sentence case.
+- This closes the quiz title case and header items listed as not done above.

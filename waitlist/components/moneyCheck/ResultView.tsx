@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { MoneyResult } from '@/lib/moneyCheck/score';
 import { SITE } from '@/lib/site';
-import { afterName, tidyName } from './checks';
+import { tidyName } from './checks';
 
 type Props = {
   firstName: string;
@@ -26,7 +26,7 @@ export default function ResultView({ firstName, result, confirmationSent, headin
   return (
     <div className="mc-step mc-result">
       <h1 className="mc-title" ref={headingRef} tabIndex={-1}>
-        {tidyName(firstName)}, {afterName(result.headline)}
+        {tidyName(firstName)}, {result.headline}
       </h1>
       <p className="mc-sub">{result.intro}</p>
       <div className="mc-cards">

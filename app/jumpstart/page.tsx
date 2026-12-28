@@ -17,9 +17,9 @@ export default function JumpstartPage() {
   return (
     <div className="jp-page">
       <header className="bar jp-bar">
-        <a href="/" className="brand">
+        <a href="/" className="brand" aria-label="Mazal home">
           <Image src="/brand/mark.svg" alt="" width={130} height={120} unoptimized />
-          MAZAL
+          azal
         </a>
         <span className="jp-tag">A GN Club Community</span>
         <a
