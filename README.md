@@ -216,3 +216,11 @@ Read this before editing the homepage.
 - A centered header is 20px narrower with the shorter word, so the two loader landing positions were updated (`app/globals.css`, `app/jumpstart/jumpstart.css`). No other style changed.
 - Not changed: footers, body copy, the two onboarding screens, and `fx/`, whose wordmark already reads as M and AZAL FX. Answer options and the result's "Your first step" card titles stay in sentence case.
 - This closes the quiz title case and header items listed as not done above.
+
+### 2026-12-29: Homepage first paint and layout shift ([issue #26](https://github.com/BunquinTheodore/mazal-website/issues/26))
+
+- The first page was painted, hidden by the page script and faded in again. Its entrance now starts at the first paint and keeps running.
+- The entrance starts at opacity 0.01, not 0. It looks the same, and Chrome then counts the text as painted when the fade starts, not when it ends. Part of the largest paint gain is this measurement difference.
+- The dark glow behind the quiz text hung on `.qc`, which moves during the entrance, so it jumped when the animation ended. It now hangs on `.qp`, its resting position.
+- Measured locally in headless Chromium, 7 alternating runs each, median largest paint before and after: desktop 1140 to 304 ms, desktop throttled to 10 Mbps 1068 to 268 ms, slow phone 1136 to 604 ms. Layout shift is 0 in every run after (was 0.030 and 0.063).
+- This closes the largest paint and layout shift items listed as open above.
