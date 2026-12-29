@@ -113,7 +113,7 @@ function copyFor(kind: ResultKind, answers: Answers, incomeMeaning: string): Omi
       ...INVEST_COPY,
       kind,
       meaning: 'You already invest with rules. The open question is whether those rules hold on a bad day.',
-      stepsTitle: 'Your first step',
+      stepsTitle: 'Your First Step',
       steps: ['The 10-trade audit, "Why You Gave It Back", is coming soon. Join the Discord and you will hear first.'],
       next: 'Join our free Discord. You get lessons on money and investing, and people who answer when you ask.',
     };
@@ -125,7 +125,7 @@ function copyFor(kind: ResultKind, answers: Answers, incomeMeaning: string): Omi
       kind,
       meaning:
         'If most of what you keep sits in cash or a regular bank account, ask your bank what rate it pays. Then check how much prices rose this year. If prices rose faster, your savings buy less every year you leave them there. Saving protects you. Growing money takes investing, and investing carries risk, so the rules come first and the money second.',
-      stepsTitle: 'Your first step',
+      stepsTitle: 'Your First Step',
       steps: [
         'Learn how investing works and write your own rules before you put money in: how much you can afford to risk, and when you get out.',
       ],
@@ -141,7 +141,7 @@ function copyFor(kind: ResultKind, answers: Answers, incomeMeaning: string): Omi
       ? 'Almost everything you earn is spent by month-end. Budgeting harder has a limit, because there is little left to cut.'
       : 'You keep part of what you earn, and your answers still point to income as the limit. Saving harder only goes so far, because the amount coming in sets the pace.',
     meaning: incomeMeaning,
-    stepsTitle: 'Your first steps, in order',
+    stepsTitle: 'Your First Steps, in Order',
     steps: [
       'Add one source of income outside your main one. Start with a skill you can already sell.',
       'Build a buffer of one month of bills.',
