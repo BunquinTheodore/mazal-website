@@ -109,7 +109,11 @@ const nextConfig = {
     const origin = resolveCheckOrigin();
     return {
       // The homepage is the static page in public/brand. Remove this to get app/page.tsx back.
-      beforeFiles: [{ source: '/', destination: '/brand/index.html' }],
+      beforeFiles: [
+        // The free guide has a host of its own. Every other host gets the homepage.
+        { source: '/', has: [{ type: 'host', value: 'freeguide.joinmazal.org' }], destination: '/freeguide/index.html' },
+        { source: '/', destination: '/brand/index.html' },
+      ],
       afterFiles: [
         { source: '/check', destination: `${origin}/check` },
         { source: '/api/check', destination: `${origin}/api/check` },

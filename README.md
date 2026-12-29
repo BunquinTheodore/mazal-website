@@ -231,3 +231,7 @@ Read this before editing the homepage.
 - Photos are real community shots from `public/assets/images`. The program lists seven parts in `WhatYoullLearn.tsx`. The unfinished perks section was removed.
 - This replaces the temporary redirects from issue #28.
 - The sign-up form asks for an email (also on `/jumpstart`). The team notification uses it as the reply address.
+
+### Free guide (freeguide.joinmazal.org)
+
+`public/freeguide/index.html` is a static page with its script in `guide.js`. A rewrite in `next.config.mjs` serves it at `/` on that host only. The domain must be added to the `mazal-website` Vercel project, with a CNAME record at Namecheap.

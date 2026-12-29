@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Free Guide to Investing | MAZAL</title>
+<meta name="description" content="Free lessons, a trading journal, a money tracker and the Money Check from Mazal.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://freeguide.joinmazal.org/">
+<link rel="icon" href="/brand/icon.svg">
+<style>
+@font-face{font-family:"Inter Display";font-weight:700;src:url(/brand/fonts/inter-display-700.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:100 900;src:url(/brand/fonts/geist.woff2) format("woff2")}
+:root{color-scheme:dark;--t1:#fafafa;--t2:#d4d4d8;--t3:#a1a1aa;--ez:cubic-bezier(.2,.7,.2,1);--pad:clamp(20px,5vw,56px);--gap:clamp(24px,3vw,40px);
+--display:"Inter Display",Arial,sans-serif;--body:Geist,Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;hyphens:none;-webkit-hyphens:none}
+html{background:#000;scroll-behavior:smooth}
+body{background:#000;color:var(--t1);font:400 18px/1.55 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+::selection{background:#fafafa;color:#000}
+img,svg{display:block}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+p{text-wrap:pretty}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.04em}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}
+.wrap{width:100%;max-width:calc(1180px + 2*var(--pad));margin:0 auto;padding-inline:var(--pad)}
+.line{display:block}
+.nb{white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 28px;border:2px solid #fafafa;border-radius:12px;background:#fafafa;color:#0a0a0a;font:700 18px/1.1 var(--display);letter-spacing:-.015em;transition:transform .25s var(--ez),background-color .2s,border-color .2s}
+.btn:focus-visible{border-radius:12px;outline-color:#fafafa}
+.btn:active{transform:scale(.98)}
+@media(hover:hover){.btn:hover:not(:active){transform:translateY(-2px);background:#e4e4e7;border-color:#e4e4e7}}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:24px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:700 27px/1 var(--display);letter-spacing:-.04em}
+.brand svg{width:34px;height:auto}
+.top>a:last-child{display:inline-flex;align-items:center;min-height:44px;color:var(--t2);font-weight:500;font-size:17px;transition:color .15s}
+@media(hover:hover){.top>a:last-child:hover{color:#fff}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);align-items:center;column-gap:var(--gap);min-height:min(calc(100svh - 92px),760px);padding-block:8px 72px}
+h1{font-size:clamp(44px,6.5vw,90px);line-height:.98}
+.hero-text{max-width:560px;margin-top:32px;color:var(--t2);font-size:20px;line-height:1.5}
+.hero-text p+p{margin-top:12px}
+.hero-text a{color:#fff;font-weight:500;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-decoration-thickness:1.5px;text-underline-offset:5px;transition:text-decoration-color .15s}
+@media(hover:hover){.hero-text a:hover{text-decoration-color:#fff}}
+.hero .btn{margin-top:32px}
+.hero-glass{justify-self:end;width:min(100%,500px)}
+.hero-glass img{width:100%;height:auto}
+/* one light passes over the glass as the page opens, the way the site's own loader lights it */
+@media(prefers-reduced-motion:no-preference){
+.hero-glass img{-webkit-mask:linear-gradient(102deg,#000 42%,rgba(0,0,0,.12) 58%) 0 0/260% 100% no-repeat;mask:linear-gradient(102deg,#000 42%,rgba(0,0,0,.12) 58%) 0 0/260% 100% no-repeat;animation:lit 1.5s .1s var(--ez) backwards}
+@keyframes lit{from{-webkit-mask-position:100% 0;mask-position:100% 0;filter:brightness(1.9)}}
+}
+
+/* Mazi's letter */
+.letter{background:#fff;color:#000;--soft:#3f3f46}
+.letter .wrap{padding-block:clamp(72px,9vw,128px)}
+.say{font-size:clamp(20px,2vw,24px);line-height:1.4;font-weight:500}
+.letter h2{margin-top:14px;font-size:clamp(42px,7.6vw,104px);line-height:.96}
+.cols{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(32px,6vw,88px);margin-top:clamp(36px,4.4vw,60px);color:var(--soft);font-size:clamp(18px,1.6vw,21px);line-height:1.55}
+.cols p+p{margin-top:18px}
+.cols .lead{color:#000;font-weight:600}
+.ask{margin-top:clamp(64px,8.5vw,120px)}
+.letter .open{margin-top:10px;font-size:min(8.4vw,124px);line-height:.92;white-space:nowrap}
+.open .line{display:inline;letter-spacing:-.04em}
+.after{max-width:640px;margin-top:clamp(24px,2.8vw,36px);color:var(--soft);font-size:clamp(18px,1.6vw,21px)}
+
+/* the guide */
+.part{padding-block:clamp(72px,9vw,128px)}
+.part+.part{padding-top:0}
+#start,#missing{scroll-margin-top:calc(-1*clamp(28px,4vw,56px))}
+#missing{scroll-margin-top:48px}
+.part h2{font-size:clamp(42px,5.9vw,80px);line-height:.98;text-wrap:balance}
+.intro{text-wrap:balance;max-width:600px;margin-top:20px;color:var(--t2);font-size:20px;line-height:1.5}
+.group{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);column-gap:var(--gap);margin-top:clamp(40px,4.4vw,60px)}
+.group h3{font-size:28px;line-height:1.2;padding-top:9px}
+.rows{margin-inline:-16px}
+.rows a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 84px;column-gap:24px;align-items:baseline;padding:11px 16px;border-radius:12px;transition:background-color .15s}
+.rows b{font:700 20px/1.35 var(--display);letter-spacing:-.022em}
+.rows span{color:var(--t3);font-size:17px;line-height:1.4;transition:color .15s}
+.rows i{justify-self:end;font:700 17px/1.35 var(--display);letter-spacing:-.015em;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+.rows .seen i{color:var(--t3);text-decoration:none}
+.rows a:active{background:rgba(255,255,255,.14)}
+.rows a:focus-visible{outline-offset:-3px;border-radius:12px}
+@media(hover:hover){.rows a:hover{background:rgba(255,255,255,.08)}.rows a:hover span{color:var(--t2)}}
+.how{grid-column:2;max-width:640px;margin-top:20px;color:var(--t2);font-size:17px}
+.how p+p{margin-top:10px}
+.how p:last-child{color:var(--t3)}
+
+.duo{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);column-gap:var(--gap);align-items:center}
+.duo img{justify-self:end;height:auto}
+.duo .btn{margin-top:32px}
+.q img{width:min(100%,400px)}
+.end{background:#fff;color:#000}
+.end .wrap{padding-block:clamp(72px,8vw,112px)}
+.end h2{font-size:clamp(42px,5.9vw,80px);line-height:.98;text-wrap:balance}
+.end .intro,.end .bye{color:#3f3f46}
+.end .btn{background:#000;border-color:#000;color:#fff}
+@media(hover:hover){.end .btn:hover:not(:active){background:#27272a;border-color:#27272a}}
+.end img{width:min(100%,420px)}
+.end .btn:focus-visible{outline-color:#000}
+.bye{margin-top:44px;font-size:20px;line-height:1.5;color:var(--t2)}
+.bye strong{display:block;color:#000;font:700 28px/1.25 var(--display);letter-spacing:-.035em}
+
+footer{padding-block:48px;color:var(--t3);font-size:16px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);column-gap:var(--gap);align-items:start}
+footer p{max-width:600px}
+footer nav{display:flex;flex-wrap:wrap;gap:0 28px;justify-content:flex-end}
+footer nav a{display:inline-flex;align-items:center;min-height:44px;margin-top:-10px;transition:color .15s}
+@media(hover:hover){footer nav a:hover{color:#fff}}
+
+@media(max-width:1000px){
+.hero{min-height:0;padding-block:40px 88px}
+.rows a{grid-template-columns:280px minmax(0,1fr) max-content;column-gap:20px}
+.rows span{font-size:16px;text-wrap:balance}
+.group{grid-template-columns:1fr}
+.group h3{padding:0 0 8px}
+.how{grid-column:1;margin-top:14px}
+}
+@media(max-width:700px){
+.top{padding-block:14px}
+.brand{font-size:24px}.brand svg{width:30px}
+.hero,.duo,.cols,footer .wrap{grid-template-columns:minmax(0,1fr)}
+.hero{min-height:0;padding-block:4px 64px}
+.hero-glass{order:-1;justify-self:start;width:176px;margin-bottom:24px}
+h1{font-size:clamp(38px,12.4vw,72px)}
+.hero-text{margin-top:22px;font-size:18px}
+.hero .btn,.duo .btn{width:100%;margin-top:28px}
+.cols p:first-child,.cols>div+div{margin-top:0}
+.cols>div+div{margin-top:18px}
+.open .line{display:block}
+.letter .open{font-size:16vw}
+.intro{font-size:18px}
+.rows a{grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:2px;padding-block:12px}
+.rows i{grid-area:1/2}
+.rows span{grid-column:1/-1}
+.duo img{order:-1;justify-self:start;margin-bottom:28px}
+.q img{width:150px}.end img{width:176px}
+footer nav{justify-content:flex-start;margin-top:20px}
+footer nav a{margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+<a class="brand" href="https://www.joinmazal.org/" aria-label="Mazal, home"><svg viewBox="0 0 626 577" aria-hidden="true"><polygon fill="currentColor" points="0,0 183,0 313,380 441,0 626,0 626,214 581,214 581,330 626,330 626,577 0,577 0,330 44,330 44,214 0,214"/></svg><span>azal</span></a>
+<a href="https://discord.gg/GejkfqTcNw">Join the Discord</a>
+</header>
+<main>
+<section class="wrap hero">
+<div>
+<h1><span class="line" data-ink>Your free guide </span><span class="line" data-ink>to investing </span><span class="line" data-ink>is ready!</span></h1>
+<div class="hero-text">
+<p>Hii!!! Mazi here.</p>
+<p>I’ve put together these resources to help you <a href="#start">get started</a>, <a href="#missing">find what’s missing</a>, and <a href="#next">know what to do next</a>. You can go through them at your own pace. Happy investing!!! 🤍</p>
+</div>
+<a class="btn" href="#start">Open my free guide</a>
+</div>
+<div class="hero-glass"><img src="/brand/img/g_m.webp" width="984" height="1200" alt=""></div>
+</section>
+
+<section class="letter">
+<div class="wrap">
+<p class="say">Bakit free? We’re doing this kasi, in this economy,</p>
+<h2 data-ink>SKILLS NA TALAGA ANG LABANAN sa industry.</h2>
+<div class="cols">
+<div>
+<p class="lead">Most importantly, investing skills.</p>
+<p>Kasi karamihan ng Pinoy ay puro all in, parang <span class="nb">nag-iiscatter</span> lang na inaasa sa hope at dasal. Hindi to easy journey. It’s EASY MONEY and EASY SUNOG.</p>
+</div>
+<div>
+<p>Gusto namin matuto ka the right way, hindi ung GRIDBOT na iinvest ka tas kikita ka na. Walang ganon baks! 😄</p>
+<p>We do this initiative of teaching people what other people pay for, pero maaccess mo for free. Ayaw namin ng course hoarders.</p>
+</div>
+</div>
+<p class="say ask">My only request?</p>
+<h2 class="open" id="fit"><span class="line">OPEN IT </span><span class="line">AND LEARN.</span></h2>
+<p class="after">Para hindi ka na <span class="nb">ma-scam</span> ng mga fake trading gurus, gridbot, or any ponzi THE SAME WAY AGAIN.</p>
+</div>
+</section>
+
+<section class="wrap part" id="start">
+<h2 data-ink>Get started</h2>
+<p class="intro">14 free trading lessons. Each one takes about three minutes and stands on its own, so start with whatever’s costing you most right now.</p>
+<div class="group">
+<h3 data-ink>The Basics</h3>
+<ul class="rows">
+<li><a href="https://www.joinmazal.org/lessons/1.1-spot-futures-long-and-short.pdf"><b>Spot, Futures, Long and Short</b><span>Same coin. Two very different risks.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/1.2-leverage-and-margin.pdf"><b>Leverage and Margin</b><span>Leverage doesn’t raise your loss. Size does.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/1.3-liquidation-and-your-stop.pdf"><b>Liquidation and Your Stop</b><span>The exit you never chose.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/1.4-four-orders-to-know.pdf"><b>Four Orders to Know</b><span>Four orders. One protects everything else.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/1.5-fees-and-funding.pdf"><b>Fees and Funding</b><span>You pay this before price even moves.</span><i>open</i></a></li>
+</ul>
+</div>
+<div class="group">
+<h3 data-ink>Risk</h3>
+<ul class="rows">
+<li><a href="https://www.joinmazal.org/lessons/2.1-the-2-percent-rule.pdf"><b>The 2% Rule</b><span>The rule that decides who survives a bad week.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/2.2-position-sizing.pdf"><b>Position Sizing</b><span>How much you buy is the real decision.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/2.3-where-to-put-your-stop.pdf"><b>Where to Put Your Stop</b><span>Your stop isn’t a number. It’s your idea.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/2.4-risk-to-reward.pdf"><b>Risk to Reward</b><span>Wrong more often than right, and still ahead.</span><i>open</i></a></li>
+</ul>
+</div>
+<div class="group">
+<h3 data-ink>Mindset</h3>
+<ul class="rows">
+<li><a href="https://www.joinmazal.org/lessons/3.1-your-trading-plan.pdf"><b>Your Trading Plan</b><span>Bad trades are decided before you click.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/3.2-one-trade-means-nothing.pdf"><b>One Trade Means Nothing</b><span>Four losses in a row doesn’t mean you’re wrong.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/3.3-trading-traps-and-the-reset.pdf"><b>Trading Traps and the Reset</b><span>The trade after a loss is the dangerous one.</span><i>open</i></a></li>
+</ul>
+</div>
+<div class="group">
+<h3 data-ink>Your System</h3>
+<ul class="rows">
+<li><a href="https://www.joinmazal.org/lessons/4.1-build-your-system.pdf"><b>Build Your System</b><span>If you can’t write it down, it isn’t a system.</span><i>open</i></a></li>
+<li><a href="https://www.joinmazal.org/lessons/4.2-measure-and-improve.pdf"><b>Measure and Improve</b><span>Your journal knows something you don’t.</span><i>open</i></a></li>
+</ul>
+</div>
+<div class="group">
+<h3 data-ink>Your Kit</h3>
+<ul class="rows">
+<li><a href="https://www.joinmazal.org/kit/mazal-trading-journal.xlsx" download><b>Trading Journal</b><span>Log your entry, stop, target, result and reason.</span><i>download</i></a></li>
+<li><a href="https://www.joinmazal.org/kit/mazal-money-tracker.xlsx" download><b>Money Tracker</b><span>See where your money goes each month.</span><i>download</i></a></li>
+<li><a href="https://www.joinmazal.org/kit/mazal-advanced-sequential.pine" download><b>Advanced Sequential Trading Indicator</b><span>The code for TradingView.</span><i>download</i></a></li>
+</ul>
+<div class="how">
+<p>To use the indicator, open the file and copy everything. In TradingView, open the Pine editor, paste it, then press add to chart.</p>
+<p>Any signal can lose. Only trade what you can afford to lose.</p>
+</div>
+</div>
+</section>
+
+<section class="wrap part duo q" id="missing">
+<div>
+<h2 data-ink>Find what’s missing</h2>
+<p class="intro">See where your money stands in 3 minutes. Enter your monthly income and answer 15 questions. You get your numbers and one first step.</p>
+<a class="btn" href="https://www.joinmazal.org/check">Start the Money Check</a>
+</div>
+<img src="/brand/img/g_q.webp" width="814" height="1200" alt="" loading="lazy">
+</section>
+
+<section class="end" id="next">
+<div class="wrap duo">
+<div>
+<h2><span class="line" data-ink>Know what </span><span class="line" data-ink>to do next</span></h2>
+<p class="intro">Meanwhile, chika chika muna tayo sa Discord at <span class="nb">mag-observe</span> ka.</p>
+<a class="btn" href="https://discord.gg/GejkfqTcNw">Join the Discord</a>
+<p class="bye">See you inside, <strong>Mazi</strong></p>
+</div>
+<img src="/brand/img/g_mw.webp" width="1027" height="1200" alt="" loading="lazy">
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<p>Education only, not financial advice. Futures trading with leverage can lose money fast, including the money you put up.</p>
+<nav aria-label="Footer"><a href="https://www.joinmazal.org/">joinmazal.org</a><a href="https://www.joinmazal.org/privacy">Privacy</a><a href="https://www.joinmazal.org/terms">Terms</a></nav>
+</div>
+</footer>
+<script src="/freeguide/guide.js" defer></script>
+</body>
+</html>
