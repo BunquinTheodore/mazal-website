@@ -59,6 +59,11 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
         body: formData,
       });
       const data = await res.json().catch(() => ({}));
+      // The server's check is stricter than ours, so show its message on the field.
+      if (data.errors && report(data.errors)) {
+        setStatus('idle');
+        return;
+      }
       if (!res.ok || !data.ok) {
         throw new Error(data.error || 'Request failed');
       }

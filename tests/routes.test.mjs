@@ -205,6 +205,10 @@ describe('forms with an upload', () => {
       assert.deepEqual(await post({}, new File([PNG], '../../evil.html', { type: 'image/png' })), [200, { ok: true, emailSent: true }]);
       assert.deepEqual(services.sent.map((m) => m.to), [TEAM]);
       assert.deepEqual(services.sent[0].attachments.map((a) => a.filename), ['deposit-proof.png']);
+      if (name === 'workshop') {
+        assert.equal(services.sent[0].reply_to, 'ana@example.com');
+        assert.match(services.sent[0].html, /ana@example\.com/);
+      }
     });
 
     test(`${name}: typed text is one plain line and escaped`, async () => {
