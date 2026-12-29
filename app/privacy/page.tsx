@@ -39,7 +39,7 @@ const SECTIONS: readonly LegalSection[] = [
     items: [
       'Money Check: your first name, your email, your currency, your answers to the quiz, your result type, the date you took it, and where you came from, as a short tag on the link you clicked.',
       'Waitlist: your email, the date you signed up and which page you signed up from.',
-      'Workshop and join forms: your name, your BingX UID, your message or your reasons and goals, and the deposit screenshot you upload.',
+      'Workshop and join forms: your name, your email on the workshop forms, your BingX UID, your message or your reasons and goals, and the deposit screenshot you upload.',
       'Starter package and live session forms: your email, the session you picked if you booked one, and your answers to the three questions on the homepage if you answered them. These are emailed to the team through Resend. If you ask for the package, your email is also kept on our mailing list at Resend, so we can send you the kit and the free lessons.',
       'MAZAL FX registration: your name, email, Philippine mobile number, trading experience, and where you heard about us (optional).',
       'Messages you send us by email or on social media, if you contact us.',
