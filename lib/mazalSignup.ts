@@ -33,7 +33,7 @@ export type Parsed = { ok: true; value: Signup } | { ok: false };
 export type Mail = { subject: string; html: string; text: string };
 
 // Plain ASCII, so a look-alike or invisible character is refused. Never starts like a spreadsheet formula.
-const EMAIL = /^(?![=+-])[a-z0-9!#$%&'*+/=?^_`{|}~.-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])$/;
+export const EMAIL = /^(?![=+-])[a-z0-9!#$%&'*+/=?^_`{|}~.-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])$/;
 
 export function parseSignup(body: unknown): Parsed {
   if (typeof body !== 'object' || body === null) return { ok: false };

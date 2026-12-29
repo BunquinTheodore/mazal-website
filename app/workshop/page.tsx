@@ -4,9 +4,9 @@ import Reveal from '@/components/Reveal';
 import WorkshopHero from '@/components/workshop/WorkshopHero';
 import WhoItsFor from '@/components/workshop/WhoItsFor';
 import WhatYoullLearn from '@/components/workshop/WhatYoullLearn';
-import PhotoGallery, { PhotoSlot } from '@/components/workshop/PhotoGallery';
+import PhotoGallery, { WorkshopPhoto, type Photo } from '@/components/workshop/PhotoGallery';
 import HowItWorks from '@/components/workshop/HowItWorks';
-import Perks from '@/components/workshop/Perks';
+import Schedule from '@/components/workshop/Schedule';
 import SignupForm from '@/components/workshop/SignupForm';
 import WorkshopFAQ from '@/components/workshop/WorkshopFAQ';
 import StickyJoinBar from '@/components/workshop/StickyJoinBar';
@@ -18,13 +18,13 @@ export const metadata: Metadata = {
     'Perfect for those who don’t know anything about trading. Join the free MAZAL beginner workshop, powered by GN Club.',
 };
 
-const heroGallery: PhotoSlot[] = [
-  { filename: 'trading-01.jpg', alt: 'Participants at the MAZAL trading competition focused on their screens', description: 'Wide shot of competitors at their desks during the trading competition' },
-  { filename: 'trading-02.jpg', alt: 'A MAZAL member celebrating a winning trade', description: 'Candid reaction shot: excitement after a good trade' },
-  { filename: 'trading-03.jpg', alt: 'Close-up of a trading dashboard on a laptop screen', description: 'Close-up of charts/dashboard on a competitor’s laptop' },
-  { filename: 'trading-04.jpg', alt: 'MAZAL mentor helping a participant at the competition', description: 'Mentor or organizer helping a participant one-on-one' },
-  { filename: 'trading-05.jpg', alt: 'Group photo of the trading competition participants', description: 'Group / team photo of attendees' },
-  { filename: 'trading-06.jpg', alt: 'Prize giveaway moment at the trading competition', description: 'Prize or merch giveaway moment on stage' },
+const GALLERY: Photo[] = [
+  { src: '/assets/images/asset-013.jpg', alt: 'A trader working on a laptop at a Mazal trading competition' },
+  { src: '/assets/images/asset-016.jpg', alt: 'A price chart open on a laptop at a trading competition' },
+  { src: '/assets/images/asset-071.jpg', alt: 'Competitors trading on laptops in front of a live chart' },
+  { src: '/assets/images/asset-079.jpg', alt: 'Two attendees talking during a session' },
+  { src: '/assets/images/asset-078.jpg', alt: 'Attendees raising their hands at a community event' },
+  { src: '/assets/images/asset-065.jpg', alt: 'A small group talking around a table' },
 ];
 
 export default function WorkshopPage() {
@@ -47,6 +47,8 @@ export default function WorkshopPage() {
             </div>
           </div>
 
+          <Schedule />
+
           <WhoItsFor
             items={[
               'Never traded before in your life',
@@ -64,9 +66,8 @@ export default function WorkshopPage() {
               <p className="sub">Photos from past MAZAL trading competitions and community events.</p>
             </Reveal>
             <PhotoGallery
-              hero={{ filename: 'trading-hero.jpg', alt: 'Wide hero shot of the MAZAL trading competition floor', description: 'Wide hero shot: full room/venue of the trading competition' }}
-              grid={heroGallery}
-              layout="grid"
+              hero={{ src: '/assets/images/asset-011.jpg', alt: 'A full room at a Mazal trading competition' }}
+              grid={GALLERY}
             />
           </section>
 
@@ -78,8 +79,6 @@ export default function WorkshopPage() {
             ]}
           />
 
-          <Perks />
-
           <section id="signup">
             <Reveal as="div" className="wrap center rv">
               <p className="eyebrow">Sign up</p>
@@ -89,10 +88,11 @@ export default function WorkshopPage() {
             <Reveal as="div" className="wrap rv">
               <div className="wformwrap">
                 <SignupForm workshopType="beginner" />
-                <div className="photo-placeholder ph-form" role="img" aria-label="Photo of a MAZAL team member helping a workshop participant fill out the sign-up form">
-                  <span className="ph-file">trading-form.jpg</span>
-                  <span className="ph-desc">Photo beside the form: a participant or mentor mid sign-up, reassuring and approachable</span>
-                </div>
+                <WorkshopPhoto
+                  photo={{ src: '/assets/images/asset-019.jpg', alt: 'Two members chatting at a community event' }}
+                  className="ph-form"
+                  sizes="(max-width: 820px) 100vw, 1000px"
+                />
               </div>
             </Reveal>
           </section>

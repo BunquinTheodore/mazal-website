@@ -105,13 +105,6 @@ const nextConfig = {
       policy('/lessons/:file(.+\\.pdf)', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"),
     ];
   },
-  // Unfinished pages (issue #28). Remove an entry to bring its page back.
-  async redirects() {
-    return [
-      { source: '/workshop', destination: '/', permanent: false },
-      { source: '/live', destination: '/', permanent: false },
-    ];
-  },
   async rewrites() {
     const origin = resolveCheckOrigin();
     return {

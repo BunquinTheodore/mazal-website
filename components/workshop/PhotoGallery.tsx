@@ -1,49 +1,32 @@
+import Image from 'next/image';
 import Reveal from '@/components/Reveal';
 
-export type PhotoSlot = {
-  filename: string;
+export type Photo = {
+  src: string;
   alt: string;
-  description: string;
 };
 
-/**
- * Reusable placeholder photo gallery. No real photos exist yet for either
- * the trading-competition set or the live-session set, so every slot renders
- * a styled dashed-border box naming the expected filename + a short
- * description of the shot, plus the alt text that should be used once the
- * real photo file lands at that path.
- */
-export default function PhotoGallery({
-  hero,
-  grid,
-  layout = 'grid',
-}: {
-  hero?: PhotoSlot;
-  grid: PhotoSlot[];
-  layout?: 'hero' | 'grid';
-}) {
+export function WorkshopPhoto({ photo, className, sizes }: { photo: Photo; className: string; sizes: string }) {
+  return (
+    <div className={`wphoto ${className}`}>
+      <Image src={photo.src} alt={photo.alt} fill sizes={sizes} />
+    </div>
+  );
+}
+
+export default function PhotoGallery({ hero, grid }: { hero: Photo; grid: Photo[] }) {
   return (
     <>
-      {hero && (
-        <Reveal as="div" className="wrap rv">
-          <div className="photo-placeholder ph-hero" role="img" aria-label={hero.alt}>
-            <span className="ph-file">{hero.filename}</span>
-            <span className="ph-desc">{hero.description}</span>
-          </div>
-        </Reveal>
-      )}
-      {layout === 'grid' && grid.length > 0 && (
-        <Reveal as="div" className="wrap rv">
-          <div className="wgal-grid">
-            {grid.map((slot) => (
-              <div className="photo-placeholder ph-grid" role="img" aria-label={slot.alt} key={slot.filename}>
-                <span className="ph-file">{slot.filename}</span>
-                <span className="ph-desc">{slot.description}</span>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      )}
+      <Reveal as="div" className="wrap rv">
+        <WorkshopPhoto photo={hero} className="ph-hero" sizes="(max-width: 1236px) 100vw, 1180px" />
+      </Reveal>
+      <Reveal as="div" className="wrap rv">
+        <div className="wgal-grid">
+          {grid.map((photo) => (
+            <WorkshopPhoto photo={photo} className="ph-grid" sizes="(max-width: 820px) 50vw, 390px" key={photo.src} />
+          ))}
+        </div>
+      </Reveal>
     </>
   );
 }

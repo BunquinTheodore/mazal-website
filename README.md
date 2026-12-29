@@ -21,8 +21,8 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 |---|---|---|
 | `/` | `app/page.tsx` | MAZAL homepage — Nav, Hero, About, Highlights (event aftermovies), Benefits, Performance, Partners, Testimonials, FAQ, CTA, Footer. |
 | `/gn-club` | `app/gn-club/page.tsx` | GN Club agency/portfolio page — hero, scrolling stat ticker, 11-item portfolio of past events, "why partner with us," partner-inquiry CTA, mini footer. |
-| `/workshop` | `app/workshop/page.tsx` | **Redirects to `/` for now ([#28](https://github.com/BunquinTheodore/mazal-website/issues/28)).** Facebook-ad landing page for the free beginner trading workshop; full funnel: hero → key message → who it's for → what you'll learn → photo gallery → how it works → perks → sign-up form → FAQ → repeat CTA → risk disclaimer; sticky mobile "Join Now" bar. |
-| `/live` | `app/live/page.tsx` | **Redirects to `/` for now (#28).** Shorter landing page for the weekly Saturday live trading session; same funnel pattern minus "who it's for," "how it works," and "perks," plus a schedule block. |
+| `/workshop` | `app/workshop/page.tsx` | Facebook-ad landing page for the free beginner trading workshop; full funnel: hero → key message → who it's for → what you'll learn → photo gallery → how it works → sign-up form → FAQ → repeat CTA → risk disclaimer; sticky mobile "Join Now" bar. |
+| `/live` | `app/live/page.tsx` | Shorter landing page for the weekly Saturday live trading session; same funnel pattern minus "who it's for," "how it works," plus a schedule block. |
 | `/discord`, `/api/discord/*` | `app/discord/page.tsx`, `lib/discordJoin.ts` | "join with discord": adds a visitor to the Mazal server after they press Authorize. Shows the normal invite until its keys are set. Set-up: `docs/discord-bot-setup.md`. |
 | `/lessons` | `app/lessons/page.tsx`, `lib/lessons.ts` | The 14 free lessons of the kit. The PDFs are in `public/lessons/`. |
 | `/stop`, `/api/stop` | `app/stop/page.tsx`, `app/api/stop/route.ts` | Takes someone off the mailing list, from the link in the kit email. |
@@ -36,7 +36,7 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 
 - `components/*.tsx` — one component per MAZAL homepage section (`Hero`, `About`, `Highlights`, `Benefits`, `Performance`, `Partners`, `Testimonials`, `FAQ`, `CTA`, `Footer`, `Nav`), plus shared primitives `Reveal.tsx` (scroll-reveal), `Words.tsx` (per-word span splitting for the headline animation), `Counter.tsx` (animated stat counter), `AutoVideo.tsx` (plays/pauses video on scroll into view), `PoweredChip.tsx`.
 - `components/gn/*.tsx` — GN Club page sections: `GNHero`, `GNTicker`, `GNPortfolio`, `GNWhy`, `GNPartnerCTA`, `GNFooter`.
-- `components/workshop/*.tsx` — shared building blocks for `/workshop` and `/live`: `WorkshopHero`, `WhoItsFor`, `WhatYoullLearn`, `PhotoGallery` (renders dashed-border placeholder boxes, no real photos yet), `HowItWorks`, `Perks`, `SignupForm`, `WorkshopFAQ`, `StickyJoinBar`, `RiskDisclaimer`.
+- `components/workshop/*.tsx` — shared building blocks for `/workshop` and `/live`: `WorkshopHero`, `WhoItsFor`, `WhatYoullLearn`, `PhotoGallery` (real photos from `public/assets/images`), `Schedule`, `HowItWorks`, `SignupForm`, `WorkshopFAQ`, `StickyJoinBar`, `RiskDisclaimer`.
 - `public/assets/images/` (94 files) and `public/assets/fonts/` — real site assets, extracted from the original single-file HTML export.
 - `public/videos/` — the two event aftermovie `.mp4` files used by `Highlights.tsx`.
 
@@ -53,11 +53,6 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 ## 5. What's missing / known gaps
 
 - **No real backend for the sign-up forms.** `app/api/workshop-signup/route.ts` (lines 9–17, 72–81) only `console.log`s validated submissions and does not store the uploaded deposit-proof file or any submission data anywhere durable. `PLAN.md` records this as an open decision between Google Sheets/Apps Script, Formspree/Tally, or Supabase — nothing has been chosen yet.
-- **All 13 photo slots on `/workshop` and `/live` are unfilled placeholders**, not real photos: `components/workshop/PhotoGallery.tsx` renders dashed-border boxes naming the expected filename (e.g. `trading-hero.jpg`, `trading-01.jpg`…`trading-06.jpg`, `trading-form.jpg` in `app/workshop/page.tsx`; `live-hero.jpg`, `live-01.jpg`…`live-05.jpg`, `live-form.jpg` in `app/live/page.tsx`). No actual image files exist for any of these filenames yet.
-- **Placeholder/unfinished content, explicitly flagged in code with `TODO` badges:**
-  - `components/workshop/WhatYoullLearn.tsx` (lines 13, 19) — "TODO: course program from Julia," plus a literal list item reading "Placeholder topic, final program pending."
-  - `components/workshop/Perks.tsx` (line 13) — "TODO: perk details" for the merch giveaway/VIP perks.
-  - `app/live/page.tsx` (line 63) — "TODO: time and venue/online link" for the Saturday session schedule; the day/time/venue fields all currently read "To be confirmed."
 - **One broken/placeholder CTA link (`href="#"`, goes nowhere):**
   - `components/PoweredChip.tsx` (line 3) — the "Powered by GN Ventures" chip shown on every MAZAL homepage view links to `#` instead of the GN Ventures site.
 - **Footer legal links are mislabeled placeholders.** `components/Footer.tsx` (lines 27–29): "Risk Disclaimer," "Privacy Policy," and "Terms of Service" all point to the same `#risk` anchor, which contains only the risk-disclaimer text — there is no actual Privacy Policy or Terms of Service content anywhere in the site.
@@ -78,8 +73,8 @@ npm run dev
 Then open:
 - `http://localhost:3000` — MAZAL homepage
 - `http://localhost:3000/gn-club` — GN Club page
-- `http://localhost:3000/workshop` — Beginner workshop landing page (redirects to `/` for now, #28)
-- `http://localhost:3000/live` — Live Saturday workshop landing page (redirects to `/` for now, #28)
+- `http://localhost:3000/workshop` — Beginner workshop landing page
+- `http://localhost:3000/live` — Live Saturday workshop landing page
 
 Other scripts (`package.json`): `npm run build` (production build), `npm run start` (serve the production build). No custom dev port is configured anywhere (`next.config.mjs` is empty aside from the default export) — `next dev` uses Next's default port **3000**.
 
@@ -229,3 +224,10 @@ Read this before editing the homepage.
 
 - The homepage footer links wrap at 480px and below. In one line they printed over each other.
 - `/workshop` and `/live` still have placeholder text, so `next.config.mjs` redirects them to `/` with a temporary redirect. Fill in the content, then remove their entries in `redirects()` and in `tests/hiddenPages.test.mjs`.
+
+### 2026-12-29: `/workshop` and `/live` are back
+
+- Both show the schedule (`components/workshop/Schedule.tsx`): every Saturday, 8PM PHT, in the Mazal Discord. Confirmed by the owner.
+- Photos are real community shots from `public/assets/images`. The program lists seven parts in `WhatYoullLearn.tsx`. The unfinished perks section was removed.
+- This replaces the temporary redirects from issue #28.
+- The sign-up form asks for an email (also on `/jumpstart`). The team notification uses it as the reply address.

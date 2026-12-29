@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Nav from '@/components/Nav';
 import Reveal from '@/components/Reveal';
 import WorkshopHero from '@/components/workshop/WorkshopHero';
-import PhotoGallery, { PhotoSlot } from '@/components/workshop/PhotoGallery';
+import PhotoGallery, { WorkshopPhoto, type Photo } from '@/components/workshop/PhotoGallery';
+import Schedule from '@/components/workshop/Schedule';
 import SignupForm from '@/components/workshop/SignupForm';
 import WorkshopFAQ from '@/components/workshop/WorkshopFAQ';
 import StickyJoinBar from '@/components/workshop/StickyJoinBar';
@@ -13,16 +14,13 @@ export const metadata: Metadata = {
   description: 'Want to join us every Saturday? Free live trading workshop by MAZAL, powered by GN Club.',
 };
 
-// No dedicated "live" photos exist yet. If live-*.jpg slots aren't supplied
-// by the time this ships, these placeholders can fall back to reusing the
-// trading competition photos (trading-01.jpg..trading-06.jpg) from /workshop
-// instead of shipping empty boxes.
-const liveGallery: PhotoSlot[] = [
-  { filename: 'live-01.jpg', alt: 'MAZAL mentor leading a live Saturday trading session', description: 'Mentor leading the live session, screen-share or whiteboard visible' },
-  { filename: 'live-02.jpg', alt: 'Attendees following along during a live trading session', description: 'Attendees watching / following along, engaged expressions' },
-  { filename: 'live-03.jpg', alt: 'Live chart analysis being discussed during the session', description: 'Close-up of live chart analysis on screen' },
-  { filename: 'live-04.jpg', alt: 'Q&A moment during the live Saturday session', description: 'Q&A moment: attendee asking a question' },
-  { filename: 'live-05.jpg', alt: 'Group photo after a live Saturday trading session', description: 'End-of-session group photo' },
+const GALLERY: Photo[] = [
+  { src: '/assets/images/asset-089.jpg', alt: 'A speaker presenting to a seated audience' },
+  { src: '/assets/images/asset-010.jpg', alt: 'Attendees listening during a session' },
+  { src: '/assets/images/asset-088.jpg', alt: 'A trading screen with a price chart on a laptop' },
+  { src: '/assets/images/asset-086.jpg', alt: 'An attendee speaking into a microphone' },
+  { src: '/assets/images/asset-061.jpg', alt: 'Group photo of a Mazal community event' },
+  { src: '/assets/images/asset-087.jpg', alt: 'A trader thinking over a laptop screen' },
 ];
 
 export default function LivePage() {
@@ -56,28 +54,16 @@ export default function LivePage() {
             </Reveal>
           </section>
 
-          <section id="schedule">
-            <Reveal as="div" className="wrap rv">
-              <div className="wschedule">
-                <p className="todo-badge">TODO: time and venue/online link</p>
-                <div className="sched-row">
-                  <div><b>Day</b>Every Saturday</div>
-                  <div><b>Time</b>To be confirmed</div>
-                  <div><b>Venue / Link</b>To be confirmed</div>
-                </div>
-              </div>
-            </Reveal>
-          </section>
+          <Schedule />
 
           <section id="gallery">
             <Reveal as="div" className="wrap center rv">
-              <p className="eyebrow">Live sessions</p>
-              <h2>See a Live Session</h2>
+              <p className="eyebrow">The community</p>
+              <h2>See the Community in Action</h2>
             </Reveal>
             <PhotoGallery
-              hero={{ filename: 'live-hero.jpg', alt: 'Wide hero shot of a MAZAL live Saturday trading session in progress', description: 'Wide hero shot of the live session in progress' }}
-              grid={liveGallery}
-              layout="grid"
+              hero={{ src: '/assets/images/asset-067.jpg', alt: 'A room of attendees at a Mazal community event' }}
+              grid={GALLERY}
             />
           </section>
 
@@ -90,10 +76,11 @@ export default function LivePage() {
             <Reveal as="div" className="wrap rv">
               <div className="wformwrap">
                 <SignupForm workshopType="live" />
-                <div className="photo-placeholder ph-form" role="img" aria-label="Photo of a live Saturday trading session beside the sign-up form">
-                  <span className="ph-file">live-form.jpg</span>
-                  <span className="ph-desc">Photo beside the form: a live session mid-flow, screen and attendees visible</span>
-                </div>
+                <WorkshopPhoto
+                  photo={{ src: '/assets/images/asset-009.jpg', alt: 'Traders working at long tables in a venue' }}
+                  className="ph-form"
+                  sizes="(max-width: 820px) 100vw, 1000px"
+                />
               </div>
             </Reveal>
           </section>
