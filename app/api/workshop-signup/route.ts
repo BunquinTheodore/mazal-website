@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { EMAIL } from '@/lib/mazalSignup';
 import { allow, errorName, idempotencyKey, imageExtension, isSameOrigin, manyLines, MAX_FILE_BYTES, oneLine, readForm } from '@/lib/signupGuard';
 
 export const runtime = 'nodejs';
@@ -56,6 +57,7 @@ export async function POST(req: NextRequest) {
 
   const workshopType = String(formData.get('workshopType') || '').trim();
   const fullName = oneLine(formData.get('fullName'));
+  const email = String(formData.get('email') || '').trim().toLowerCase();
   const bingxUid = oneLine(formData.get('bingxUid'));
   const message = manyLines(formData.get('message'));
   const proof = formData.get('proof');
@@ -67,6 +69,7 @@ export async function POST(req: NextRequest) {
   }
   if (!fullName) errors.fullName = 'Full name is required.';
   else if (fullName.length > 200) errors.fullName = 'Full name is too long.';
+  if (email.length > 200 || !EMAIL.test(email)) errors.email = 'A valid email address is required.';
   // The workshop is free: the deposit proof and BingX UID are only for desk access,
   // so both are optional. A proof needs a UID so the team can match it to the account.
   const hasProof = proof instanceof File && proof.size > 0;
@@ -127,6 +130,7 @@ export async function POST(req: NextRequest) {
         <div style="font-family:Arial,sans-serif;color:#0b0f1a;font-size:15px;line-height:1.6">
           <h2 style="margin:0 0 16px">New workshop sign-up - ${escapeHtml(workshopLabel)}</h2>
           <p style="margin:4px 0"><strong>Name:</strong> ${escapeHtml(fullName)}</p>
+          <p style="margin:4px 0"><strong>Email:</strong> ${escapeHtml(email)}</p>
           <p style="margin:4px 0"><strong>Access:</strong> ${innerCircle}</p>
           <p style="margin:4px 0"><strong>BingX UID:</strong> ${bingxUid ? escapeHtml(bingxUid) : 'not given'}</p>
           <p style="margin:12px 0 4px"><strong>Message:</strong></p>
@@ -140,7 +144,8 @@ export async function POST(req: NextRequest) {
         subject: `New workshop sign-up - ${workshopLabel} - ${fullName}${proofFile ? ' - desk access' : ''}`,
         html,
         attachments,
-      }, { idempotencyKey: idempotencyKey('workshop-signup', { workshopType, fullName, bingxUid, message }, proofBuffer) });
+        replyTo: email,
+      }, { idempotencyKey: idempotencyKey('workshop-signup', { workshopType, fullName, email, bingxUid, message }, proofBuffer) });
       if (error) {
         console.error(`[workshop-signup] Resend API returned an error: ${errorName(error)}`);
         return NextResponse.json(UNAVAILABLE, { status: 502 });

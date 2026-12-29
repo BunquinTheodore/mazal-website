@@ -26,11 +26,13 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
     // client-side validation
     const nextErrors: Record<string, string> = {};
     const name = String(formData.get('fullName') || '').trim();
+    const email = String(formData.get('email') || '').trim();
     const uid = String(formData.get('bingxUid') || '').trim();
     const message = String(formData.get('message') || '').trim();
     const proof = formData.get('proof') as File | null;
 
     if (!name) nextErrors.fullName = 'Full name is required.';
+    if (!/^\S+@\S+\.\S+$/.test(email)) nextErrors.email = 'Add an email so we can send your slot details.';
     // The workshop is free. The deposit proof and BingX UID only matter for desk access,
     // so both are optional, but a proof needs a UID so the team can match it to the account.
     const hasProof = !!proof && proof.size > 0;
@@ -98,6 +100,12 @@ export default function SignupForm({ workshopType }: { workshopType: 'beginner' 
           <label htmlFor="fullName">Full name <span className="req">*</span></label>
           <input type="text" id="fullName" name="fullName" required autoComplete="name" placeholder="Your full name" {...field('fullName')} />
           <FieldError name="fullName" text={errors.fullName} />
+        </div>
+
+        <div className="field">
+          <label htmlFor="email">Email <span className="req">*</span></label>
+          <input type="email" id="email" name="email" required autoComplete="email" placeholder="you@example.com" {...field('email')} />
+          <FieldError name="email" text={errors.email} />
         </div>
 
         <div className="field">

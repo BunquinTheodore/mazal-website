@@ -190,7 +190,7 @@ describe('forms with an upload', () => {
     return form;
   };
   const JOIN = { fullName: 'Ana Cruz', bingxUid: '123456', reasons: ['Learn'], goals: ['Save'] };
-  const WORKSHOP = { workshopType: 'live', fullName: 'Ana Cruz', bingxUid: '123456', message: 'Hello' };
+  const WORKSHOP = { workshopType: 'live', fullName: 'Ana Cruz', email: 'ana@example.com', bingxUid: '123456', message: 'Hello' };
   const send = async (route, path, body, headers) => {
     const res = await route.POST(request(path, { method: 'POST', body, headers, duplex: 'half' }));
     return [res.status, await res.json()];
@@ -320,4 +320,16 @@ describe('join with discord', () => {
       assert.equal(res.headers.get('location'), 'https://discord.com/invite/joinmazal');
     }
   });
+});
+
+test('a workshop sign-up needs an email address the team can reply to', async () => {
+  for (const email of ['', 'not-an-email', 'a@b.com\r\nBcc: x@evil.example']) {
+    const form = new FormData();
+    for (const [key, value] of Object.entries({ workshopType: 'live', fullName: 'Ana Cruz', message: 'Hello', email })) form.set(key, value);
+    const res = await workshop.POST(new Request('https://www.joinmazal.org/api/workshop-signup', {
+      method: 'POST', body: form, headers: { origin: 'https://www.joinmazal.org', host: 'www.joinmazal.org' },
+    }));
+    assert.equal(res.status, 400, email);
+    assert.ok((await res.json()).errors.email);
+  }
 });

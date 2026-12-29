@@ -1,5 +1,15 @@
 import Reveal from '@/components/Reveal';
 
+const PARTS = [
+  'Introduction',
+  'Cryptocurrency Foundation',
+  'Crypto Trading Basics',
+  'TradingView',
+  'Risk Management and Psychology',
+  'Candlestick Fundamentals',
+  'Market Structure',
+];
+
 export default function WhatYoullLearn() {
   return (
     <section id="learn">
@@ -8,16 +18,11 @@ export default function WhatYoullLearn() {
         <h2>Built for People Who&rsquo;ve Never Traded</h2>
       </Reveal>
       <Reveal as="div" className="wrap rv">
-        <div className="wtodo">
-          <p className="todo-badge">TODO: course program from Julia</p>
-          <ul>
-            <li>What crypto actually is, in plain language</li>
-            <li>How to safely set up and use an exchange account</li>
-            <li>Reading a chart for the first time</li>
-            <li>The basics of risk management (protecting your capital)</li>
-            <li>Placeholder topic, final program pending</li>
-          </ul>
-        </div>
+        <ol className="wprog">
+          {PARTS.map((part) => (
+            <li key={part}>{part}</li>
+          ))}
+        </ol>
       </Reveal>
     </section>
   );
