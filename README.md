@@ -21,8 +21,8 @@ This repo is a Next.js 14 (App Router, TypeScript) marketing site serving two re
 |---|---|---|
 | `/` | `app/page.tsx` | MAZAL homepage — Nav, Hero, About, Highlights (event aftermovies), Benefits, Performance, Partners, Testimonials, FAQ, CTA, Footer. |
 | `/gn-club` | `app/gn-club/page.tsx` | GN Club agency/portfolio page — hero, scrolling stat ticker, 11-item portfolio of past events, "why partner with us," partner-inquiry CTA, mini footer. |
-| `/workshop` | `app/workshop/page.tsx` | Facebook-ad landing page for the free beginner trading workshop; full funnel: hero → key message → who it's for → what you'll learn → photo gallery → how it works → perks → sign-up form → FAQ → repeat CTA → risk disclaimer; sticky mobile "Join Now" bar. |
-| `/live` | `app/live/page.tsx` | Shorter landing page for the weekly Saturday live trading session; same funnel pattern minus "who it's for," "how it works," and "perks," plus a schedule block. |
+| `/workshop` | `app/workshop/page.tsx` | **Redirects to `/` for now ([#28](https://github.com/BunquinTheodore/mazal-website/issues/28)).** Facebook-ad landing page for the free beginner trading workshop; full funnel: hero → key message → who it's for → what you'll learn → photo gallery → how it works → perks → sign-up form → FAQ → repeat CTA → risk disclaimer; sticky mobile "Join Now" bar. |
+| `/live` | `app/live/page.tsx` | **Redirects to `/` for now (#28).** Shorter landing page for the weekly Saturday live trading session; same funnel pattern minus "who it's for," "how it works," and "perks," plus a schedule block. |
 | `/discord`, `/api/discord/*` | `app/discord/page.tsx`, `lib/discordJoin.ts` | "join with discord": adds a visitor to the Mazal server after they press Authorize. Shows the normal invite until its keys are set. Set-up: `docs/discord-bot-setup.md`. |
 | `/lessons` | `app/lessons/page.tsx`, `lib/lessons.ts` | The 14 free lessons of the kit. The PDFs are in `public/lessons/`. |
 | `/stop`, `/api/stop` | `app/stop/page.tsx`, `app/api/stop/route.ts` | Takes someone off the mailing list, from the link in the kit email. |
@@ -78,8 +78,8 @@ npm run dev
 Then open:
 - `http://localhost:3000` — MAZAL homepage
 - `http://localhost:3000/gn-club` — GN Club page
-- `http://localhost:3000/workshop` — Beginner workshop landing page
-- `http://localhost:3000/live` — Live Saturday workshop landing page
+- `http://localhost:3000/workshop` — Beginner workshop landing page (redirects to `/` for now, #28)
+- `http://localhost:3000/live` — Live Saturday workshop landing page (redirects to `/` for now, #28)
 
 Other scripts (`package.json`): `npm run build` (production build), `npm run start` (serve the production build). No custom dev port is configured anywhere (`next.config.mjs` is empty aside from the default export) — `next dev` uses Next's default port **3000**.
 
@@ -224,3 +224,8 @@ Read this before editing the homepage.
 - The dark glow behind the quiz text hung on `.qc`, which moves during the entrance, so it jumped when the animation ended. It now hangs on `.qp`, its resting position.
 - Measured locally in headless Chromium, 7 alternating runs each, median largest paint before and after: desktop 1140 to 304 ms, desktop throttled to 10 Mbps 1068 to 268 ms, slow phone 1136 to 604 ms. Layout shift is 0 in every run after (was 0.030 and 0.063).
 - This closes the largest paint and layout shift items listed as open above.
+
+### 2026-12-29: Phone footer and hidden pages ([issue #28](https://github.com/BunquinTheodore/mazal-website/issues/28))
+
+- The homepage footer links wrap at 480px and below. In one line they printed over each other.
+- `/workshop` and `/live` still have placeholder text, so `next.config.mjs` redirects them to `/` with a temporary redirect. Fill in the content, then remove their entries in `redirects()` and in `tests/hiddenPages.test.mjs`.
