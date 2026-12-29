@@ -235,3 +235,10 @@ Read this before editing the homepage.
 ### Free guide (freeguide.joinmazal.org)
 
 `public/freeguide/index.html` is a static page with its script in `guide.js`. A rewrite in `next.config.mjs` serves it at `/` on that host only. The domain must be added to the `mazal-website` Vercel project, with a CNAME record at Namecheap.
+
+### 2026-12-30: Four small fixes
+
+- Homepage: a link to another page, or a returning visitor, no longer sees the first page flash by (`away` class set in the head script).
+- Homepage: the enlarged post picture fits a phone screen. It was 780px wide there before.
+- `/jumpstart`: the bottom bar is solid black.
+- Money Check: "Your First Step" and "Your First Steps, in Order".
