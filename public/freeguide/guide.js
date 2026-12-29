@@ -36,7 +36,7 @@
   const save = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* private mode: nothing to remember */ } };
   const mark = (a) => {
     a.classList.add('seen');
-    a.querySelector('i').textContent = a.hasAttribute('download') ? 'downloaded' : 'opened';
+    a.querySelector('i').textContent = a.hasAttribute('download') ? 'Downloaded' : 'Opened';
   };
   const opened = load();
   document.querySelectorAll('.rows a').forEach((a) => {
